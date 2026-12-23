@@ -1872,22 +1872,19 @@ function stock(){
   const n = Math.min(3, free.length);
   const cells = shuffle(free).slice(0, n);
   const need = orderChains();          // 当前订单要的类目
+  // 只有上一轮一件订单类目都没出，这一轮才补一件；其余照旧纯随机
+  const guard = (S.stockMiss && need.length) ? pick(need) : -1;
   cells.forEach((i, k)=>{
-    let c, t;
-    if(k === 0 && S.stockMiss && need.length){
-      // 保底：上一轮一件订单类目都没出，这一轮第一件必给它的 1-2 级
-      c = pick(need); t = rnd(2) + 1;
+    if(k === 0 && guard >= 0){
+      S.board[i] = { c:guard, t:rnd(2) + 1 };     // 保底货：订单类目的 1-2 级
     }else{
-      // 有一半几率照订单给，剩下照旧随机，运气感还在
-      c = (need.length && Math.random() < 0.5) ? pick(need) : rnd(CHAINS.length);
-      t = rollTier();
+      S.board[i] = { c:rnd(CHAINS.length), t:rollTier() };
     }
-    S.board[i] = { c:c, t:t };
   });
   // 这一轮没出订单类目，就挂上保底，下一轮必补
   S.stockMiss = need.length ? !cells.some(i => need.indexOf(S.board[i].c) >= 0) : false;
   renderBoard(); renderDog(); save();
-  toast('补货 ' + n + ' 件');
+  toast('补货 ' + n + ' 件' + (guard >= 0 ? '，其中有 1 件是订单要的' : ''));
 }
 
 /* 出货等级：关卡越高越容易出高等级，上货最高能出 4 级 */
