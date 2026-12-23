@@ -1320,8 +1320,7 @@ function merge(a, b){
     toast('监工鼠给你补了 10 秒');
     renderHud();
   }
-  spawnItem();
-  render();
+  /* 合成不再凭空补一件货（旧技能遗留），补货只走「上货」按钮 */
   save();
   checkAchv();
 }
