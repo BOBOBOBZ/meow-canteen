@@ -51,8 +51,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .playarea{display:flex;flex-direction:column;gap:10px;min-width:0}
 
 /* 计时条 · 紧凑牌 */
-.timerbar{display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,251,243,.92);
-  border:2px solid #eddabb;border-radius:13px;padding:3px 12px;box-shadow:var(--shadow-s)}
+.timerbar{display:flex;align-items:center;justify-content:center;gap:9px;background:rgba(255,251,243,.92);
+  border:2px solid #eddabb;border-radius:13px;padding:3px 14px;box-shadow:var(--shadow-s);width:fit-content;margin:0 auto}
 .tnum{font-family:"Noto Serif SC",serif;font-size:18px;line-height:1.1;color:#4a6b45;
   min-width:46px;text-align:center;flex:0 0 auto}
 .tnum i{font-style:normal;font-size:10px;margin-left:1px;color:#7d9a72}
@@ -60,7 +60,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .tord{display:flex;align-items:baseline;gap:4px;flex:0 0 auto}
 .tord span{font-size:9.5px;color:#9c7c56;letter-spacing:1px}
 .tord b{font-family:"Noto Serif SC",serif;font-size:18px;line-height:1.1;color:#b4691f;letter-spacing:.5px}
-.tmid{flex:0 1 280px;min-width:80px}
+.tsep{width:1px;height:13px;background:#e4d2b4;flex:0 0 auto}
 .track{position:relative;height:8px;border-radius:6px;background:#efe1c7;overflow:hidden}
 .track i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:6px;
   background:linear-gradient(90deg,#8fc07a,#f0c04a 62%,#e2643c);transition:width .25s linear}
@@ -76,6 +76,11 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
   background:linear-gradient(180deg,#fffefa,#f6e8d1);border:2px solid #ecd9bb;
   box-shadow:inset 0 2px 0 #fff,0 2px 4px rgba(150,110,60,.09);transition:transform .12s,box-shadow .12s,border-color .12s}
 .cell .ico{width:96%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(120,80,40,.16))}
+.cell.ready{border-color:#7ec16a;background:linear-gradient(180deg,#fdfffa,#eef8e6);
+  box-shadow:0 0 0 3px rgba(126,193,106,.26),inset 0 2px 0 #fff}
+.cell.ready::after{content:'↑';position:absolute;left:4px;bottom:3px;width:17px;height:17px;border-radius:50%;
+  background:#5fae47;color:#fff;font-size:12px;font-weight:700;line-height:1;display:flex;align-items:center;
+  justify-content:center;box-shadow:0 1px 4px rgba(70,130,50,.4);z-index:3}
 .cell.sel{border-color:var(--red);box-shadow:0 0 0 3px rgba(226,100,60,.35),inset 0 2px 0 #fff;transform:translateY(-2px)}
 .cell.hot{border-color:#f0b04a;box-shadow:0 0 0 3px rgba(240,176,74,.5),0 6px 14px rgba(230,160,60,.3);transform:scale(1.05)}
 .cell.born{animation:born .28s ease}
@@ -293,6 +298,18 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.28)}}
 
 /* ===== 排行榜 ===== */
+.seriline{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:0 0 6px}
+.serichip{font-size:10px;padding:2px 8px;border-radius:9px;background:#f6ead6;color:#8a6a42;
+  border:1px solid #e8d5b6;letter-spacing:.5px}
+.serichip.full{background:linear-gradient(180deg,#ffe9b8,#f2c86f);color:#7a4a08;border-color:#e0b055}
+.serichip.bonus{background:#eef7e4;color:#4d7a38;border-color:#c8e2b6}
+.minicard[data-act]{cursor:pointer}
+.minicard.worn{box-shadow:0 0 0 2px #7ec16a}
+.minicard .own.wornb{background:linear-gradient(180deg,#7cc45f,#57a441);color:#fff;font-size:8.5px;letter-spacing:0}
+.sergrp{margin-bottom:8px}
+.serhead{display:flex;align-items:baseline;justify-content:space-between;font-family:"Noto Serif SC",serif;
+  font-size:12px;color:#6b4f33;margin:2px 2px 5px;letter-spacing:1px}
+.serhead span{font-family:inherit;font-size:10px;color:#b0813f;letter-spacing:0}
 .rankgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:640px){ .rankgrid{grid-template-columns:1fr} }
 .rankbox{border:2px solid #e9d4b4;border-radius:16px;background:linear-gradient(180deg,#fffdf8,#faf0dd);padding:8px 10px}
@@ -462,7 +479,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
   .bubble .bico{width:23px;height:23px}
   .bubble .binfo b{font-size:10.5px;max-width:72px}
   .bubble .binfo .rw{font-size:8.5px}
-  .bubble .hearts{flex:0 0 100%;text-align:center;font-size:10px;letter-spacing:1px;margin-top:1px;color:#e0705c}
+  .bubble .binfo span.ok{color:#4f8f3a;font-weight:700}
+.bubble .hearts{flex:0 0 100%;text-align:center;font-size:10px;letter-spacing:1px;margin-top:1px;color:#e0705c}
   .bubble.done .hearts{font-size:13px}
   .catbody img{height:82px}
   .catbody .acc{width:19%}
@@ -523,7 +541,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 
     <div class="timerbar">
       <b class="tnum" id="hudTime">45<i>s</i></b>
-      <div class="tmid"><div class="track"><i id="timeFill"></i></div></div>
+      <i class="tsep"></i>
       <div class="tord"><span id="hudOrderLabel">订单</span><b id="hudOrder">0/3</b></div>
     </div>
 
@@ -610,27 +628,28 @@ const CATS = [
 
 /* ===================== 卡面皮肤 ===================== */
 /* 每只猫 5 套造型（围裙/灶火/花灯/月下/铃铛）+ 3 张 SSSR + 2 张隐藏 = 35 张 */
+/* 皮肤按系列出：春 / 夏 / 秋 / 冬 各 6 张（正好铺满二十四节气），日月 6 张，四时 5 张高级款 */
 const LOOKS = [
-  { nm:'围裙', acc:'bow',    color:'#e8927c' },
-  { nm:'灶火', acc:'cape',   color:'#d9563f' },
-  { nm:'花灯', acc:'flower', color:'#e8b23c' },
-  { nm:'月下', acc:'halo',   color:'#7fa9d8' },
-  { nm:'铃铛', acc:'bell',   color:'#c9a24a' }
+  { nm:'春',   acc:'bow',    color:'#e8927c' },
+  { nm:'夏',   acc:'cape',   color:'#d9563f' },
+  { nm:'秋',   acc:'flower', color:'#e8b23c' },
+  { nm:'冬',   acc:'halo',   color:'#7fa9d8' },
+  { nm:'日月', acc:'bell',   color:'#c9a24a' }
 ];
 const LOOK_NAMES = [
-  ['初见','红巾','小满','打盹','开张'],
-  ['跑堂','夜行','花神','潜影','轻步'],
-  ['记账','算珠','灯会','霜白','报时'],
-  ['巧手','绣线','彩衣','织梦','迎客'],
-  ['腿脚','急送','灯官','夜巡','早市'],
-  ['眼疾','守灶','观灯','巡山','惊蛰']
+  ['立春','立夏','立秋','立冬','朝日'],
+  ['雨水','小满','处暑','小雪','夕照'],
+  ['惊蛰','芒种','白露','大雪','满月'],
+  ['春分','夏至','秋分','冬至','新月'],
+  ['清明','小暑','寒露','小寒','星河'],
+  ['谷雨','大暑','霜降','大寒','长明']
 ];
 const LOOK_FX = [
-  '',
-  'saturate(1.15) hue-rotate(-6deg)',
-  'saturate(1.2) hue-rotate(10deg) brightness(1.04)',
-  'saturate(.85) hue-rotate(195deg)',
-  'saturate(1.1) hue-rotate(6deg)'
+  'saturate(1.06) hue-rotate(-14deg) brightness(1.07)',   // 春：偏粉嫩
+  'saturate(1.38) hue-rotate(-20deg) brightness(1.03)',   // 夏：暖红
+  'saturate(1.32) hue-rotate(20deg) sepia(.1)',           // 秋：金黄
+  'saturate(.72) hue-rotate(202deg) brightness(1.1)',     // 冬：冷蓝
+  'saturate(1.16) brightness(1.09) contrast(1.04)'        // 日月：亮金
 ];
 const SKINS = [];
 CATS.forEach((c, ci)=>{
@@ -638,16 +657,47 @@ CATS.forEach((c, ci)=>{
     SKINS.push({
       id:'c' + ci + 'l' + li, cat:ci,
       name: lk.nm + '·' + LOOK_NAMES[ci][li],
+      series: lk.nm,
       r: li < 2 ? 'R' : (li < 4 ? 'SR' : 'SSR'),
       acc: lk.acc, color: lk.color, fx: LOOK_FX[li]
     });
   });
 });
-SKINS.push({ id:'gs1', cat:3, name:'锦绣·猫掌柜', r:'SSSR', acc:'crown', color:'#f0c24a', fx:'saturate(1.35) hue-rotate(-8deg) brightness(1.06)' });
-SKINS.push({ id:'gs2', cat:2, name:'霜月·记账仙', r:'SSSR', acc:'halo',  color:'#cfd8ea', fx:'saturate(.9) hue-rotate(200deg) brightness(1.08)' });
-SKINS.push({ id:'gs3', cat:4, name:'疾风·跑堂王', r:'SSSR', acc:'cape',  color:'#f0a03c', fx:'saturate(1.4) hue-rotate(-14deg) brightness(1.05)' });
-SKINS.push({ id:'hd1', cat:0, name:'招财·金团子', r:'HID', acc:'halo',  color:'#f5cf5a', fx:'saturate(1.5) hue-rotate(-4deg) brightness(1.1)' });
-SKINS.push({ id:'hd2', cat:1, name:'雪灵·白无垢', r:'HID', acc:'flower', color:'#eef3fb', fx:'saturate(.7) brightness(1.14)' });
+SKINS.push({ id:'gs1', cat:3, name:'四时·金穗', series:'四时', r:'SSSR', acc:'crown', color:'#f0c24a', fx:'saturate(1.35) hue-rotate(-8deg) brightness(1.06)' });
+SKINS.push({ id:'gs2', cat:2, name:'四时·霜月', series:'四时', r:'SSSR', acc:'halo',  color:'#cfd8ea', fx:'saturate(.9) hue-rotate(200deg) brightness(1.08)' });
+SKINS.push({ id:'gs3', cat:4, name:'四时·疾风', series:'四时', r:'SSSR', acc:'cape',  color:'#f0a03c', fx:'saturate(1.4) hue-rotate(-14deg) brightness(1.05)' });
+SKINS.push({ id:'hd1', cat:0, name:'四时·招财', series:'四时', r:'HID', acc:'halo',  color:'#f5cf5a', fx:'saturate(1.5) hue-rotate(-4deg) brightness(1.1)' });
+SKINS.push({ id:'hd2', cat:1, name:'四时·雪灵', series:'四时', r:'HID', acc:'flower', color:'#eef3fb', fx:'saturate(.7) brightness(1.14)' });
+
+/* 系列集齐与钻石框都能提高金币收益 */
+const SERIES_INFO = [
+  { n:'春', w:4 }, { n:'夏', w:4 }, { n:'秋', w:4 },
+  { n:'冬', w:4 }, { n:'日月', w:4 }, { n:'四时', w:6 }
+];
+function seriesStat(){
+  const out = {};
+  SERIES_INFO.forEach(x => { out[x.n] = { got:0, all:0, w:x.w }; });
+  SKINS.forEach(k => {
+    const o = out[k.series];
+    if(!o) return;
+    o.all++;
+    if(S.owned[k.id]) o.got++;
+  });
+  return out;
+}
+function diamondCount(){
+  return SKINS.filter(k => S.owned[k.id] && frameOf(S.owned[k.id], k.r).cls === 'b4').length;
+}
+function coinBonus(){
+  const st = seriesStat();
+  let pct = 0, sets = 0;
+  Object.keys(st).forEach(k => {
+    if(st[k].all && st[k].got >= st[k].all){ pct += st[k].w; sets++; }
+  });
+  const dia = diamondCount();
+  const diaPct = Math.min(10, dia * 2);
+  return { pct: pct, sets: sets, dia: dia, diaPct: diaPct, total: pct + diaPct, st: st };
+}
 
 /* 稀有度与抽取概率：R 60% / SR 20% / SSR 18.9% / SSSR 1% / 隐藏 0.1% */
 const RARITY = {
@@ -733,7 +783,7 @@ function defaultState(){
     merges:0, playSec:0, claimed:0,
     cat:0, cats:[true,true,true,false,false,false],
     team:[0,1,2], wear:{}, feast:null,
-    owned:{}, furn:{}, room:{}, achv:{}, seen:false,
+    owned:{}, furn:{}, room:{}, achv:{}, seen:false, hist:[],
     st:{ orders:0, merges:0, cleared:0, pulls:0, gotSSSR:false, gotHID:false }
   };
 }
@@ -756,6 +806,7 @@ function load(){
     if(!Array.isArray(S.spots)) S.spots = [];
     if(!Array.isArray(S.orders)) S.orders = [];
     if(!Array.isArray(S.slots)) S.slots = [];
+    if(!Array.isArray(S.hist)) S.hist = [];
     if(S.slots.length && !S.slots.every(x => x && typeof x.need === 'number')) S.slots = [];
     if(!Array.isArray(S.cats) || S.cats.length !== 6) S.cats = [true,true,true,false,false,false];
     if(!S.owned || typeof S.owned !== 'object') S.owned = {};
@@ -774,7 +825,7 @@ function load(){
 const $ = id => document.getElementById(id);
 const els = {};
 function bindEls(){
-  ['board','hudLevel','hudCoin','hudPerfect','hudTime','timeFill','hudOrder','hudOrderLabel',
+  ['board','hudLevel','hudCoin','hudPerfect','hudTime','hudOrder','hudOrderLabel',
    'skillTip','crew',
    'modalLayer','sheet','toast'].forEach(k => els[k] = $(k));
 }
@@ -882,11 +933,8 @@ function seedBoard(L, ords){
 function placeSpots(L){
   S.spots = [];
   const plan = [];
-  if(L >= 3) plan.push('boss');
-  if(L >= 5) plan.push('thief');
-  if(L >= 9) plan.push('boss');
-  if(L >= 13) plan.push('thief');
-  if(L >= 17) plan.push('thief');
+  if(L >= 3) plan.push('boss');     // 监工鼠
+  if(L >= 5) plan.push('thief');    // 馋嘴鼠：全场最多两只
   plan.forEach(type=>{
     const free = freeCells();
     let i;
@@ -957,6 +1005,7 @@ function renderBoard(){
     } else {
       const it = S.board[i];
       if(it){
+        if(slotsOf().some(sl => sl.order && sl.order.c === it.c && sl.order.t === it.t)) cell.classList.add('ready');
         const im = document.createElement('img');
         im.className = 'ico'; im.draggable = false;
         im.decoding = 'async';
@@ -987,15 +1036,13 @@ function heartsHTML(got, need){
 function renderHud(){
   if(S.feast){
     els.hudLevel.textContent = '宴' + S.feast.round;
-    els.hudCoin.textContent = S.coins + S.feast.coins;
+    els.hudCoin.textContent = S.coins;
     els.hudPerfect.textContent = S.perfect;
-    els.hudOrder.textContent = '第 ' + S.feast.round + ' 档';
-    els.hudOrderLabel.textContent = '已交 ' + S.feast.served + ' 件';
+    els.hudOrder.textContent = S.feast.coins;
+    els.hudOrderLabel.textContent = '积分';
     const sec = Math.ceil(Math.max(0, S.feast.left));
     els.hudTime.innerHTML = sec + '<i>s</i>';
     els.hudTime.classList.toggle('warn', S.feast.left / S.feast.total <= 0.2);
-    els.hudTime.classList.toggle('warn', S.feast.left / S.feast.total <= 0.2);
-    els.timeFill.style.width = clamp(S.feast.left / S.feast.total * 100, 0, 100) + '%';
     return;
   }
   els.hudLevel.textContent = S.level;
@@ -1006,12 +1053,10 @@ function renderHud(){
   if(!S.started){
     els.hudTime.innerHTML = Math.round(S.timeTotal || 45) + '<i>s</i>';
     els.hudTime.classList.remove('warn');
-    els.timeFill.style.width = '100%';
   } else {
     const sec = Math.ceil(Math.max(0, S.timeLeft));
     els.hudTime.innerHTML = sec + '<i>s</i>';
     els.hudTime.classList.toggle('warn', S.timeLeft / S.timeTotal <= 0.2);
-    els.timeFill.style.width = clamp(S.timeLeft / S.timeTotal * 100, 0, 100) + '%';
   }
 }
 function renderCrew(){
@@ -1033,8 +1078,10 @@ function renderCrew(){
       bubble += '<div class="hearts">' + '❤'.repeat(need) + '</div>';
     } else {
       const ch = CHAINS[o.c];
+      const canServe = S.board.some(x => x && x.c === o.c && x.t === o.t);
       bubble += '<img class="bico" src="' + IMG[ch.art[o.t-1]] + '" alt="" draggable="false">' +
-        '<div class="binfo"><b>' + ch.names[o.t-1] + '</b><span>还要 ' + (need - (sl.got || 0)) + ' 件</span></div>' +
+        '<div class="binfo"><b>' + ch.names[o.t-1] + '</b><span' + (canServe ? ' class="ok"' : '') + '>' +
+          (canServe ? '可以上菜 ↑' : '还要 ' + (need - (sl.got || 0)) + ' 件') + '</span></div>' +
         '<div class="hearts">' + heartsHTML(sl.got || 0, need) + '</div>';
     }
     bubble += '</div>';
@@ -1398,8 +1445,11 @@ function endFeast(){
   const f = S.feast;
   if(!f) return;
   S.started = false;
-  S.coins += f.coins;
-  const served = f.served, coins = f.coins, round = f.round, trial = f.trial;
+  const cb = coinBonus();
+  const pts = f.coins;
+  const gain = f.trial ? 0 : Math.round(pts * (1 + cb.total / 100));
+  if(!f.trial) S.coins += gain;
+  const served = f.served, coins = pts, round = f.round, trial = f.trial;
   S.feast = null;
   save(); render();
   let h = '<div class="result">';
@@ -1407,10 +1457,17 @@ function endFeast(){
   h += '<div class="rsub">交货 ' + served + ' 件 · 宴席到第 ' + round + ' 档</div>';
   h += '<div class="rlist">';
   h += '<div class="rrow"><span>交货数量</span><b>' + served + ' 件</b></div>';
-  h += '<div class="rrow"><span>宴席金币</span><b>+' + coins + '</b></div>';
+  h += '<div class="rrow"><span>宴会积分</span><b>' + coins + '</b></div>';
+  if(cb.total > 0){
+    h += '<div class="rrow"><span>收藏加成</span><b>+' + cb.total + '%</b></div>';
+  }
+  h += '<div class="rrow"><span>' + (trial ? '试玩场' : '积分结算') + '</span><b>' +
+       (trial ? '不结算金币' : '+' + gain) + '</b></div>';
   h += '<div class="rrow total"><span>当前金币</span><b>' + S.coins + '</b></div>';
   h += '</div>';
-  h += '<p class="sub" style="margin-top:10px;letter-spacing:0">宴会每 30 关来一次，档位越高单道越值钱。</p>';
+  h += '<p class="sub" style="margin-top:10px;letter-spacing:0">' +
+       (trial ? '这是试玩场，积分不计入金币。正式的宴会每 30 关来一次。'
+              : '宴会每 30 关来一次，档位越高单道越值钱；积分再乘收藏加成结算成金币。') + '</p>';
   h += '<div class="btnrow">';
   h += '<button class="btn" data-act="' + (trial ? 'feastret' : 'next') + '">' +
        (trial ? '回到第 ' + S.level + ' 关' : '进入第 ' + (S.level + 1) + ' 关') + '</button>';
@@ -1438,9 +1495,14 @@ function levelClear(){
   const per = 10;
   const bonus = Math.round(S.done * per);
   const timeCoin = Math.round(S.timeLeft);      // 每剩 1 秒 +1 金币，四舍五入
+  const cb = coinBonus();
   let extra = 0;
-  if(perfect){ extra = 5; S.coins += extra; S.perfect++; }
-  S.coins += bonus + timeCoin;
+  if(perfect){ extra = 5; S.perfect++; }
+  const base = bonus + extra + timeCoin;
+  const addBonus = Math.round(base * cb.total / 100);   // 收藏加成
+  S.coins += base + addBonus;
+  S.hist.unshift({ L: S.level, c: base + addBonus, t: Date.now() });
+  S.hist = S.hist.slice(0, 12);
   const newCats = checkUnlockCats(S.level);
   save();
   checkAchv();
@@ -1456,7 +1518,10 @@ function levelClear(){
   html += '<div class="rrow"><span>交货金币</span><b>' + S.done + ' × ' + per + ' = +' + bonus + '</b></div>';
   html += '<div class="rrow"><span>完美奖励</span><b>' + (perfect ? '+5' : '未达成（剩 ' + Math.round(need*100) + '% 以上）') + '</b></div>';
   html += '<div class="rrow"><span>剩余时间金币</span><b>' + Math.round(S.timeLeft) + ' 秒 = +' + timeCoin + '</b></div>';
-  html += '<div class="rrow total"><span>本关进账</span><b>+' + (bonus + extra + timeCoin) + '</b></div>';
+  if(cb.total > 0){
+    html += '<div class="rrow"><span>收藏加成</span><b>+' + cb.total + '% → +' + addBonus + '</b></div>';
+  }
+  html += '<div class="rrow total"><span>本关进账</span><b>+' + (base + addBonus) + '</b></div>';
   html += '</div>';
   if(newCats.length){
     html += '<div class="hr"></div><div class="rsub" style="color:#c9622c;letter-spacing:1px">新伙伴加入：' + newCats.join('、') + '</div>';
@@ -1681,6 +1746,14 @@ function pageGacha(){
     '<button class="gtab ' + (isFurn ? '' : 'on') + '" data-act="ptab" data-tab="skin">猫咪皮肤</button>' +
     '<button class="gtab ' + (isFurn ? 'on' : '') + '" data-act="ptab" data-tab="furn">猫屋家具·风格</button>' +
     '</div>';
+  h += '<div class="seriline">';
+  const st0 = seriesStat();
+  Object.keys(st0).forEach(k=>{
+    const x = st0[k];
+    h += '<span class="serichip' + (x.all && x.got >= x.all ? ' full' : '') + '">' + k + ' ' + x.got + '/' + x.all + '</span>';
+  });
+  h += '<span class="serichip bonus">金币 +' + coinBonus().total + '%</span>';
+  h += '</div>';
   h += '<div class="gachawrap">';
   h += '<div class="gacharate">单抽 <b>100</b> ｜ 十连 <b>1000</b> 金币<br>' +
        'R 60% · SR 20% · SSR 18.9% · SSSR 1%' + (isFurn ? '' : ' · 隐藏 0.1%') + '<br>' +
@@ -1695,26 +1768,36 @@ function pageGacha(){
   h += '<div class="hr"></div><p class="sub" style="margin-bottom:6px">' + (isFurn ? '家具收藏' : '卡册') + '</p>';
   h += isFurn ? furnGrid() : skinGrid();
   openSheet(isFurn ? '抽卡 · 猫屋' : '抽卡 · 猫咪卡面',
-    isFurn ? '家具和房间风格抽到后去「猫屋」页摆起来' : '重复卡片会升级边框，抽满 30 张升钻框', h);
+    isFurn ? '家具和房间风格抽到后去「猫屋」页摆起来' : '点一张已抽到的卡就直接给猫穿上；重复卡片会升级边框，抽满 30 张升钻框', h);
 }
 
 function skinGrid(){
-  let h = '<div class="gridcards">';
-  SKINS.forEach(sk=>{
-    const n = S.owned[sk.id] || 0;
-    const f = frameOf(n, sk.r);
-    const cat = CATS[sk.cat];
-    const gem = sk.r === 'SSSR' || sk.r === 'HID';
-    h += '<div class="minicard ' + f.cls + (n ? '' : ' empty') + (gem ? ' gemskin' : '') + '">';
-    if(n) h += '<span class="own">×' + n + '</span>';
-    h += '<div class="pic"><img src="' + IMG[cat.img] + '" alt="" style="filter:' +
-      (n ? (sk.fx || 'none') : 'grayscale(1) opacity(.5)') + '">' +
-      (n ? accSVG(sk.acc, sk.color || RARITY[sk.r].c) : '') + '</div>';
-    h += '<div class="cn">' + sk.name + '</div>';
-    h += '<div class="cr" style="color:' + RARITY[sk.r].c + '">' + RARITY[sk.r].nm + '</div>';
-    h += '</div>';
+  let h = '';
+  SERIES_INFO.map(x => x.n).forEach(sn=>{
+    const list = SKINS.filter(k => k.series === sn);
+    if(!list.length) return;
+    const got = list.filter(k => S.owned[k.id]).length;
+    h += '<div class="sergrp"><div class="serhead">' + sn + '系列<span>' + got + ' / ' + list.length + '</span></div>';
+    h += '<div class="gridcards">';
+    list.forEach(sk=>{
+      const n = S.owned[sk.id] || 0;
+      const f = frameOf(n, sk.r);
+      const cat = CATS[sk.cat];
+      const gem = sk.r === 'SSSR' || sk.r === 'HID';
+      const worn = S.wear && S.wear[sk.cat] === sk.id;
+      h += '<div class="minicard ' + f.cls + (n ? '' : ' empty') + (gem ? ' gemskin' : '') + (worn ? ' worn' : '') + '"' +
+        (n ? ' data-act="wearcard" data-skin="' + sk.id + '"' : '') + '>';
+      if(worn) h += '<span class="own wornb">穿着中</span>';
+      else if(n) h += '<span class="own">×' + n + '</span>';
+      h += '<div class="pic"><img src="' + IMG[cat.img] + '" alt="" style="filter:' +
+        (n ? (sk.fx || 'none') : 'grayscale(1) opacity(.5)') + '">' +
+        (n ? accSVG(sk.acc, sk.color || RARITY[sk.r].c) : '') + '</div>';
+      h += '<div class="cn">' + sk.name + '</div>';
+      h += '<div class="cr" style="color:' + RARITY[sk.r].c + '">' + RARITY[sk.r].nm + '</div>';
+      h += '</div>';
+    });
+    h += '</div></div>';
   });
-  h += '</div>';
   h += '<div style="display:flex;gap:12px;justify-content:center;margin-top:10px;font-size:10px;color:#96795a;flex-wrap:wrap">';
   h += '<span>铜 ×1</span><span>银 ×10</span><span>金 ×20</span><span>钻 ×30</span><span>SSSR/隐藏 直接钻框</span>';
   h += '</div>';
@@ -1748,53 +1831,62 @@ function furnGrid(){
 }
 
 /* ===================== 成就 ===================== */
-const RIVALS = [
-  { n:'巷口的阿花', lv:36, col:.71 },
-  { n:'团子家的橘', lv:28, col:.54 },
-  { n:'三楼奶牛', lv:23, col:.83 },
-  { n:'小白袜夫人', lv:19, col:.4 },
-  { n:'菜场狸花', lv:15, col:.28 },
-  { n:'窗台小黑', lv:11, col:.62 },
-  { n:'新来的三花', lv:7,  col:.18 },
-  { n:'刚断奶的奶猫', lv:3, col:.06 }
-];
 function collectRate(){
   const skins = SKINS.filter(k => S.owned[k.id]).length;
   const furns = FURN.filter(f => S.furn[f.id]).length;
   const bgs = ROOMBG.filter(b => b.free || S.furn[b.id]).length;
   return (skins + furns + bgs) / (SKINS.length + FURN.length + ROOMBG.length);
 }
-function rankRows(kind){
-  const rows = RIVALS.map(r => ({
-    n: r.n,
-    v: kind === 'lv' ? r.lv : r.col,
-    me: false
-  }));
-  rows.push({ n: '我（本机）', v: kind === 'lv' ? (S.best || S.level) : collectRate(), me: true });
-  rows.sort((a, b) => b.v - a.v);
-  return rows;
+function rankLine(a, b, me){
+  return '<div class="rankrow' + (me ? ' me' : '') + '"><span class="rn">' + a + '</span>' +
+    '<b class="rv">' + b + '</b></div>';
 }
 function pageRank(){
-    let h = '<div class="rankgrid">';
-    ['lv', 'col'].forEach(kind=>{
-      const rows = rankRows(kind);
-      const myRank = rows.findIndex(r => r.me) + 1;
-      h += '<div class="rankbox"><div class="rankhead">' +
-        (kind === 'lv' ? '关卡榜' : '收集榜') +
-        '<span>我的排名 第 ' + myRank + ' 名</span></div>';
-      rows.forEach((r, i)=>{
-        h += '<div class="rankrow ' + (r.me ? 'me' : '') + '">' +
-          '<i class="rk ' + (i < 3 ? 'top' + (i + 1) : '') + '">' + (i + 1) + '</i>' +
-          '<span class="rn">' + r.n + '</span>' +
-          '<b class="rv">' + (kind === 'lv' ? ('第 ' + r.v + ' 关') : (Math.round(r.v * 100) + '%')) + '</b>' +
-          '</div>';
-      });
-      h += '</div>';
+  const cb = coinBonus();
+  const st = cb.st;
+  const hist = S.hist || [];
+  const skins = SKINS.filter(k => S.owned[k.id]).length;
+  const furns = FURN.filter(f => S.furn[f.id]).length;
+  const bgs = ROOMBG.filter(b => b.free || S.furn[b.id]).length;
+
+  let h = '<div class="rankgrid">';
+  h += '<div class="rankbox"><div class="rankhead">关卡战绩<span>本机</span></div>';
+  h += rankLine('最高通关', '第 ' + (S.best || 1) + ' 关', true);
+  h += rankLine('累计通关', S.st.cleared + ' 次');
+  h += rankLine('累计交货', S.st.orders + ' 件');
+  h += rankLine('完美通关', S.perfect + ' 次');
+  h += '</div>';
+
+  h += '<div class="rankbox"><div class="rankhead">收集<span>' + Math.round(collectRate() * 100) + '%</span></div>';
+  h += rankLine('猫咪皮肤', skins + ' / ' + SKINS.length, true);
+  h += rankLine('猫屋家具', furns + ' / ' + FURN.length);
+  h += rankLine('房间风格', bgs + ' / ' + ROOMBG.length);
+  h += rankLine('金币加成', '+' + cb.total + '%');
+  h += '</div></div>';
+
+  h += '<div class="rankbox" style="margin-top:10px"><div class="rankhead">皮肤系列<span>集齐一个系列 +该系列加成</span></div>';
+  Object.keys(st).forEach(k=>{
+    const x = st[k];
+    const full = x.all && x.got >= x.all;
+    h += '<div class="rankrow' + (full ? ' me' : '') + '"><span class="rn">' + k + '系列</span>' +
+      '<b class="rv">' + x.got + ' / ' + x.all + (full ? ' · +' + x.w + '%' : '') + '</b></div>';
+  });
+  h += '<div class="rankrow"><span class="rn">钻石框卡面</span><b class="rv">' + cb.dia + ' 张 · +' + cb.diaPct + '%（上限 10%）</b></div>';
+  h += '</div>';
+
+  h += '<div class="rankbox" style="margin-top:10px"><div class="rankhead">最近通关<span>新记录在最上面</span></div>';
+  if(!hist.length){
+    h += '<p class="sub" style="text-align:left;letter-spacing:0;margin:6px 2px">还没有通关记录，先做完第一桌。</p>';
+  } else {
+    hist.forEach(r=>{
+      h += rankLine('第 ' + r.L + ' 关', '+' + r.c + ' 金币');
     });
-    h += '</div>';
-    h += '<p class="sub" style="text-align:left;letter-spacing:0;line-height:1.7;margin-top:10px">' +
-      '关卡榜按历史最高通关数排，收集榜按皮肤 + 家具 + 房间风格的收集比例排。当前是<b>本机榜</b>（离线，对手为固定名单），跨玩家实时排行需要服务器支持。</p>';
-    openSheet('排行榜', '看看自己排到哪儿了', h);
+  }
+  h += '</div>';
+
+  h += '<p class="sub" style="text-align:left;letter-spacing:0;line-height:1.7;margin-top:10px">' +
+    '这里只有这台设备上的真实数据，不再放虚构对手。清空存档会一起清掉。</p>';
+  openSheet('排行榜', '本机真实数据', h);
 }
 
 function pageAchv(){
@@ -2027,8 +2119,9 @@ function pageHelp(){
   h += '<li><b>老鼠</b>：监工鼠限时内凑够 3 次合成会补 10 秒；馋嘴鼠会吃掉相邻货品，被吃过的这关不算完美。</li>';
   h += '<li><b>金币</b>：交货不给金币，按结算时的交货件数 ×10 结算，完美再 +5；另外在线每 2 分钟能领 10 金币，成就也有奖励。100 金币抽一张猫咪卡面。</li>';
   h += '<li><b>解锁</b>：第 3 / 6 / 9 关依次解锁三花、奶牛、狸花，名册里能换人上工。</li>';
-  h += '<li><b>服装</b>：抽到的卡面在名册里点一下就能穿上，头上会多一个配饰。</li>';
-  h += '<li><b>宴会</b>：每通关 30 关开一场，限时 80 秒按清单交货，每 3 件升一档，单件金币越来越高。</li>';
+  h += '<li><b>服装</b>：抽卡抽到的卡面在名册里点一下就能穿上，名册和主界面会立刻换装。</li>';
+  h += '<li><b>系列</b>：皮肤分春 / 夏 / 秋 / 冬（正好铺满二十四节气）、日月、四时六个系列，一个系列集齐就永久加金币收益；同一张卡面抽到 30 次变钻框，每张钻框再 +2%（最多 +10%）。</li>';
+  h += '<li><b>宴会</b>：每通关 30 关开一场，限时 80 秒按清单交货，每 3 件升一档，档位越高单道积分越高；散场时积分乘收藏加成换成金币。试玩场只算积分，不给金币。</li>';
   h += '</ul>';
   h += '<div class="hr"></div><p class="sub" style="text-align:left;letter-spacing:0;margin:2px 0 7px">备货图鉴 · 六条线，每条四级</p>';
   h += recipeHTML();
@@ -2084,6 +2177,12 @@ function handleAct(el){
   if(act === 'tab'){ rosterTab = el.dataset.tab; pageRoster(); return; }
   if(act === 'team'){ toggleTeam(+el.dataset.cat); return; }
   if(act === 'wear'){ applyWear(+el.dataset.cat, el.dataset.skin); return; }
+  if(act === 'wearcard'){
+    const sk = SKINS.find(k => k.id === el.dataset.skin);
+    if(sk) applyWear(sk.cat, sk.id);
+    if(els.modalLayer.classList.contains('on')) pageGacha();
+    return;
+  }
   if(act === 'claim'){ claimReward(); return; }
   if(act === 'furn'){ placeFurn(roomCat, el.dataset.fid); return; }
   if(act === 'bg'){ useBg(roomCat, el.dataset.bid); return; }
