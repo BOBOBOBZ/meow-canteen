@@ -461,6 +461,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .pullgrid.one .pcard .nm{font-size:14px}
 @keyframes pin{0%{opacity:0;transform:translateY(16px) scale(.86) rotateY(64deg)}100%{opacity:1;transform:none}}
 .pullfoot{display:flex;gap:10px;justify-content:center;padding:2px 0 6px}
+.btn[disabled],.btn.off{opacity:.45;cursor:not-allowed;box-shadow:none;filter:grayscale(.25)}
 
 /* 成就 */
 .achvline{display:flex;align-items:center;gap:9px;background:linear-gradient(180deg,#fffdf8,#f9eeda);
@@ -1794,15 +1795,37 @@ function playPull(res, n){
       '<div class="fm">' + (isFurn ? '家具 ×' + r.after : r.f1.name + ' ×' + r.after) + '</div>' +
       '</div>';
   });
+  const cost = PULL_COST * n;
+  const canAgain = S.coins >= cost;
   const box = document.createElement('div');
   box.className = 'pullmask';
   box.id = 'pullMask';
   box.innerHTML = '<div class="pullbox"><div class="pullgrid ' + (n === 1 ? 'one' : 'ten') + '">' + cards + '</div>' +
     '<div class="pullfoot">' +
-    '<button class="btn" data-act="pullagain">再抽一次 · ' + (PULL_COST * n) + ' 金币</button>' +
-    '<button class="btn ghostbtn" data-act="pullclose">收下</button>' +
+    '<button class="btn' + (canAgain ? '' : ' off') + '" id="pAgain"' + (canAgain ? '' : ' disabled') + '>' +
+      (canAgain ? ('再抽一次 · ' + cost + ' 金币') : ('金币不够 · 还差 ' + (cost - S.coins))) + '</button>' +
+    '<button class="btn ghostbtn" id="pClose">收下</button>' +
     '</div></div>';
   document.body.appendChild(box);
+
+  /* 按钮直接绑事件，不依赖全局委托，任何情况下都能点 */
+  const again = document.getElementById('pAgain');
+  const close = document.getElementById('pClose');
+  if(again) again.addEventListener('click', e=>{
+    e.preventDefault(); e.stopPropagation();
+    if(S.coins < cost){ toast('金币不够，还差 ' + (cost - S.coins)); return; }
+    closePull();
+    doPull(n);
+  });
+  if(close) close.addEventListener('click', e=>{
+    e.preventDefault(); e.stopPropagation();
+    closePull();
+    pageGacha();
+  });
+  /* 点卡片外面的黑底也当「收下」 */
+  box.addEventListener('click', e=>{
+    if(e.target === box) { closePull(); pageGacha(); }
+  });
 }
 function closePull(){
   const m = document.getElementById('pullMask');
@@ -2529,12 +2552,20 @@ function boot(){
     const t = e.target.closest('[data-act]');
     if(t) handleAct(t);
   });
-  /* 主界面上的按钮（上货等）也要能点，弹窗内的交给上面那段 */
+  /* 主界面上的按钮（上货等）也要能点，弹窗内的交给上面那段；
+     抽卡结果层自己的按钮已单独绑事件，这里跳过，避免一次点击执行两遍 */
   document.addEventListener('click', e=>{
     const ml = els.modalLayer;
     if(ml.classList.contains('on') && ml.contains(e.target)) return;
+    if(e.target.closest && e.target.closest('#pullMask')) return;
     const t = e.target.closest && e.target.closest('[data-act]');
     if(t) handleAct(t);
+  });
+  /* Esc：先关抽卡结果，再关弹窗 */
+  window.addEventListener('keydown', e=>{
+    if(e.key !== 'Escape') return;
+    if(document.getElementById('pullMask')){ closePull(); pageGacha(); return; }
+    if(els.modalLayer.classList.contains('on')) closeSheet();
   });
   if(S.feast || !S.slots || !S.slots.length || S.done >= S.needed){ S.feast = null; newLevel(S.level); }
   else { render(); }
