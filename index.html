@@ -3027,6 +3027,7 @@ function pageSave(){
 
 /* ===================== 玩法 ===================== */
 let fbStar = 5, fbTag = '玩法';
+const FB_MAIL = '632500252' + '@' + 'qq.com';
 function pageFeedback(){
   let h = '<p class="sub" style="margin-bottom:10px">说两句就好，每一条我都会看</p>';
   h += '<div class="fbstars">';
@@ -3041,11 +3042,12 @@ function pageFeedback(){
   h += '</div>';
   h += '<textarea class="fbtext" id="fbText" placeholder="哪里不顺手、想要什么功能、哪张图不好看，都可以写"></textarea>';
   h += '<div class="btnrow" style="margin-top:10px">';
-  h += '<button class="btn" data-act="fbsend">提交</button>';
+  h += '<button class="btn" data-act="fbmail">发到我的邮箱</button>';
   h += '<button class="btn ghostbtn" data-act="fbcopy">复制内容</button>';
   h += '</div>';
   h += '<p class="sub" style="text-align:left;letter-spacing:0;line-height:1.7;margin-top:10px" id="fbTip">' +
-    '提交会先存在本机；点「复制内容」把意见发给我（微信 / 邮件都行）就能收到。</p>';
+    '点「发到我的邮箱」会调起手机上的邮件 App，收件人已经填好 <b>' + FB_MAIL + '</b>，正文也替你写好，点发送就到我这儿。' +
+    '没配邮箱的话点「复制内容」，贴到微信或任意邮箱发我。</p>';
   openSheet('意见反馈', '你的建议会直接改到下一版', h);
 }
 function sendFeedback(){
@@ -3061,6 +3063,45 @@ function sendFeedback(){
   if(tip) tip.innerHTML = '已记录在本机（共 ' + (JSON.parse(localStorage.getItem('meow_feedback') || '[]').length) + ' 条）。点「复制内容」发给我就能收到。';
   toast('收到，谢谢！');
 }
+function feedbackDiag(){
+  const ua = navigator.userAgent || '';
+  const plat = /iPhone|iPad|iPod/.test(ua) ? 'iPhone/iPad' : (/Android/.test(ua) ? 'Android' : '桌面浏览器');
+  return '\n\n--- 自动附带 ---' +
+    '\n玩家ID：' + lbPid() +
+    '\n最高关卡：第 ' + (S.best || S.level) + ' 关' +
+    '\n金币 ' + S.coins + ' · 完美 ' + S.perfect + ' 次' +
+    '\n平台：' + plat + ' · 屏宽 ' + window.innerWidth +
+    '\n时间：' + new Date().toLocaleString();
+}
+function saveFeedbackLocal(){
+  const el = document.getElementById('fbText');
+  const txt = (el ? el.value : '').trim();
+  if(!txt) return;
+  try{
+    const list = JSON.parse(localStorage.getItem('meow_feedback') || '[]');
+    list.push({ at: Date.now(), star: fbStar, tag: fbTag, txt: txt });
+    localStorage.setItem('meow_feedback', JSON.stringify(list.slice(-50)));
+  }catch(e){}
+}
+function sendFeedbackMail(){
+  const el = document.getElementById('fbText');
+  const txt = (el ? el.value : '').trim();
+  if(txt.length < 2){ toast('先写两句，再发给我'); return; }
+  saveFeedbackLocal();
+  const subj = '【猫咪小食堂】意见反馈 · ' + fbTag + ' · 第 ' + (S.best || S.level) + ' 关';
+  const body = feedbackText() + feedbackDiag();
+  const url = 'mailto:' + FB_MAIL +
+    '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+  document.body.dataset.fbmail = url;      // 留个痕迹，方便排查没弹邮箱的情况
+  const tip = document.getElementById('fbTip');
+  if(tip) tip.innerHTML = '邮件已经写好，收件人是 <b>' + FB_MAIL + '</b>，在邮件 App 里点发送就行。';
+  try{ window.location.href = url; }catch(e){}
+  const t0 = Date.now();
+  setTimeout(function(){
+    if(!document.hidden && Date.now() - t0 < 5000) toast('没弹出邮箱的话，点「复制内容」发我');
+  }, 1500);
+}
+
 function feedbackText(){
   const el = document.getElementById('fbText');
   const txt = (el ? el.value : '').trim() || '（未填写）';
@@ -3208,6 +3249,7 @@ function handleAct(el){
   if(act === 'fbtag'){ fbTag = el.dataset.tag; pageFeedback(); return; }
   if(act === 'fbsend'){ sendFeedback(); return; }
   if(act === 'fbcopy'){ copyFeedback(); return; }
+  if(act === 'fbmail'){ sendFeedbackMail(); return; }
   if(act === 'roomcat'){ roomCat = +el.dataset.cat; pageRoom(); return; }
   if(act === 'feast'){ startFeast(false); return; }
   if(act === 'feasttrial'){ startFeast(true); return; }
