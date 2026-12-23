@@ -203,6 +203,44 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
   font-size:16px;color:#e2643c;text-shadow:0 2px 0 #fff,0 0 8px rgba(255,255,255,.9);animation:fly .9s ease forwards}
 @keyframes fly{0%{opacity:0;transform:translate(-50%,0) scale(.8)}20%{opacity:1;transform:translate(-50%,-8px) scale(1.05)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
 
+/* ===== 开场 · 备菜 ===== */
+#intro{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:#f3e2c6;transition:opacity .55s ease,transform .55s ease}
+#intro.out{opacity:0;transform:scale(1.05);pointer-events:none}
+#intro .ibg{position:absolute;inset:-8%;background-position:center;background-size:cover;filter:blur(7px) brightness(1.1) saturate(.9);opacity:.5}
+#intro .ivig{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(255,253,246,.55),rgba(246,231,205,.9) 60%,#f0dcbc)}
+#intro .iin{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 20px;max-width:520px}
+#intro .isign{text-align:center;animation:isign .7s cubic-bezier(.2,1.3,.4,1) both}
+#intro .isign b{display:inline-block;font-family:"Noto Serif SC",serif;font-size:26px;color:#7a3f22;letter-spacing:6px;
+  padding:8px 26px;border-radius:14px;background:linear-gradient(180deg,#fffaf0,#f7e6c9);border:2px solid #e6cfa8;
+  box-shadow:0 6px 18px rgba(150,105,55,.18)}
+#intro .isign i{display:block;margin-top:8px;font-style:normal;font-size:11px;color:#a4886a;letter-spacing:2px}
+@keyframes isign{0%{opacity:0;transform:translateY(-16px)}100%{opacity:1;transform:translateY(0)}}
+#intro .icats{display:flex;gap:6px;align-items:flex-end;margin-top:2px}
+#intro .icat{width:112px;text-align:center;opacity:0;transform:translateY(26px) scale(.85);
+  animation:ipop .66s cubic-bezier(.2,1.35,.4,1) forwards}
+#intro .icat:nth-child(1){animation-delay:.18s}
+#intro .icat:nth-child(2){animation-delay:.34s}
+#intro .icat:nth-child(3){animation-delay:.5s}
+#intro .icat img{width:100%;display:block;filter:drop-shadow(0 6px 10px rgba(150,105,55,.16))}
+#intro .icat b{display:block;font-size:10px;color:#96795a;letter-spacing:2px;margin-top:2px;font-weight:600}
+@keyframes ipop{to{opacity:1;transform:translateY(0) scale(1)}}
+#intro .ipet{position:absolute;top:-10%;width:9px;height:9px;border-radius:50% 0 50% 0;
+  background:rgba(238,166,146,.5);animation:ifall linear infinite;pointer-events:none}
+@keyframes ifall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(112vh) rotate(340deg)}}
+#intro .iline{font-size:12px;color:#8a6a4a;letter-spacing:1px;line-height:1.9;text-align:center;opacity:0;
+  animation:ifade .8s .62s ease forwards}
+@keyframes ifade{to{opacity:1}}
+#intro .ibar{width:212px;height:7px;border-radius:99px;background:#e7d2b0;overflow:hidden}
+#intro .ibar i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,#f2bd66,#e2643c);transition:width .2s ease}
+#intro .itip{font-size:11px;color:#a4886a;letter-spacing:1px;min-height:15px}
+#intro .igo{margin-top:2px;border:0;cursor:default;pointer-events:none;font-family:inherit;font-weight:700;letter-spacing:3px;font-size:14px;
+  padding:11px 30px;border-radius:16px;color:#fff;background:linear-gradient(160deg,#ea7a4d,#cd4e2c);
+  box-shadow:0 8px 18px rgba(190,80,40,.28);opacity:.32;transform:translateY(4px);transition:opacity .3s,transform .3s}
+#intro .igo.on{opacity:1;cursor:pointer;pointer-events:auto;transform:translateY(0);animation:ipulse 1.8s ease-in-out infinite}
+@keyframes ipulse{0%,100%{box-shadow:0 8px 18px rgba(190,80,40,.28)}50%{box-shadow:0 8px 26px rgba(190,80,40,.5)}}
+
 /* ===== 素材预载 ===== */
 #bootArt{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 50% 38%,#fdf4e2,#f1ddbf);transition:opacity .4s ease}
@@ -766,11 +804,11 @@ function furnOf(id){ return FURN.find(f => f.id === id) || null; }
 /* ===================== 名册里的鼠客（敌方） ===================== */
 const MICE = [
   { id:'boss', name:'旗手鼠', title:'监工', img:'mouse1',
-    desc:'戴小瓜皮帽、举红旗的胖鼠。盯着厨房催活：限时内交出 3 次合成，它会补一段时间。',
-    passive:'限时 3 次合成 → 剩余时间 +10 秒' },
+    desc:'戴小瓜皮帽、举红旗的胖鼠。第 10 关起出现（40% 概率，越往后越高，最高 65%）。限时 22 秒内交出 3 次合成，它会补 10 秒；没等到就自己走。',
+    passive:'22 秒内合成 3 次 → 剩余时间 +10 秒' },
   { id:'thief', name:'馋嘴鼠', title:'偷食', img:'mouse2',
-    desc:'瘦小的灰鼠，抱着零食就跑。每过一阵就叼走它上下左右四格里的一件货品。',
-    passive:'每隔一段时间吃掉相邻 1 件货品（本关失去完美）' }
+    desc:'瘦小的灰鼠，抱着零食就跑。第 15 关起出现（35% 概率，越往后越高，最高 60%）。每 20 秒叼走相邻一件货；这轮没吃到，就换到「旁边有货的空格」重新计时。',
+    passive:'每 20 秒吃掉相邻 1 件货品（本关失去完美）' }
 ];
 
 /* ===================== 成就 ===================== */
@@ -953,12 +991,19 @@ function seedBoard(L, ords){
   const cells = shuffle([...Array(TOTAL).keys()]).slice(0, items.length);
   cells.forEach((idx, k) => S.board[idx] = items[k]);
 }
+function mouseOdds(L){
+  return {
+    boss:  L >= 10 ? Math.min(0.65, 0.40 + (L - 10) * 0.01) : 0,
+    thief: L >= 15 ? Math.min(0.60, 0.35 + (L - 15) * 0.01) : 0
+  };
+}
 function placeSpots(L){
   S.spots = [];
+  const odds = mouseOdds(L);
   const plan = [];
-  if(L >= 3) plan.push('boss');     // 监工鼠
-  if(L >= 5) plan.push('thief');    // 馋嘴鼠：全场最多两只
-  plan.forEach(type=>{
+  if(odds.boss > 0 && Math.random() < odds.boss) plan.push('boss');      // 旗手鼠：第 10 关起
+  if(odds.thief > 0 && Math.random() < odds.thief) plan.push('thief');   // 馋嘴鼠：第 15 关起
+  plan.slice(0, 2).forEach(type=>{
     const free = freeCells();
     let i;
     if(free.length){ i = pick(free); }
@@ -967,7 +1012,7 @@ function placeSpots(L){
       if(S.board[i]){ S.board[i] = null; }
     }
     if(type === 'boss') S.spots.push({ type:'boss', i, need:3, got:0, left:22, max:22 });
-    else S.spots.push({ type:'thief', i, left:18, max:18 });
+    else S.spots.push({ type:'thief', i, left:20, max:20 });
   });
 }
 function newLevel(L){
@@ -1343,9 +1388,6 @@ function nextOrder(L){
 
 let lastStockAt = 0;
 function stock(){
-  const now = Date.now();
-  if(now - lastStockAt < 60) return;   /* 只挡双击，不做冷却 */
-  lastStockAt = now;
   ensureStarted();
   const free = freeCells();
   if(!free.length){ toast('棋盘满了，先合一下'); return; }
@@ -1396,8 +1438,8 @@ function tick(){
   S.timeLeft -= 0.1;
   S.spots.forEach(sp => sp.left -= 0.1);
 
-  // 馋嘴鼠吃东西
-  let ate = false, left = false;
+  // 馋嘴鼠吃东西 / 旗手鼠催活
+  let ate = false, left = false, moved = false;
   S.spots = S.spots.filter(sp=>{
     if(sp.type === 'thief' && sp.left <= 0){
       const ns = neighbors(sp.i).filter(n => S.board[n]);
@@ -1410,17 +1452,24 @@ function tick(){
         ate = true;
         return false;
       }
-      sp.left = 6;
+      // 这轮没吃到：挪到「空着、且上下左右有货」的格子，重新计时 20 秒
+      const cands = [];
+      for(let i = 0; i < TOTAL; i++){
+        if(S.board[i]) continue;
+        if(S.spots.some(o => o !== sp && o.i === i)) continue;
+        if(neighbors(i).some(n => S.board[n])) cands.push(i);
+      }
+      if(cands.length){ sp.i = pick(cands); moved = true; }
+      sp.left = 20; sp.max = 20;
       return true;
     }
     if(sp.type === 'boss' && sp.left <= 0){ left = true; return false; }
     return true;
   });
-  if(ate){
-    render();
-    toast('馋嘴鼠偷走了一件货品，本关无法完美');
-  }
-  if(left) toast('监工鼠等不到活，走了');
+  if(ate || moved || left) render();
+  if(ate) toast('馋嘴鼠偷走了一件货品，本关无法完美');
+  if(moved) toast('馋嘴鼠换了个位置，重新盯上你的货');
+  if(left) toast('旗手鼠等不到活，走了');
 
   // 倒计时数字跟新
   S.spots.forEach(sp=>{
@@ -2376,32 +2425,67 @@ function handleAct(el){
 }
 
 /* ===================== 启动 ===================== */
-function preloadArt(){
+function initIntro(){
+  const wrap = document.createElement('div');
+  wrap.id = 'intro';
+  wrap.innerHTML =
+    '<div class="ibg" id="iBg"></div><div class="ivig"></div>' +
+    '<div class="iin">' +
+      '<div class="isign"><b>猫咪小食堂</b><i>天黑了，还有客人没吃上饭</i></div>' +
+      '<div class="icats">' +
+        '<div class="icat"><img id="icat0" alt=""><b>橘团子</b></div>' +
+        '<div class="icat"><img id="icat1" alt=""><b>白袜</b></div>' +
+        '<div class="icat"><img id="icat2" alt=""><b>一线</b></div>' +
+      '</div>' +
+      '<div class="iline">「今天的菜还没备齐呢。」<br>先把食材摆上桌，再开门迎客吧。</div>' +
+      '<div class="ibar"><i id="iBar"></i></div>' +
+      '<div class="itip" id="iTip">正在备菜 0 / 1</div>' +
+      '<button class="igo" id="iGo" type="button">开门营业</button>' +
+    '</div>';
+  document.body.appendChild(wrap);
+
+  const bgEl = document.getElementById('iBg');
+  if(bgEl && IMG.roombg) bgEl.style.backgroundImage = 'url("' + IMG.roombg + '")';
+  ['q1','q2','q3'].forEach((k, i)=>{
+    const im = document.getElementById('icat' + i);
+    if(im && IMG[k]) im.src = IMG[k];
+  });
+
+  for(let i = 0; i < 14; i++){
+    const pet = document.createElement('i');
+    pet.className = 'ipet';
+    pet.style.left = (Math.random() * 96 + 2) + '%';
+    pet.style.animationDuration = (7 + Math.random() * 7).toFixed(1) + 's';
+    pet.style.animationDelay = (-Math.random() * 9).toFixed(1) + 's';
+    const sz = 6 + Math.random() * 7;
+    pet.style.width = sz.toFixed(0) + 'px';
+    pet.style.height = sz.toFixed(0) + 'px';
+    pet.style.opacity = (0.35 + Math.random() * 0.4).toFixed(2);
+    wrap.appendChild(pet);
+  }
+
   const keys = Object.keys(IMG).filter(k => !!IMG[k]);
   const total = keys.length || 1;
-  let done = 0, finished = false;
-  const mask = document.createElement('div');
-  mask.id = 'bootArt';
-  mask.innerHTML = '<div class="ba"><div class="bacat" id="baCat"></div>' +
-    '<div class="bat">正在备菜</div>' +
-    '<div class="babar"><i id="baBar"></i></div>' +
-    '<div class="ban" id="baNum">0 / ' + total + '</div></div>';
-  document.body.appendChild(mask);
-  const hide = ()=>{
-    if(finished) return;
-    finished = true;
-    mask.classList.add('out');
-    setTimeout(()=>{ if(mask.parentNode) mask.parentNode.removeChild(mask); }, 460);
+  let done = 0, ready = false;
+  const bar = document.getElementById('iBar');
+  const tip = document.getElementById('iTip');
+  const go = document.getElementById('iGo');
+
+  const enable = ()=>{
+    if(ready) return;
+    ready = true;
+    if(bar) bar.style.width = '100%';
+    if(go) go.classList.add('on');
   };
-  const catEl = document.getElementById('baCat');
-  if(catEl && IMG.q1) catEl.style.backgroundImage = 'url("' + IMG.q1 + '")';
-  const bar = document.getElementById('baBar'), num = document.getElementById('baNum');
   const step = ()=>{
     done++;
     if(done > total) done = total;
     if(bar) bar.style.width = Math.round(done / total * 100) + '%';
-    if(num) num.textContent = done + ' / ' + total;
-    if(done >= total) hide();
+    if(tip && !ready) tip.textContent = '正在备菜 ' + done + ' / ' + total;
+    if(done >= total){
+      if(tip) tip.textContent = '备菜完成，可以开门了';
+      enable();
+    }
   };
   keys.forEach(k=>{
     const im = new Image();
@@ -2410,8 +2494,26 @@ function preloadArt(){
     im.onerror = step;
     im.src = IMG[k];
   });
-  setTimeout(hide, 8000);
+  /* 素材必须全部到位才放行；只有网络彻底不动（25 秒）才应急放人 */
+  setTimeout(()=>{
+    if(!ready){
+      if(tip) tip.textContent = '有几样食材没取到，先开门吧';
+      enable();
+    }
+  }, 25000);
+
+  if(go) go.addEventListener('click', goIntro);
 }
+
+function goIntro(){
+  const wrap = document.getElementById('intro');
+  if(wrap){
+    wrap.classList.add('out');
+    setTimeout(()=>{ if(wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 640);
+  }
+  if(!S.seen){ S.seen = true; save(); setTimeout(()=>pageHelp(), 720); }
+}
+
 
 function boot(){
   bindEls();
@@ -2427,12 +2529,18 @@ function boot(){
     const t = e.target.closest('[data-act]');
     if(t) handleAct(t);
   });
+  /* 主界面上的按钮（上货等）也要能点，弹窗内的交给上面那段 */
+  document.addEventListener('click', e=>{
+    const ml = els.modalLayer;
+    if(ml.classList.contains('on') && ml.contains(e.target)) return;
+    const t = e.target.closest && e.target.closest('[data-act]');
+    if(t) handleAct(t);
+  });
   if(S.feast || !S.slots || !S.slots.length || S.done >= S.needed){ S.feast = null; newLevel(S.level); }
   else { render(); }
-  preloadArt();
+  initIntro();
   setInterval(tick, 100);
   refreshRewardDot();
-  if(!S.seen){ S.seen = true; save(); setTimeout(()=>pageHelp(), 320); }
   ['pointerdown','keydown'].forEach(ev=>window.addEventListener(ev, ()=>{}, {passive:true}));
 }
 boot();
