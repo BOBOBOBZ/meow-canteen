@@ -793,6 +793,32 @@ function save(){
     localStorage.setItem(SAVE_KEY, JSON.stringify(S));
   }catch(e){}
 }
+function normalizeState(d){
+  const out = defaultState();
+  if(!d || typeof d !== 'object') return out;
+  Object.assign(out, d);
+  out.st = Object.assign({ orders:0, merges:0, cleared:0, pulls:0, gotSSSR:false, gotHID:false }, d.st || {});
+  if(!Array.isArray(out.board) || out.board.length !== TOTAL) out.board = new Array(TOTAL).fill(null);
+  if(!Array.isArray(out.spots)) out.spots = [];
+  if(!Array.isArray(out.orders)) out.orders = [];
+  if(!Array.isArray(out.slots)) out.slots = [];
+  if(!Array.isArray(out.hist)) out.hist = [];
+  if(out.slots.length && !out.slots.every(x => x && typeof x.need === 'number')) out.slots = [];
+  if(!Array.isArray(out.cats) || out.cats.length !== 6) out.cats = [true,true,true,false,false,false];
+  if(!out.owned || typeof out.owned !== 'object') out.owned = {};
+  if(!out.furn || typeof out.furn !== 'object') out.furn = {};
+  if(!out.room || typeof out.room !== 'object') out.room = {};
+  if(!out.achv || typeof out.achv !== 'object') out.achv = {};
+  if(!Array.isArray(out.team) || !out.team.length) out.team = [out.cat || 0];
+  out.team = out.team.filter(i => out.cats[i]).slice(0, 3);
+  if(!out.team.length) out.team = [0];
+  if(!out.wear || typeof out.wear !== 'object') out.wear = {};
+  if(!out.feast) out.feast = null;
+  out.coins = Math.max(0, Math.round(+out.coins || 0));
+  out.level = Math.max(1, Math.round(+out.level || 1));
+  out.best = Math.max(1, Math.round(+out.best || out.level));
+  return out;
+}
 function load(){
   S = defaultState();
   try{
@@ -800,24 +826,7 @@ function load(){
     if(!raw) return;
     const d = JSON.parse(raw);
     if(!d || typeof d !== 'object') return;
-    S = Object.assign(S, d);
-    S.st = Object.assign({ orders:0, merges:0, cleared:0, pulls:0, gotSSSR:false, gotHID:false }, d.st || {});
-    if(!Array.isArray(S.board) || S.board.length !== TOTAL) S.board = new Array(TOTAL).fill(null);
-    if(!Array.isArray(S.spots)) S.spots = [];
-    if(!Array.isArray(S.orders)) S.orders = [];
-    if(!Array.isArray(S.slots)) S.slots = [];
-    if(!Array.isArray(S.hist)) S.hist = [];
-    if(S.slots.length && !S.slots.every(x => x && typeof x.need === 'number')) S.slots = [];
-    if(!Array.isArray(S.cats) || S.cats.length !== 6) S.cats = [true,true,true,false,false,false];
-    if(!S.owned || typeof S.owned !== 'object') S.owned = {};
-    if(!S.furn || typeof S.furn !== 'object') S.furn = {};
-    if(!S.room || typeof S.room !== 'object') S.room = {};
-    if(!S.achv || typeof S.achv !== 'object') S.achv = {};
-    if(!Array.isArray(S.team) || !S.team.length) S.team = [S.cat || 0];
-    S.team = S.team.filter(i => S.cats[i]).slice(0, 3);
-    if(!S.team.length) S.team = [0];
-    if(!S.wear || typeof S.wear !== 'object') S.wear = {};
-    if(!S.feast) S.feast = null;
+    S = normalizeState(d);
   }catch(e){ S = defaultState(); }
 }
 
@@ -2030,6 +2039,124 @@ function claimReward(){
 }
 
 /* ===================== 存档 ===================== */
+/* ---------- 存档搬运：导出 / 导入 ---------- */
+const SAVE_APP = 'meow-canteen';
+let pendingSave = null;
+
+function saveStamp(){
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+}
+function savePack(){
+  save();
+  let fb = [];
+  try{ fb = JSON.parse(localStorage.getItem('meow_feedback') || '[]'); }catch(e){}
+  return { app:SAVE_APP, ver:1, at:Date.now(), state:S, fb:fb };
+}
+function encodeSave(o){
+  const json = JSON.stringify(o);
+  const bytes = new TextEncoder().encode(json);
+  let s = '';
+  for(let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s);
+}
+function decodeSave(txt){
+  txt = String(txt || '').trim();
+  if(!txt) return null;
+  if(txt.charAt(0) === '{' || txt.charAt(0) === '[') return JSON.parse(txt);
+  const bin = atob(txt.replace(/\s+/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function downloadSave(){
+  const o = savePack();
+  const blob = new Blob([JSON.stringify(o, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '猫咪小食堂-存档-' + saveStamp() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1600);
+  toast('存档文件已下载');
+}
+function copySave(){
+  const code = encodeSave(savePack());
+  const done = ()=>toast('存档码已复制，存到自己的聊天里就能带走');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(done).catch(()=>fallbackCopy(code, done));
+  } else fallbackCopy(code, done);
+}
+function importSaveText(txt){
+  let o = null;
+  try{ o = decodeSave(txt); }catch(e){ o = null; }
+  if(!o || typeof o !== 'object'){ toast('这段内容不是有效存档'); return; }
+  const st = (o.state && typeof o.state === 'object') ? o.state : o;
+  if(!st || typeof st !== 'object' || (st.level === undefined && st.coins === undefined && st.owned === undefined)){
+    toast('存档里没找到进度'); return;
+  }
+  pendingSave = o;
+  const level = Math.max(1, Math.round(+(st.best || st.level) || 1));
+  const coins = Math.max(0, Math.round(+st.coins || 0));
+  const skins = st.owned && typeof st.owned === 'object' ? Object.keys(st.owned).length : 0;
+  const at = o.at ? new Date(o.at) : null;
+  let h = '<div class="rules" style="line-height:2">';
+  h += '<div class="rrow"><span>存档关卡</span><b>第 ' + level + ' 关</b></div>';
+  h += '<div class="rrow"><span>金币</span><b>' + coins + '</b></div>';
+  h += '<div class="rrow"><span>卡面</span><b>' + skins + ' / ' + SKINS.length + '</b></div>';
+  if(at && !isNaN(at.getTime())){
+    h += '<div class="rrow"><span>导出时间</span><b>' + at.getFullYear() + '-' +
+      String(at.getMonth() + 1).padStart(2, '0') + '-' + String(at.getDate()).padStart(2, '0') + ' ' +
+      String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0') + '</b></div>';
+  }
+  h += '</div>';
+  h += '<p class="sub" style="margin:12px 0 0;text-align:left;letter-spacing:0;line-height:1.7">导入会用这份存档换掉这台设备现在的进度，当前进度建议先导出一份。</p>';
+  h += '<div class="btnrow">';
+  h += '<button class="btn" data-act="savedo">确认导入</button>';
+  h += '<button class="btn ghostbtn" data-act="saveback">再想想</button>';
+  h += '</div>';
+  openSheet('确认导入', '把当前进度换成这份存档', h);
+}
+function applyPendingSave(){
+  if(!pendingSave){ toast('没有待导入的存档'); return; }
+  const o = pendingSave;
+  const st = (o.state && typeof o.state === 'object') ? o.state : o;
+  const next = normalizeState(st);
+  S = next;
+  uid = 1;
+  (S.slots || []).forEach(sl=>{ const od = sl && sl.order; if(od && od.id >= uid) uid = od.id + 1; });
+  try{
+    localStorage.setItem(SAVE_KEY, JSON.stringify(S));
+    if(Array.isArray(o.fb) && o.fb.length){
+      let cur = [];
+      try{ cur = JSON.parse(localStorage.getItem('meow_feedback') || '[]'); }catch(e){}
+      const seen = {};
+      cur.forEach(x=>{ if(x && x.at) seen[x.at] = 1; });
+      o.fb.forEach(x=>{ if(x && x.at && !seen[x.at]){ cur.push(x); seen[x.at] = 1; } });
+      localStorage.setItem('meow_feedback', JSON.stringify(cur.slice(-50)));
+    }
+  }catch(e){ toast('写入本机失败，可能是浏览器禁止了存储'); return; }
+  pendingSave = null;
+  toast('导入成功，正在刷新');
+  setTimeout(()=>{ location.reload(); }, 700);
+}
+function pickSaveFile(){
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.json,application/json,text/plain';
+  inp.style.display = 'none';
+  inp.addEventListener('change', ()=>{
+    const f = inp.files && inp.files[0];
+    if(!f){ inp.remove(); return; }
+    const r = new FileReader();
+    r.onload = ()=>{ importSaveText(String(r.result || '')); inp.remove(); };
+    r.onerror = ()=>{ toast('文件读不出来'); inp.remove(); };
+    r.readAsText(f);
+  });
+  document.body.appendChild(inp);
+  inp.click();
+}
+
 function pageSave(){
   let h = '<div class="rules" style="line-height:2">';
   h += '<div class="rrow"><span>当前关卡</span><b>第 ' + S.level + ' 关</b></div>';
@@ -2041,12 +2168,22 @@ function pageSave(){
   h += '<div class="rrow"><span>已解锁猫</span><b>' + S.cats.filter(Boolean).length + ' / 6</b></div>';
   h += '<div class="rrow"><span>收集卡面</span><b>' + Object.keys(S.owned).length + ' / ' + SKINS.length + '</b></div>';
   h += '</div>';
-  h += '<p class="sub" style="margin:10px 0 0;text-align:left;letter-spacing:0;line-height:1.6">进度会自动保存在这台设备的浏览器里，换浏览器或清理缓存会丢失。</p>';
-  h += '<div class="btnrow">';
-  h += '<button class="btn" data-act="saveit">立即保存</button>';
+  h += '<p class="sub" style="margin:12px 0 8px;text-align:left;letter-spacing:0;line-height:1.7">进度存在这台设备的浏览器里，清缓存、换浏览器、换手机都会丢。' +
+    '导出成文件或存档码带在身上，换个地方导入就能接着玩。</p>';
+  h += '<div class="btnrow" style="margin-top:0">';
+  h += '<button class="btn" data-act="savedl">导出存档文件</button>';
+  h += '<button class="btn ghostbtn" data-act="savecopy">复制存档码</button>';
+  h += '</div>';
+  h += '<p class="sub" style="margin:16px 0 6px;text-align:left;letter-spacing:0;line-height:1.7">导入：选一个存档文件，或把存档码粘到下面</p>';
+  h += '<textarea class="fbtext" id="saveText" style="min-height:74px" placeholder="粘贴存档码"></textarea>';
+  h += '<div class="btnrow" style="margin-top:10px">';
+  h += '<button class="btn ghostbtn" data-act="savepick">选择存档文件</button>';
+  h += '<button class="btn ghostbtn" data-act="saveimport">从文本导入</button>';
+  h += '</div>';
+  h += '<div class="btnrow" style="margin-top:18px">';
   h += '<button class="btn ghostbtn" data-act="reset">清空进度</button>';
   h += '</div>';
-  openSheet('存档', '进度会自动写入本机', h);
+  openSheet('存档 · 导出与导入', '换设备、换浏览器都不丢进度', h);
 }
 
 /* ===================== 玩法 ===================== */
@@ -2201,7 +2338,17 @@ function handleAct(el){
     if(S.cats[idx]){ S.cat = idx; save(); render(); closeSheet(); toast('换成 ' + CATS[idx].name + ' 上工'); }
     return;
   }
-  if(act === 'saveit'){ save(); toast('已保存'); return; }
+  if(act === 'savedl'){ downloadSave(); return; }
+  if(act === 'savecopy'){ copySave(); return; }
+  if(act === 'savepick'){ pickSaveFile(); return; }
+  if(act === 'saveimport'){
+    const ta = document.getElementById('saveText');
+    if(!ta || !ta.value.trim()){ toast('先把存档码粘进来'); return; }
+    importSaveText(ta.value);
+    return;
+  }
+  if(act === 'savedo'){ applyPendingSave(); return; }
+  if(act === 'saveback'){ pendingSave = null; pageSave(); return; }
   if(act === 'reset'){
     if(confirm('清空全部进度？金币、卡面和关卡都会回到最初。')){
       localStorage.removeItem(SAVE_KEY);
