@@ -778,6 +778,12 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 #bq .bqinv .t2{margin-top:6px;font-family:"Noto Serif SC",serif;font-size:29px;letter-spacing:5px;color:#fff3d8;
   text-shadow:0 2px 0 rgba(0,0,0,.26)}
 #bq .bqinv .t3{margin-top:12px;font-size:12.5px;line-height:1.95;color:#ffe3b8;letter-spacing:1px}
+#bq .bqdishes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px 6px;margin-top:12px}
+#bq .bqdishes span{display:flex;flex-direction:column;align-items:center;gap:2px;
+  background:rgba(255,240,210,.07);border:1px solid rgba(255,214,150,.22);border-radius:9px;padding:5px 2px 4px}
+#bq .bqdishes img{width:100%;max-width:52px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+#bq .bqdishes i{font-style:normal;font-size:9px;color:#f2d2a4;letter-spacing:.5px;white-space:nowrap;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #bq .bqinv .t4{margin-top:11px;font-size:10.5px;color:#f0c595;letter-spacing:1px}
 #bq .bqinv .t5{margin-top:9px;font-size:10.5px;color:#e8b98a;opacity:.92}
 #bq .bqinv .bqseal{position:absolute;right:16px;bottom:14px;width:40px;height:40px;border-radius:7px;
@@ -919,7 +925,8 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
   linear-gradient(180deg,rgba(18,10,6,.7),transparent 34%,rgba(18,10,6,.55))}
 #pro .pcats{position:absolute;left:0;right:0;bottom:2%;display:flex;justify-content:center;align-items:flex-end;gap:min(9%,26px)}
 #pro .pcats img{height:118px;width:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5)) brightness(.82) saturate(.85)}
-#pro .pname{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font-size:10px;color:rgba(255,226,190,.55)}
+#pro .pname{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;z-index:3;padding:3px 12px;border-radius:20px;
+  background:rgba(22,12,6,.62);border:1px solid rgba(255,214,150,.22);font-size:10.5px;color:#ffe3b6;letter-spacing:1.5px;white-space:nowrap}
 /* 字条 */
 #pro .pnote{position:relative;z-index:3;width:min(74%,300px);padding:26px 22px;
   background:linear-gradient(180deg,#fff6df,#f4e3bd);border-radius:6px;transform:rotate(-1.6deg);
@@ -987,6 +994,16 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
   background:linear-gradient(180deg,rgba(255,246,226,.95),rgba(246,224,190,.9));
   border:1.5px solid #e2c495;box-shadow:0 8px 18px rgba(0,0,0,.3);animation:proin .5s cubic-bezier(.2,1.3,.4,1) both}
 #pro .pplates .pplate img{width:78%;height:78%;object-fit:contain}
+#pro .pplates.eight{width:min(92%,380px);grid-template-columns:repeat(4,1fr);gap:7px}
+#pro .pstore{position:absolute;left:50%;top:15%;z-index:3;transform:translateX(-50%);
+  font-family:"Noto Serif SC",serif;font-size:17px;letter-spacing:5px;color:#f8e6bd;white-space:nowrap;
+  padding:7px 20px;border:2px solid rgba(248,214,156,.6);border-radius:6px;
+  background:linear-gradient(180deg,rgba(62,32,14,.9),rgba(26,13,6,.92));
+  box-shadow:0 12px 30px rgba(0,0,0,.55),inset 0 0 20px rgba(255,190,110,.14);
+  animation:proin .6s cubic-bezier(.2,1.3,.4,1) both}
+#pro .pcuistag{position:relative;z-index:3;margin-top:9px;font-family:"Noto Serif SC",serif;
+  font-size:12px;letter-spacing:3px;color:#ffe3b6;padding:3px 13px;border-radius:999px;
+  background:rgba(22,12,6,.62);border:1px solid rgba(255,214,150,.24)}
 /* 旺财 · 收养弹窗 */
 .dogsheet{text-align:center}
 .dogsheet img{width:126px;height:126px;object-fit:contain;display:block;margin:0 auto 6px}
@@ -1035,7 +1052,7 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
     </div>
 
     <div class="skillrow">
-      <div class="skilltip" id="skillTip">拖相同货品合成，拖到猫头顶气泡交货；空位多时点「上货」补三件。通到 30 关可以收养旺财帮你清货。</div>
+      <div class="skilltip" id="skillTip">拖相同货品合成，拖到猫头顶气泡交货；空位多时点「上货」补三件。通到 15 关可以收养旺财帮你清货。</div>
       <div class="dog" id="dogBox" data-st="lock" data-act="feed" title="把不想要的货拖给旺财">
         <span class="dogtip" id="dogTip"></span>
         <img class="dogimg" id="dogImg" alt="">
@@ -1069,7 +1086,15 @@ const IMG = {
   roombg: CDN + 'GT0ZbL7OxoxtPzxt95cc8qvnnkc',
   rb_night: CDN + 'KvXGb9D0Yo0EbNx69s0chbQQnVr',
   ktnight: 'https://aka.doubaocdn.com/s/0xVhD4CkVT',
-  dogdoor: 'https://aka.doubaocdn.com/s/Oe1kKadFU7',
+  dogdoor: 'https://aka.doubaocdn.com/s/YV0sfxLoGb',
+  chap1: 'https://aka.doubaocdn.com/s/o7xWMrjnVU',
+  chap2: 'https://aka.doubaocdn.com/s/inVh89zvme',
+  chap3: 'https://aka.doubaocdn.com/s/1KgWFcMCTD',
+  chap4: 'https://aka.doubaocdn.com/s/vNIVu4lyn2',
+  chap5: 'https://aka.doubaocdn.com/s/GAeM2VY6Qq',
+  chap6: 'https://aka.doubaocdn.com/s/daTjvYQvHg',
+  chap7: 'https://aka.doubaocdn.com/s/ek9oGSkKpR',
+  chap8: 'https://aka.doubaocdn.com/s/aWyCIFUCyC',
   rb_forest: CDN + 'SwGqbOlUfoHqbIxYUXKcabFonM9',
   f1: CDN + 'JrCibeaZsoTVH0xTcRWceGI0nqf', f2: CDN + 'YsOhbPcL5oL7Aixm9YvcxLpUnpc',
   f3: CDN + 'DAYXbLaRioTiYmxEgcLcbxIZnqe', f4: CDN + 'WNnGbcagloBrGJxqzu7czChznXu',
@@ -1100,7 +1125,7 @@ const CHAINS = [
   { k:'home', name:'窝', full:'屋舍线', names:['纸箱','猫窝','猫床','猫别墅'], art:['w1','w2','w3','w4'] }
 ];
 /* ===================== 八大菜系 · 每系 6 道招牌配方 ===================== */
-/* 每 100 关换一系：苏 → 鲁 → 川 → 粤 → 闽 → 浙 → 湘 → 徽，800 关一轮，十圈八千桌。
+/* 每卷 30 桌换一系：苏 → 鲁 → 川 → 粤 → 闽 → 浙 → 湘 → 徽，八系 240 桌，再融汇贯通 60 桌。
    6 条链沿用现有 6 组图（f 水产 / m 肉禽 / k 汤羹 / n 时蔬 / t 点心 / w 锅物），
    菜名按当前关卡的菜系替换；出图后按 art 组逐个换掉即可。 */
 const CUISINES = [
@@ -1230,28 +1255,50 @@ const CU_ART = {
     ['spCXdKG7Z9','AInnaVqWUa','Jh93racOGx','Tx1tbBl4hW']    /* 甲鱼 → 焯水去膜 → 配火腿块 → 火腿炖甲鱼 */
   ]
 };
+/** 每系 30 关；300 关封顶（8 系 240 + 融汇贯通 60） */
+const SEC_LV = 30, FUSE_LV = 240, LAST_LV = 300;
+function isFuse(L){
+  const lv = Math.max(1, L || (typeof S !== 'undefined' && S ? S.level : 1));
+  return lv > FUSE_LV;
+}
+/** 融汇贯通段：6 条链各取自不同菜系，每 5 关换一次组合 */
+function fuseShift(L){
+  const lv = Math.max(1, L || (typeof S !== 'undefined' && S ? S.level : 1));
+  return Math.floor((lv - FUSE_LV - 1) / 5) % CUISINES.length;
+}
+/** 第 c 条链这一关用哪个菜系 */
+function cuOfChain(c, L){
+  if(isFuse(L)) return CUISINES[(c + fuseShift(L)) % CUISINES.length];
+  return CUISINES[cuisineIdx(L)];
+}
 /** 取当前菜系的菜图：有专属图就用专属，没有就用占位 */
 function cartURL(c, t, L){
-  const cu = CUISINES[cuisineIdx(L)];
+  const cu = cuOfChain(c, L);
   const row = (CU_ART[cu.k] || [])[c];
   if(row && row[t - 1]) return CU_CDN + row[t - 1];
   return IMG[CHAINS[c].art[t - 1]];
 }
-/** 当前菜系需要预载的图（没有专属图时返回空数组） */
+/** 当前这一关要预载的菜图（融汇段只取这 6 条链用到的 24 张） */
 function curCuisineArt(){
-  const cu = curCuisine();
-  const rows = CU_ART[cu.k] || [];
   const out = [];
-  rows.forEach(function(r){ r.forEach(function(tok){ if(tok) out.push(CU_CDN + tok); }); });
+  for(let c = 0; c < 6; c++){
+    const cu = cuOfChain(c);
+    const row = (CU_ART[cu.k] || [])[c] || [];
+    row.forEach(function(tok){ if(tok) out.push(CU_CDN + tok); });
+  }
   return out;
 }
 function cuisineIdx(L){
   const lv = Math.max(1, L || (typeof S !== 'undefined' && S ? S.level : 1));
-  return Math.floor((lv - 1) / 100) % CUISINES.length;
+  if(lv > FUSE_LV) return -1;
+  return Math.min(CUISINES.length - 1, Math.floor((lv - 1) / SEC_LV));
 }
-function curCuisine(){ return CUISINES[cuisineIdx(S.level)]; }
+function curCuisine(){
+  if(isFuse()) return { k:'fuse', name:'融汇', full:'融汇贯通', area:'八系合流', dishes:[] };
+  return CUISINES[cuisineIdx(S.level)];
+}
 /** 当前菜系里第 c 条链第 t 级的菜名 */
-function cname(c, t, L){ return CUISINES[cuisineIdx(L)].dishes[c][t - 1]; }
+function cname(c, t, L){ return cuOfChain(c, L).dishes[c][t - 1]; }
 const MAXT = 4;
 const COLS = 6, ROWS = 4, TOTAL = COLS * ROWS;   // 6 × 4 = 24 格
 const REWARD_STEP = 120;                         // 在线奖励：每 120 秒一档
@@ -1432,10 +1479,10 @@ const ACHV = [
   { id:'a16', n:'老鼠的眼中钉',   d:'带老鼠也能完美 10 次', coin:110, ok:s=>s.perfect>=10 && s.st.orders>=60 },
 
   /* —— 菜系与桌数 —— */
-  { id:'a17', n:'苏帮菜入门',     d:'闯进第 2 卷（鲁菜）', coin:120, ok:s=>s.best>=101 },
-  { id:'a18', n:'八大菜系走一遍', d:'通关第 800 关，八系全通', coin:300, ok:s=>s.best>=800 },
-  { id:'a19', n:'十全十美',       d:'摆满第 8000 桌', coin:1000, ok:s=>s.best>=8000 },
-  { id:'a20', n:'百桌老灶',       d:'通关第 100 关', coin:120, ok:s=>s.best>=100 },
+  { id:'a17', n:'挑帘换卷',       d:'闯进第 2 卷（鲁菜）', coin:120, ok:s=>s.best>=31 },
+  { id:'a18', n:'八大菜系走一遍', d:'通关第 240 桌，八系全通', coin:300, ok:s=>s.best>=240 },
+  { id:'a19', n:'融汇贯通',       d:'摆满第 300 桌，师傅回来验厨', coin:1000, ok:s=>s.best>=300 },
+  { id:'a20', n:'百桌老灶',       d:'通关第 100 桌', coin:120, ok:s=>s.best>=100 },
 
   /* —— 抽卡与换皮 —— */
   { id:'a21', n:'抽到手软',       d:'累计抽卡 50 次', coin:100, ok:s=>s.st.pulls>=50 },
@@ -1458,7 +1505,12 @@ const ACHV = [
   /* —— 金币 —— */
   { id:'a33', n:'身上有点闲钱',   d:'攒到 2000 金币', coin:80,  ok:s=>s.coins>=2000 },
   { id:'a34', n:'阔起来了',       d:'攒到 10000 金币', coin:200, ok:s=>s.coins>=10000 },
-  { id:'a35', n:'钱不经花',       d:'累计抽卡 100 次', coin:180, ok:s=>s.st.pulls>=100 }
+  { id:'a35', n:'钱不经花',       d:'累计抽卡 100 次', coin:180, ok:s=>s.st.pulls>=100 },
+
+  /* —— 卷与席 —— */
+  { id:'a36', n:'门口多了条狗',   d:'收养旺财当跑堂', coin:80,  ok:s=>!!s.dog },
+  { id:'a37', n:'流水席',         d:'一场宴会交出 24 道菜', coin:180, ok:s=>s.st.feastBest>=24 },
+  { id:'a38', n:'一天三场',       d:'宴席上累计交出 100 道菜', coin:220, ok:s=>s.st.feastServed>=100 }
 ];
 /* ===================== 状态 ===================== */
 const SAVE_KEY = 'meow_peach_v1';
@@ -1811,19 +1863,23 @@ function centerOf(el){
 /* ===================== 关卡与棋盘 ===================== */
 function levelSpec(L, cats){
   const n = Math.max(1, Math.min(3, cats || 3));
-  // 提交总量：1-5 关 3 件；6-15 关 4 件；16-25 关 5 件；之后每 10 关 +1，封顶 10 件
+  // 段内第几关（1..30）：一系 30 关，每一卷重新爬一次
+  const seg = ((Math.max(1, L) - 1) % SEC_LV) + 1;
+  // 提交总量：段内 1-3 关 3 件；4-9 关 4 件；10-18 关 5 件；19-27 关 6 件；28-30 关 7 件
   let total;
-  if(L <= 5) total = 3;
-  else if(L <= 15) total = 4;
-  else if(L <= 25) total = 5;
-  else total = Math.min(10, 5 + Math.ceil((L - 25) / 10));
-  // 时间：第 1 关 45 秒，每关 +1 秒；175 秒封顶
+  if(seg <= 3) total = 3;
+  else if(seg <= 9) total = 4;
+  else if(seg <= 18) total = 5;
+  else if(seg <= 27) total = 6;
+  else total = 7;
+  if(isFuse(L)) total = Math.min(9, total + 1);   // 融汇贯通再加一件
+  // 时间：第 1 关 45 秒，全局每关 +1 秒；175 秒封顶
   const time = Math.min(175, 45 + (L - 1));
   // 菜品等级区间
   let tMin = 1, tMax = 2;
-  if(L > 25){ tMin = 2; tMax = 4; }
-  else if(L > 15){ tMin = 2; tMax = 4; }
-  else if(L > 5){ tMin = 2; tMax = 3; }
+  if(seg > 18){ tMin = 2; tMax = 4; }
+  else if(seg > 9){ tMin = 2; tMax = 4; }
+  else if(seg > 3){ tMin = 2; tMax = 3; }
   return { total, time, tMin, tMax, timeLimit: time };
 }
 // 把 total 件平均分给几只猫，余数从第一只开始补
@@ -1884,8 +1940,12 @@ function newLevel(L){
   const prevCu = cuisineIdx(S.level), nextCu = cuisineIdx(L);
   S.level = L;
   if(L > 1 && nextCu !== prevCu){
-    const cu = CUISINES[nextCu];
-    setTimeout(function(){ toast('换菜系：' + cu.full + ' · ' + cu.area + '（第 ' + (nextCu + 1) + ' 卷）'); }, 700);
+    if(nextCu >= 0){
+      const cu = CUISINES[nextCu];
+      setTimeout(function(){ toast('第 ' + (nextCu + 1) + ' 卷 · ' + cu.full + '（' + cu.area + '）'); }, 700);
+    } else {
+      setTimeout(function(){ toast('融汇贯通：八系轮着上，六条链各走一家'); }, 700);
+    }
   }
   S.team = S.team.filter(i => S.cats[i]).slice(0, 3);
   if(!S.team.length) S.team = [0];
@@ -1999,7 +2059,8 @@ function renderHud(){
   const sb = document.getElementById('stockBtn');
   if(sb){
     if(S.pending){
-      sb.textContent = S.pending === 'win' ? ('进入第 ' + (S.level + 1) + ' 关') : ('重开第 ' + S.level + ' 关');
+      sb.textContent = S.pending !== 'win' ? ('重开第 ' + S.level + ' 关')
+        : (feastGate() ? '赴宴' : (S.level >= LAST_LV ? '请师傅验收' : ('进入第 ' + (S.level + 1) + ' 关')));
       sb.classList.add('stocknext');
     } else if(sb.textContent !== '上货'){
       sb.textContent = '上货';
@@ -2011,7 +2072,7 @@ function renderHud(){
 const DOG_CD = 15;      // 吃完一口，歇 15 秒
 const DOG_OPEN = 40;    // 开局 40 秒后才开饭
 const DOG_MAX = 3;      // 一关最多吃三口
-const DOG_PRICE = 500;  // 通关 30 关后，500 金币收养
+const DOG_PRICE = 500;  // 通关 15 关后，500 金币收养
 function orderChains(){
   const out = [];
   curOrders().forEach(o => { if(o && out.indexOf(o.c) < 0) out.push(o.c); });
@@ -2032,9 +2093,9 @@ function renderDog(eat){
   /* 还没收养：灰着摆在那儿 */
   if(!S.dog){
     box.dataset.st = 'lock';
-    box.classList.toggle('buyable', S.best > 30);
+    box.classList.toggle('buyable', S.best > 15);
     if(els.dogImg && els.dogImg.dataset.k !== 'd1'){ els.dogImg.src = IMG.dog1; els.dogImg.dataset.k = 'd1'; }
-    if(els.dogCd) els.dogCd.textContent = S.best > 30 ? '收养' : '锁';
+    if(els.dogCd) els.dogCd.textContent = S.best > 15 ? '收养' : '锁';
     if(els.dogTip) els.dogTip.classList.remove('on');
     box.classList.remove('fulltalk');
     return;
@@ -2564,10 +2625,10 @@ function endFeast(){
   h += '<div class="rrow total"><span>当前金币</span><b>' + S.coins + '</b></div>';
   h += '</div>';
   h += '<p class="sub" style="margin-top:10px;letter-spacing:0">' +
-       (trial ? '这是试玩场，不结算金币。正式的宴会每 30 关来一次。'
-              : '宴会每 30 关来一次：先选装算服装加成，再 80 秒满级席面比手速，交得越多、穿得越体面，金币越多。') + '</p>';
+       (trial ? '这是试玩场，不结算金币。正式的宴会每 30 桌来一次。'
+              : '宴会每 30 桌来一次：先选装算服装加成，再 80 秒满级席面比手速，交得越多、穿得越体面，金币越多。') + '</p>';
   h += '<div class="btnrow">';
-  h += '<button class="btn" data-act="' + (trial ? 'feastret' : 'next') + '">' +
+  h += '<button class="btn" data-act="' + (trial ? 'feastret' : 'bqexit') + '">' +
        (trial ? '回到第 ' + S.level + ' 关' : '进入第 ' + (S.level + 1) + ' 关') + '</button>';
   h += '<button class="btn ghostbtn" data-act="close">再看看</button>';
   h += '</div></div>';
@@ -2579,24 +2640,24 @@ function endFeast(){
 /* ===================== 序章 · 开幕篇章 ===================== */
 const PRO = [
   {
-    t:'序章 · 冷灶',
+    t:'序章 · 接勺',
     stage:function(){
       return '<div class="pbg" style="background-image:url(' + IMG.ktnight + ')"></div><div class="pvig"></div>' +
         '<div class="pcats">' +
           '<img src="' + IMG.q1 + '" alt=""><img src="' + IMG.q2 + '" alt=""><img src="' + IMG.q3 + '" alt="">' +
         '</div>';
     },
-    cap:['镇尾的小食堂要塌了。','年三十前，得摆满八千桌。'],
+    cap:['师傅把掌勺的勺子，交到三只猫手里。','这间镇尾小食堂快撑不住了——','能救它的，只有从师傅那儿学来的八大菜系。'],
     btn:'下一幕'
   },
   {
     t:'序章 · 字条',
     stage:function(){
       return '<div class="pbg" style="background-image:url(' + IMG.ktnight + ')"></div><div class="pvig"></div>' +
-        '<div class="pnote">东西都交给你们了。<br>灶借你们，菜自己备。<br>' +
-        '等你们把八大菜系发扬光大，<br>我就回来尝尝味道。<div class="sg">—— 老厨子</div></div>';
+        '<div class="pnote">一系三十桌，八系二百四十桌。<br>再把八系合一，六十桌。<br>' +
+        '凑满三百桌，<br>我就回来验收你们的厨艺。<div class="sg">—— 老厨子</div></div>';
     },
-    cap:['老厨子天没亮就走了，只留下这张字条。'],
+    cap:['老厨子天没亮就走了，灶台边压着这张字条。'],
     btn:'下一幕'
   },
   {
@@ -2608,27 +2669,27 @@ const PRO = [
       cs.forEach(function(c, i){
         h += '<span style="animation-delay:' + (i * 70) + 'ms">' + c + '<i>' + (i + 1) + '</i></span>';
       });
-      h += '</div><div class="pratio">一系一百桌 · 八系八百桌 · 十圈八千桌</div>';
+      h += '</div><div class="pratio">一系三十桌 · 八系二百四十桌 · 融汇贯通六十桌</div>';
       return h;
     },
-    cap:['苏鲁川粤闽浙湘徽，一系一百桌。','八系轮一圈八百关，轮十圈就是八千桌。'],
+    cap:['苏鲁川粤闽浙湘徽，一系三十桌。','八系走完二百四十桌，再把八系合一，六十桌。','凑满三百桌，师傅回来验收。'],
     btn:'下一幕'
   },
   {
     t:'序章 · 合成',
     stage:function(){
-      const ch = CHAINS[0];
+      const a0 = cartURL(0, 1, 1), a1 = cartURL(0, 2, 1), nm = cname(0, 2, 1);
       return '<div class="pbg" style="background-image:url(' + IMG.ktnight + ')"></div><div class="pvig"></div>' +
         '<div class="pcard"><div class="hd">两份一样的食材，合成一道菜</div>' +
         '<div class="pmk">' +
-          '<span class="it"><img src="' + IMG[ch.art[0]] + '" alt=""></span>' +
+          '<span class="it"><img src="' + a0 + '" alt=""></span>' +
           '<span class="ar">+</span>' +
-          '<span class="it"><img src="' + IMG[ch.art[0]] + '" alt=""></span>' +
+          '<span class="it"><img src="' + a0 + '" alt=""></span>' +
           '<span class="ar">→</span>' +
-          '<span class="it out"><img src="' + IMG[ch.art[1]] + '" alt=""></span>' +
+          '<span class="it out"><img src="' + a1 + '" alt=""></span>' +
         '</div>' +
         '<div class="ptip"><img src="' + IMG.q1 + '" alt="">' +
-          '<span class="bub"><img src="' + IMG[ch.art[1]] + '" alt=""><span>小鱼干</span></span>' +
+          '<span class="bub"><img src="' + a1 + '" alt=""><span>' + nm + '</span></span>' +
           '<span class="fin">上菜</span>' +
         '</div></div>';
     },
@@ -2640,10 +2701,10 @@ const PRO = [
     stage:function(){
       return '<div class="pbg" style="background-image:url(' + IMG.ktnight + ')"></div><div class="pvig"></div>' +
         '<div class="pinv"><div class="t1">敬 请 赴 宴</div><div class="t2">请 帖</div>' +
-        '<div class="t3">每三十关 · 送到一张<br>穿得体面，才进得去</div></div>' +
+        '<div class="t3">每三十桌 · 一场宴<br>穿得体面，才进得去</div></div>' +
         '<div class="pdoor"><span class="q">这身打扮？</span><img src="' + IMG.mouse1 + '" alt=""></div>';
     },
-    cap:['每过三十关，请帖送到。旗手鼠把门——','穿得体面，才进得去。'],
+    cap:['每三十桌，赴一场宴。旗手鼠把门——','穿得体面，才进得去。'],
     btn:'开张营业'
   }
 ];
@@ -2696,9 +2757,9 @@ const DOGPRO = [
     stage:function(){
       return '<div class="pbg" style="background-image:url(' + IMG.dogdoor + ')"></div><div class="pvig"></div>' +
         '<div class="pdogbox gate"><img src="' + IMG.dog1 + '" alt=""></div>' +
-        '<div class="pname">门槛外 · 一团湿透的泥</div>';
+        '<div class="pname">灶边 · 一条瘦小土狗</div>';
     },
-    cap:['收了摊的雨夜，门槛外蹲着一团泥。','灯一照才看清，是条小土狗。'],
+    cap:['最后一桌客人走了，门帘被拱开一条缝。','灯一照才看清——是条瘦得发抖的小土狗。'],
     btn:'下一幕'
   },
   {
@@ -2710,19 +2771,17 @@ const DOGPRO = [
           '<img src="' + IMG.q1 + '" alt=""><img src="' + IMG.q2 + '" alt=""><img src="' + IMG.q3 + '" alt="">' +
         '</div>';
     },
-    cap:['它不敢进门，只敢抬眼看。','肚子叫得比外面的雷还响。'],
+    cap:['它不敢进门，只敢抬眼看。','肚子叫得比灶上的锅还响。'],
     btn:'下一幕'
   },
   {
     t:'旺财 · 剩菜',
     stage:function(){
-      const cu = CUISINES[cuisineIdx(S.level)] || CUISINES[0];
       let plates = '';
       for(let i = 0; i < 6; i++){
-        const r = (CU_ART[cu.k] || [])[i];
-        if(r && r[3]) plates += '<span class="pplate"><img src="' + CU_CDN + r[3] + '" alt=""></span>';
+        plates += '<span class="pplate"><img src="' + cartURL(i, 4) + '" alt=""></span>';
       }
-      return '<div class="pbg" style="background-image:url(' + IMG.ktnight + ')"></div><div class="pvig"></div>' +
+      return '<div class="pbg" style="background-image:url(' + IMG.dogdoor + ')"></div><div class="pvig"></div>' +
         '<div class="pplates">' + plates + '</div>';
     },
     cap:['橘团子把当天没卖完的菜全端了出来。','反正搁到明天也是倒掉。'],
@@ -2731,7 +2790,7 @@ const DOGPRO = [
   {
     t:'旺财 · 入伙',
     stage:function(){
-      return '<div class="pbg" style="background-image:url(' + IMG.ktnight + ')"></div><div class="pvig"></div>' +
+      return '<div class="pbg" style="background-image:url(' + IMG.dogdoor + ')"></div><div class="pvig"></div>' +
         '<div class="pdogbox flat"><img src="' + IMG.dog2 + '" alt=""></div>' +
         '<div class="pstamp">旺 财</div>';
     },
@@ -2752,18 +2811,18 @@ function dogProOpen(){
   proPaint();
 }
 function dogBuySheet(){
-  const can = S.best > 30;
+  const can = S.best > 15;
   const enough = S.coins >= DOG_PRICE;
   const dog = '<img src="' + IMG.dog1 + '" alt="">';
   if(!can){
     openSheet('旺财', '还没到时候', '<div class="dogsheet">' + dog +
       '<p>门槛外偶尔有只小土狗转悠，看你一眼就跑。</p>' +
-      '<p class="ds">通到第 30 关，它才会认这个门。<br>现在还差 ' + Math.max(0, 31 - S.best) + ' 关。</p>' +
+      '<p class="ds">通到第 15 关，它才会认这个门。<br>现在还差 ' + Math.max(0, 16 - S.best) + ' 关。</p>' +
       '</div>');
     return;
   }
   openSheet('旺财', '门口那只小土狗', '<div class="dogsheet">' + dog +
-    '<p>收了摊的雨夜，橘团子把卖不完的菜端给它。它吃干净了，就没再走。</p>' +
+    '<p>收了摊，橘团子把卖不完的菜端到灶边。它吃干净了，就没再走。</p>' +
     '<p class="ds">收养后：不想要的货拖到它身上，一口吃掉一件，帮你腾格子。<br>' +
     '开局 40 秒才开饭，吃完一口歇 15 秒，一关最多吃三口——吃饱了翻肚皮。</p>' +
     '<button class="btn" data-act="adopt"' + (enough ? '' : ' disabled') + '>' +
@@ -2772,7 +2831,7 @@ function dogBuySheet(){
 }
 function adoptDog(){
   if(S.dog){ closeSheet(); return; }
-  if(S.best <= 30){ toast('通到第 30 关，它自己会找上门'); return; }
+  if(S.best <= 15){ toast('通到第 15 关，它自己会找上门'); return; }
   if(S.coins < DOG_PRICE){ toast('金币不够，还差 ' + (DOG_PRICE - S.coins)); return; }
   S.coins -= DOG_PRICE;
   S.dog = true; S.dogEats = 0; S.dogFull = false; S.dogCd = 0;
@@ -2781,6 +2840,109 @@ function adoptDog(){
   renderHud(); renderDog();
   sfx('coin');
   dogProOpen();
+}
+
+/* ===================== 换卷过场 · 小食堂一路开成大酒楼 ===================== */
+const CHAPS = [
+  { title:'第二卷 · 鲁菜', name:'鲁菜 · 山东', k:'lu', store:'镇 尾 小 馆', bg:'chap1',
+    cap1:['苏帮三十桌摆完，翻新的灶房挂上了新牌子。','从今天起，这儿叫「镇尾小馆」。'],
+    cap2:['鲁菜的火候比刀工更狠，高汤要吊足六个钟头。','一勺清汤，是一整天的耐心。'] },
+  { title:'第三卷 · 川菜', name:'川菜 · 四川', k:'chuan', store:'镇 尾 饭 庄', bg:'chap2',
+    cap1:['小馆的桌子摆到了街上，等位的人排到巷口。','二层也支了起来，招牌换成「镇尾饭庄」。'],
+    cap2:['川菜的辣一进门就往鼻子里钻。','一勺红油下锅，整条街都知道你开张了。'] },
+  { title:'第四卷 · 粤菜', name:'粤菜 · 广东', k:'yue', store:'镇 尾 楼', bg:'chap3',
+    cap1:['攒下的钱全砸在这座三层木楼上。','楼上楼下一起开火，「镇尾楼」立住了。'],
+    cap2:['粤菜只讲一个「鲜」字。','汤要吊足四个钟头，火不能大，也不能小。'] },
+  { title:'第五卷 · 闽菜', name:'闽菜 · 福建', k:'min', store:'镇 尾 雅 座', bg:'chap4',
+    cap1:['楼后隔出三间雅座，院里种了竹。','客人开始提前三天订位子。'],
+    cap2:['闽菜一坛佛跳墙，光备料就要三天。','慢，是这间院子里的规矩。'] },
+  { title:'第六卷 · 浙菜', name:'浙菜 · 浙江', k:'zhe', store:'镇 尾 河 房', bg:'chap5',
+    cap1:['馆子挪到了河边上，灯笼的影子落在水里。','乌篷船靠岸，客人踩着石阶就进来了。'],
+    cap2:['浙菜清清爽爽，一条鱼、一勺醋。','难的不是味道重，是分寸。'] },
+  { title:'第七卷 · 湘菜', name:'湘菜 · 湖南', k:'xiang', store:'镇 尾 大 馆', bg:'chap6',
+    cap1:['灶眼从三个加到七个，伙计请了四个。','门口四口大锅一起冒气，「镇尾大馆」满座。'],
+    cap2:['湘菜火气最盛。','辣椒下锅那一响，客人就开始咽口水。'] },
+  { title:'第八卷 · 徽菜', name:'徽菜 · 安徽', k:'hui', store:'镇 尾 会 馆', bg:'chap7',
+    cap1:['镇上红白事都来订席，门前的石鼓都磨亮了。','「镇尾会馆」四个字，压得住场面。'],
+    cap2:['徽菜重油重色，一锅炖上半天。','味道沉，人也得沉得住气。'] },
+  { title:'第九卷 · 融汇贯通', name:'八系合流 · 六十桌', k:null, store:'镇尾八仙楼', bg:'chap8',
+    cap1:['八系菜摆上同一张桌，八大菜系全学会了。','招牌换成「镇尾八仙楼」，就等师傅来验收。'],
+    cap2:['接下来六十桌不分菜系。','客人点什么，我们就得端得出什么。'] }
+];
+function chapScenes(ch){
+  return [
+    {
+      t: ch.title,
+      stage:function(){
+        return '<div class="pbg" style="background-image:url(' + IMG[ch.bg] + ')"></div><div class="pvig"></div>' +
+          '<div class="pstore">' + ch.store + '</div>';
+      },
+      cap: ch.cap1,
+      btn:'下一幕'
+    },
+    {
+      t: ch.title,
+      stage:function(){
+        let plates = '';
+        if(ch.k){
+          const cu = CUISINES.filter(function(x){ return x.k === ch.k; })[0] || CUISINES[0];
+          for(let i = 0; i < 6; i++){
+            const r = (CU_ART[cu.k] || [])[i];
+            if(r && r[3]) plates += '<span class="pplate"><img src="' + CU_CDN + r[3] + '" alt=""></span>';
+          }
+        } else {
+          CUISINES.forEach(function(cu){
+            const r = (CU_ART[cu.k] || [])[0];
+            if(r && r[3]) plates += '<span class="pplate"><img src="' + CU_CDN + r[3] + '" alt=""></span>';
+          });
+        }
+        return '<div class="pbg" style="background-image:url(' + IMG[ch.bg] + ')"></div><div class="pvig"></div>' +
+          '<div class="pplates' + (ch.k ? '' : ' eight') + '">' + plates + '</div>' +
+          '<div class="pcuistag">' + ch.name + '</div>';
+      },
+      cap: ch.cap2,
+      btn:'开门迎客'
+    }
+  ];
+}
+function chapOpen(i, after){
+  let el = document.getElementById('pro');
+  if(!el){ el = document.createElement('div'); el.id = 'pro'; document.body.appendChild(el); }
+  proIdx = 0; proSeq = chapScenes(CHAPS[i] || CHAPS[0]); proAfter = after || null;
+  el.classList.add('on');
+  proPaint();
+}
+
+/* ===================== 结尾 · 师傅验收 ===================== */
+const FINALE = [
+  {
+    t:'三百桌 · 验收',
+    stage:function(){
+      return '<div class="pbg" style="background-image:url(' + IMG.chap8 + ')"></div><div class="pvig"></div>' +
+        '<div class="pnote">三百桌齐了。<br>苏鲁川粤闽浙湘徽，<br>八系菜我都尝过了。<br>火候、分寸、心气——都在。<div class="sg">—— 师傅</div></div>';
+    },
+    cap:['师傅没说别的，只把灶上的火挑旺了一点。'],
+    btn:'下一幕'
+  },
+  {
+    t:'尾声',
+    stage:function(){
+      return '<div class="pbg" style="background-image:url(' + IMG.chap1 + ')"></div><div class="pvig"></div>' +
+        '<div class="pcats four">' +
+          '<img src="' + IMG.q1 + '" alt=""><img src="' + IMG.q2 + '" alt=""><img src="' + IMG.q3 + '" alt="">' +
+          '<img src="' + IMG.dog2 + '" alt=""></div>';
+    },
+    cap:['灶上的火不灭，客人就还会来。','从一间小食堂起家，路还长。—— 镇尾小馆 · 未完待续'],
+    btn:'收工'
+  }
+];
+function finaleOpen(){
+  let el = document.getElementById('pro');
+  if(!el){ el = document.createElement('div'); el.id = 'pro'; document.body.appendChild(el); }
+  proIdx = 0; proSeq = FINALE;
+  proAfter = function(){ toast('三百桌齐了，等着下一批客人'); };
+  el.classList.add('on');
+  proPaint();
 }
 
 /* ===================== 宴会 · 赴宴选衣 ===================== */
@@ -2897,12 +3059,17 @@ function bqCatHTML(ci, k, sk, withName){
   return h + '</div>';
 }
 function bqInviteHTML(){
-  const bq = BQ.bq, seat = Math.max(1, Math.round(S.level / 30));
+  const bq = BQ.bq, seat = Math.max(1, Math.round(S.level / 30)), cu = curCuisine();
+  let dishes = '';
+  for(let i = 0; i < 6; i++){
+    dishes += '<span><img src="' + cartURL(i, 4) + '" alt=""><i>' + cname(i, 4) + '</i></span>';
+  }
   let h = '<div class="bqinv">';
   h += '<div class="t0">镇尾小食堂 · 第 ' + seat + ' 席</div>';
   h += '<div class="t1">敬 请 赴 宴</div>';
   h += '<div class="t2">' + bq.name + '</div>';
-  h += '<div class="t3">谨备时令八味，敬请各路来宾<br>入席品尝佳肴</div>';
+  h += '<div class="t3">谨备' + cu.full + '六道招牌，敬请各路来宾<br>入席品尝佳肴</div>';
+  h += '<div class="bqdishes">' + dishes + '</div>';
   h += '<div class="t4">' + bq.sub + ' ｜ 应景：' + bq.fit.join(' · ') + '</div>';
   h += '<div class="t5">旗手鼠把门——穿得体面，才进得去</div>';
   h += '<div class="bqseal">宴</div>';
@@ -3088,15 +3255,35 @@ function bqToggleRule(){
   if(box.innerHTML){ box.innerHTML = ''; return; }
   box.innerHTML = bqRuleHTML();
 }
+/* 每卷第三十关：必须赴宴，过了才开下一卷 */
+function feastGate(){ return S.level % SEC_LV === 0 && S.level <= FUSE_LV; }
+function openFeastGateSheet(){
+  let h = '<div class="res2"><div class="res2title">这一卷收官</div>' +
+    '<div class="res2meta">第 ' + S.level + ' 关 · ' + curCuisine().full + '三十桌齐了</div>' +
+    '<p class="sub">赴一场宴，客人们认了这手菜，才有下一卷。</p>' +
+    '<div class="btnrow res2btn"><button class="btn" data-act="feast">赴宴 · 开下一卷</button></div></div>';
+  openSheet('', '', h, null, true);
+}
 function bqClose(){
   if(!BQ) return;
-  const trial = BQ.trial;
+  const trial = BQ.trial, phase = BQ.phase;
   bqStop();
   BQ = null;
   const el = document.getElementById('bq');
   if(el){ el.classList.remove('on'); el.innerHTML = ''; }
-  if(trial){ toast('试玩结束，正式宴会每 30 关一场'); return; }
-  newLevel(S.level + 1);
+  if(trial){ toast('试玩结束：正式宴会在每卷第三十关'); return; }
+  if(feastGate() && phase !== 'result'){
+    toast('这一卷还差一场宴，赴了才能开下一卷');
+    openFeastGateSheet();
+    return;
+  }
+  const L = S.level;
+  if(feastGate()){
+    const idx = Math.min(CHAPS.length - 1, Math.round(L / SEC_LV) - 1);
+    chapOpen(idx, function(){ newLevel(L + 1); });
+    return;
+  }
+  newLevel(L + 1);
   toast('第 ' + S.level + ' 关开始');
 }
 
@@ -3148,8 +3335,13 @@ function levelClear(){
   html += '<div class="res2detail2">余额 ' + S.coins + ' 枚 · 可抽 ' + Math.floor(S.coins / PULL_COST) + ' 次' + (newCats.length ? ' · 新伙伴 ' + newCats.join('、') : '') + '</div>';
   html += '<div class="btnrow res2btn">';
   html += '<button class="btn ghostbtn" data-act="gacha">去抽卡</button>';
-  if(S.level % 30 === 0) html += '<button class="btn ghostbtn" data-act="feast">去赴宴</button>';
-  html += '<button class="btn" data-act="next">下一关</button>';
+  if(feastGate()){
+    html += '<button class="btn" data-act="feast">赴宴 · 开下一卷</button>';
+  } else if(S.level >= LAST_LV){
+    html += '<button class="btn" data-act="finale">请师傅验收</button>';
+  } else {
+    html += '<button class="btn" data-act="next">下一关</button>';
+  }
   html += '</div>';
   html += '<div class="res2foot"><span data-act="savepg">本地存档 · 备份与找回</span></div>';
   html += '</div>';
@@ -3181,9 +3373,11 @@ function levelFail(){
 let rosterTab = 'cat';
 
 let sheetParent = null;
-function openSheet(title, sub, body, parent){
+let sheetLock = false;
+function openSheet(title, sub, body, parent, noClose){
   sheetParent = parent || null;
-  els.sheet.innerHTML = '<button class="close" data-act="close">×</button>' +
+  sheetLock = !!noClose;
+  els.sheet.innerHTML = (noClose ? '' : '<button class="close" data-act="close">×</button>') +
     '<h2>' + title + '</h2>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + body;
   els.modalLayer.classList.add('on');
   els.sheet.scrollTop = 0;
@@ -3276,10 +3470,11 @@ function pageRoster(){
 
 /* ===================== 食谱 ===================== */
 function recipeHTML(){
-  const cu = curCuisine(), ci = cuisineIdx(S.level);
-  let h = '<div class="cuhd"><b>' + cu.full + '</b><span>' + cu.area + ' · 第 ' + (ci + 1) + ' / 8 卷</span></div>';
+  const cu = curCuisine(), fu = isFuse(S.level), ci = cuisineIdx(S.level);
+  let h = '<div class="cuhd"><b>' + cu.full + '</b><span>' +
+    (fu ? '八系合流 · 第 ' + (S.level - FUSE_LV) + ' / ' + (LAST_LV - FUSE_LV) + ' 桌' : cu.area + ' · 第 ' + (ci + 1) + ' / 8 卷') + '</span></div>';
   CHAINS.forEach((ch, k)=>{
-    const names = cu.dishes[k];
+    const names = [1, 2, 3, 4].map(t => cname(k, t));
     h += '<div class="recipeline">';
     h += '<div class="rl-top"><b>' + names[3] + '</b><span>' + names.join(' → ') + '</span></div>';
     h += '<div class="rsteps">';
@@ -3290,7 +3485,9 @@ function recipeHTML(){
     h += '</div></div>';
   });
   h += '<p class="sub" style="text-align:left;letter-spacing:0;line-height:1.7;margin-top:8px">' +
-    '每 100 关换一系：苏 → 鲁 → 川 → 粤 → 闽 → 浙 → 湘 → 徽，八百关轮一圈，十圈八千桌。' +
+    (fu
+      ? '八系走完，开始融汇贯通：六条链各取自一家，每五桌换一遍组合，共六十桌。'
+      : '每 30 桌换一卷：苏 → 鲁 → 川 → 粤 → 闽 → 浙 → 湘 → 徽，八系二百四十桌，再融汇贯通六十桌，满三百桌师傅回来验收。') +
     '上面这一卷是当前菜系的 6 道招牌，配方形状不变，菜名和席面跟着菜系走。</p>';
   return h;
 }
@@ -4205,10 +4402,10 @@ function pageHelp(){
   h += '<li><b>合成</b>：把两件相同的货品拖到一起，就升一级；也可以点一下再点另一格。</li>';
   h += '<li><b>交货</b>：把做好的货直接拖到猫头顶的订单气泡上，气泡里显示还差几件。</li>';
   h += '<li><b>上货</b>：点「上货」按空位补 3 件，等级随关卡走；一轮里没出订单要的类目，下一轮必给 1 件该类的 1-2 级。</li>';
-  h += '<li><b>旺财</b>：棋盘下面那只小土狗。通到第 30 关后花 500 金币收养，之后把不想要的货拖到它身上就吃掉一件，帮你腾格子。开局 40 秒才开饭，吃完一口歇 15 秒，一关最多吃三口——吃完第三口就翻肚皮，这关不再吃了。</li>';
+  h += '<li><b>旺财</b>：棋盘下面那只小土狗。通到第 15 关后花 500 金币收养，之后把不想要的货拖到它身上就吃掉一件，帮你腾格子。开局 40 秒才开饭，吃完一口歇 15 秒，一关最多吃三口——吃完第三口就翻肚皮，这关不再吃了。</li>';
   h += '<li><b>换位</b>：拖到空格是移动；拖到不同的货品上是交换位置。</li>';
   h += '<li><b>计时</b>：第一次动手才开始倒数；打开名册、玩法、抽卡、在线奖励都会暂停。</li>';
-  h += '<li><b>本关要交几件</b>：前 5 关 3 件（1-2 级），6-15 关 4 件（2-3 级），16-25 关 5 件（2-4 级），之后每 10 关多 1 件，最多 10 件。</li>';
+  h += '<li><b>本关要交几件</b>：每卷前 3 桌 3 件（1-2 级），4-9 桌 4 件（2-3 级），10-18 桌 5 件，19-27 桌 6 件，28-30 桌 7 件（2-4 级）；融汇贯通段再加 1 件，最多 9 件。</li>';
   h += '<li><b>关卡时间</b>：第 1 关 45 秒，每过一关 +1 秒，175 秒封顶。</li>';
   h += '<li><b>完美</b>：交完时剩余时间还在三成以上、且没被老鼠偷吃过，就是完美，多拿 5 金币。</li>';
   h += '<li><b>没有步数限制</b>，也没有洗牌；手慢了只会超时，不会卡死。</li>';
@@ -4217,7 +4414,7 @@ function pageHelp(){
   h += '<li><b>解锁</b>：第 3 / 6 / 9 关依次解锁三花、奶牛、狸花，名册里能换人上工。</li>';
   h += '<li><b>服装</b>：抽卡抽到的卡面在名册里点一下就能穿上，名册和主界面会立刻换装。</li>';
   h += '<li><b>系列</b>：皮肤分春 / 夏 / 秋 / 冬（正好铺满二十四节气）、日月、四时六个系列，一个系列集齐就永久加金币收益；同一张卡面抽到 2 / 4 / 6 / 10 张依次是铜、银、金、钻框，每张钻框再 +2%（最多 +10%）。</li>';
-  h += '<li><b>宴会</b>：每通关 30 关送来一张赴宴帖。点开先看帖，再花 60 秒给三只猫选装（可以点系列筛着挑），选完按衣装分、同系列、应景算出服装加成（最高 +60%）；旗手鼠把门，穿得体面才进得去。</li>';
+  h += '<li><b>宴会</b>：每卷末（第 30 桌）送来一张赴宴帖。点开先看帖，再花 60 秒给三只猫选装（可以点系列筛着挑），选完按衣装分、同系列、应景算出服装加成（最高 +60%）；旗手鼠把门，穿得体面才进得去。</li>';
   h += '<li><b>开席</b>：入席后 80 秒，棋盘上摆的全是四级的满级菜，三只猫各点一条链，交一道算 20 枚；散席时再乘上服装加成和收藏加成。</li>';
   h += '</ul>';
   h += '<div class="hr"></div><p class="sub" style="text-align:left;letter-spacing:0;margin:2px 0 7px">备货图鉴 · 六条线，每条四级</p>';
@@ -4264,7 +4461,7 @@ function applyWear(catIdx, skinId){
 function handleAct(el){
   const act = el.dataset.act;
   if(act && act !== 'tap') sfx('tap');
-  if(act === 'close'){ closeSheet(); return; }
+  if(act === 'close'){ if(sheetLock) return; closeSheet(); return; }
   if(act === 'ranktab'){ rankTab = el.dataset.tab === 'local' ? 'local' : 'global'; nicking = false; meEdit = false; meDraft = null; pageRank(); return; }
   if(act === 'ranksort'){ rankSort = el.dataset.sort === 'collect' ? 'collect' : 'best'; pageRank(); return; }
   if(act === 'meedit'){ meDraftInit(); meEdit = true; meScroll = 0; pageRank(); return; }
@@ -4318,6 +4515,8 @@ function handleAct(el){
     if(S.pending){
       const p = S.pending;
       closeSheet();
+      if(p === 'win' && feastGate()){ openBanquet(false); return; }
+      if(p === 'win' && S.level >= LAST_LV){ finaleOpen(); return; }
       newLevel(p === 'win' ? S.level + 1 : S.level);
       toast(p === 'win' ? ('第 ' + S.level + ' 关开始') : ('重开第 ' + S.level + ' 关'));
       return;
@@ -4332,6 +4531,7 @@ function handleAct(el){
   if(act === 'fbmail'){ sendFeedbackMail(); return; }
   if(act === 'roomcat'){ roomCat = +el.dataset.cat; pageRoom(); return; }
   if(act === 'feast'){ openBanquet(false); return; }
+  if(act === 'finale'){ closeSheet(); finaleOpen(); return; }
   if(act === 'feasttrial'){ openBanquet(true); return; }
   if(act === 'bqslot'){ if(BQ){ BQ.slot = +el.dataset.k; bqPaint(); } return; }
   if(act === 'bqfilter'){ if(BQ){ BQ.filter = el.dataset.s; bqPaint(); } return; }
@@ -4339,6 +4539,18 @@ function handleAct(el){
   if(act === 'bqdress'){ bqToDress(); return; }
   if(act === 'bqenter'){ bqEnter(false); return; }
   if(act === 'bqclose'){ bqClose(); return; }
+  if(act === 'bqexit'){
+    closeSheet();
+    const L = S.level;
+    if(L >= LAST_LV){ finaleOpen(); return; }
+    if(feastGate()){
+      chapOpen(Math.min(CHAPS.length - 1, Math.round(L / SEC_LV) - 1), function(){ newLevel(L + 1); });
+      return;
+    }
+    newLevel(L + 1);
+    toast('第 ' + S.level + ' 关开始');
+    return;
+  }
   if(act === 'bqshow'){ bqShow(); return; }
   if(act === 'bqrule'){ bqToggleRule(); return; }
   if(act === 'pronext'){ proNext(); return; }
@@ -4504,6 +4716,7 @@ function boot(){
   window.addEventListener('keydown', e=>{
     if(e.key !== 'Escape') return;
     if(document.getElementById('pullMask')){ closePull(); pageGacha(); return; }
+    if(sheetLock) return;
     if(els.modalLayer.classList.contains('on')) closeSheet();
   });
   if(S.feast || !S.slots || !S.slots.length || (S.done >= S.needed && !S.pending)){ S.feast = null; newLevel(S.level); }
