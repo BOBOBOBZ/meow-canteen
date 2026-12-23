@@ -544,9 +544,12 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 .meskin{position:relative;border:1.6px solid #f2e0c2;border-radius:12px;background:#fffdf6;padding:6px 4px 5px;
   cursor:pointer;font-family:inherit;text-align:center;overflow:hidden;-webkit-appearance:none;appearance:none}
 .meskin.on{border-color:#f0834f;background:#fff3e0;box-shadow:0 0 0 2px rgba(240,131,79,.16)}
-.meskin .pic{position:relative;height:54px;display:flex;align-items:flex-end;justify-content:center}
-.meskin .pic img{max-height:54px;max-width:100%;object-fit:contain}
-.meskin .pic .acc{position:absolute;left:50%;top:0;transform:translateX(-50%);width:52%;height:auto;pointer-events:none}
+.meskin .pic{position:relative;height:66px;display:flex;align-items:center;justify-content:center}
+.meskin .pic img{width:64px;height:64px;max-width:none;max-height:none;object-fit:cover;object-position:center 8%;
+  transform:scale(1.1);border-radius:13px;background:#fff6e6}
+.meskin .pic .acc{position:absolute;left:50%;top:0;transform:translateX(-50%);width:32px;height:auto;pointer-events:none}
+.meskin .pic .acc.acc2{top:auto;bottom:-7px;width:44px;opacity:.85}
+.meskin .pic .acc.acc3{top:13px;width:46px}
 .meskin .nm{font-size:9.5px;color:#7b6046;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meskin .rr{position:absolute;left:0;top:0;font-size:8px;padding:1px 4px;border-radius:0 0 8px 0;color:#fff;letter-spacing:.3px}
 .meskin.none .pic{align-items:center;font-size:10px;color:#a98a63}
@@ -2566,8 +2569,8 @@ function lbLoadList(){
         '<span class="lav">' + meAvatarHTML(r.avatar, null, r.pid) + '</span>' +
         '<div class="lmain"><div class="lname"><span class="lnm">' + lbEsc(r.name || '匿名猫') + '</span>' +
         (ach ? '<span class="ltitle">' + lbEsc(ach.n) + '</span>' : '') + (mine ? '<i>我</i>' : '') + '</div>' +
-        '<div class="lmeta">通关 ' + (r.cleared || 0) + ' 次 · 收集 ' + ((r.collect || 0) / 100).toFixed(1) + '%</div></div>' +
-        '<div class="lstat"><b>' + (r.best || 1) + ' 关</b><span>完美 ' + (r.perfect || 0) + '</span></div></div>';
+        '<div class="lmeta">已通关 ' + (r.cleared || 0) + ' 场 · 收集 ' + ((r.collect || 0) / 100).toFixed(1) + '%</div></div>' +
+        '<div class="lstat"><b>' + (r.best || 1) + ' 关</b><span>完美 ' + (r.perfect || 0) + ' 次</span></div></div>';
     });
     b.innerHTML = h;
   });
@@ -2629,7 +2632,7 @@ function pageMeEdit(){
   h += ach ? '<div class="mebadge">' + lbEsc(ach.n) + '</div>'
            : '<div class="mesub">还没佩戴称号</div>';
   h += '</div>';
-  h += '<div class="mestat"><b>第 ' + (S.best || 1) + ' 关</b><span>完美 ' + S.perfect + '</span></div>';
+  h += '<div class="mestat"><b>第 ' + (S.best || 1) + ' 关</b><span>完美 ' + S.perfect + ' 次</span></div>';
   h += '</div>';
   h += '<div class="merow"><span>昵称</span><input id="lbNick" maxlength="10" value="' + lbEsc(meDraft.name) +
     '" placeholder="给自己取个名字" oninput="meCount(this)"><i id="nickCount">' + String(meDraft.name || '').length + '/10</i></div>';
@@ -2675,7 +2678,7 @@ function pageRank(){
     h += mach ? '<div class="mebadge">' + lbEsc(mach.n) + '</div>'
               : '<div class="mesub">' + (nickSet ? '榜上就用这个名字，随时能换' : '现在叫「' + lbEsc(lbName()) + '」') + '</div>';
     h += '</div>';
-    h += '<div class="mestat"><b>第 ' + (S.best || 1) + ' 关</b><span>完美 ' + S.perfect + '</span></div>';
+    h += '<div class="mestat"><b>第 ' + (S.best || 1) + ' 关</b><span>完美 ' + S.perfect + ' 次</span></div>';
     h += '</div>';
     h += '<div class="mefoot"><span class="metag">我的进度</span>' +
       '<button class="mebtn" data-act="meedit">' + (nickSet ? '发布名帖 >' : '取个名字 >') + '</button></div>';
@@ -2697,7 +2700,7 @@ function pageRank(){
   h += '<div class="rankgrid">';
   h += '<div class="rankbox"><div class="rankhead">关卡战绩<span>本机</span></div>';
   h += rankLine('最高通关', '第 ' + (S.best || 1) + ' 关', true);
-  h += rankLine('累计通关', S.st.cleared + ' 次');
+  h += rankLine('累计通关', S.st.cleared + ' 场');
   h += rankLine('累计交货', S.st.orders + ' 件');
   h += rankLine('完美通关', S.perfect + ' 次');
   h += '</div>';
