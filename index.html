@@ -82,6 +82,14 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
   background:#5fae47;color:#fff;font-size:12px;font-weight:700;line-height:1;display:flex;align-items:center;
   justify-content:center;box-shadow:0 1px 4px rgba(70,130,50,.4);z-index:3}
 .cell.sel{border-color:var(--red);box-shadow:0 0 0 3px rgba(226,100,60,.35),inset 0 2px 0 #fff;transform:translateY(-2px)}
+.cell.twin{border-color:#6b5cff;z-index:2;
+  box-shadow:0 0 0 3px rgba(107,92,255,.30),0 0 16px rgba(107,92,255,.45);
+  animation:twinP 1.05s ease-in-out infinite}
+.cell.twin .ico{transform:scale(1.06)}
+@keyframes twinP{
+  0%,100%{box-shadow:0 0 0 3px rgba(107,92,255,.26),0 0 12px rgba(107,92,255,.34)}
+  50%{box-shadow:0 0 0 4px rgba(107,92,255,.46),0 0 20px rgba(107,92,255,.66)}
+}
 .cell.hot{border-color:#f0b04a;box-shadow:0 0 0 3px rgba(240,176,74,.5),0 6px 14px rgba(230,160,60,.3);transform:scale(1.05)}
 .cell.born{animation:born .28s ease}
 .cell.shake{animation:shake .3s ease}
@@ -1278,6 +1286,7 @@ function onMove(e){
     drag.ghost = g;
     drag.el.style.opacity = '.34';
     clearSel();
+    markTwins(drag.i);
   }
   if(drag.moved){
     e.preventDefault();
@@ -1292,7 +1301,7 @@ function onUp(e){
   const d = drag; drag = null;
   if(d.ghost) d.ghost.remove();
   d.el.style.opacity = '';
-  clearHints();
+  clearHints(); clearTwins();
 
   if(!d.moved){
     tapCell(d.i);
@@ -1311,6 +1320,7 @@ function tapCell(i){
     sel = i;
     const c = els.board.children[i];
     if(c) c.classList.add('sel');
+    markTwins(i);
     return;
   }
   if(sel === i){ clearSel(); return; }
@@ -1319,11 +1329,30 @@ function tapCell(i){
 function clearSel(){
   sel = -1;
   els.board.querySelectorAll('.cell.sel').forEach(el => el.classList.remove('sel'));
+  els.board.querySelectorAll('.cell.twin').forEach(el => el.classList.remove('twin'));
 }
 function clearHints(){
   els.board.querySelectorAll('.cell.hot').forEach(el => el.classList.remove('hot'));
   els.crew.querySelectorAll('.crewcat.hot').forEach(el => el.classList.remove('hot'));
 }
+function clearTwins(){
+  els.board.querySelectorAll('.cell.twin').forEach(el => el.classList.remove('twin'));
+}
+/* 拖起来时，把场上同款同级（还能合）的格子点亮，省得记配方 */
+function markTwins(i){
+  clearTwins();
+  const it = S.board[i];
+  if(!it || it.t >= MAXT) return;
+  for(let j = 0; j < TOTAL; j++){
+    if(j === i) continue;
+    if(S.spots.some(s => s.i === j)) continue;
+    const o = S.board[j];
+    if(!o || o.c !== it.c || o.t !== it.t) continue;
+    const c = els.board.children[j];
+    if(c) c.classList.add('twin');
+  }
+}
+
 function highlight(x, y){
   clearHints();
   const el = document.elementFromPoint(x, y);
