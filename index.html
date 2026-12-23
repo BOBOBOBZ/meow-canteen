@@ -91,6 +91,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
   50%{box-shadow:0 0 0 4px rgba(107,92,255,.46),0 0 20px rgba(107,92,255,.66)}
 }
 .cell.hot{border-color:#f0b04a;box-shadow:0 0 0 3px rgba(240,176,74,.5),0 6px 14px rgba(230,160,60,.3);transform:scale(1.05)}
+.cell.hot.merge{border-color:#7b6bff;box-shadow:0 0 0 4px rgba(120,105,255,.55),0 6px 16px rgba(90,70,220,.42)}
 .cell.born{animation:born .28s ease}
 .cell.shake{animation:shake .3s ease}
 .cell.pulse{animation:pulse 1.2s ease infinite}
@@ -1974,6 +1975,12 @@ function newLevel(L){
 function render(){
   document.querySelector('.app').classList.toggle('feast', !!S.feast);
   renderCrew(); renderBoard(); renderHud(); renderDog();
+  /* 拖拽途中如果重绘了棋盘，把原格淡化与提示重新挂回去 */
+  if(drag && S.board[drag.i]){
+    const c = els.board.children[drag.i];
+    if(c) c.style.opacity = '.34';
+    markTwins(drag.i);
+  }
 }
 function renderBoard(){
   const frag = document.createDocumentFragment();
@@ -2212,7 +2219,10 @@ function onDown(e){
     return;
   }
   e.preventDefault();
-  drag = { i, x:e.clientX, y:e.clientY, moved:false, el:cell, ghost:null };
+  drag = { i, x:e.clientX, y:e.clientY, moved:false, el:cell, ghost:null, holdT:null };
+  drag.holdT = setTimeout(function(){
+    if(drag && !drag.moved && drag.i === i) markTwins(i);   /* 长按也亮提示 */
+  }, 220);
 }
 
 function onMove(e){
@@ -2227,6 +2237,7 @@ function onMove(e){
     g.appendChild(im);
     document.body.appendChild(g);
     drag.ghost = g;
+    if(drag.holdT){ clearTimeout(drag.holdT); drag.holdT = null; }
     drag.el.style.opacity = '.34';
     clearSel();
     markTwins(drag.i);
@@ -2242,6 +2253,7 @@ function onMove(e){
 function onUp(e){
   if(!drag) return;
   const d = drag; drag = null;
+  if(d.holdT){ clearTimeout(d.holdT); d.holdT = null; }
   if(d.ghost) d.ghost.remove();
   d.el.style.opacity = '';
   clearHints(); clearTwins();
@@ -2284,11 +2296,21 @@ function clearHints(){
 function clearTwins(){
   els.board.querySelectorAll('.cell.twin').forEach(el => el.classList.remove('twin'));
 }
+/* 手上这件能交单的猫，气泡一直亮着 */
+function markCatHints(it){
+  if(!it) return;
+  els.crew.querySelectorAll('.crewcat').forEach(function(cc, pos){
+    const sl = slotsOf()[pos];
+    if(sl && sl.order && sl.order.c === it.c && sl.order.t === it.t) cc.classList.add('hot');
+  });
+}
 /* 拖起来时，把场上同款同级（还能合）的格子点亮，省得记配方 */
 function markTwins(i){
   clearTwins();
   const it = S.board[i];
-  if(!it || it.t >= MAXT) return;
+  if(!it) return;
+  markCatHints(it);
+  if(it.t >= MAXT) return;
   for(let j = 0; j < TOTAL; j++){
     if(j === i) continue;
     if(S.spots.some(s => s.i === j)) continue;
@@ -2301,22 +2323,19 @@ function markTwins(i){
 
 function highlight(x, y){
   clearHints();
+  const it = drag && S.board[drag.i];
+  markCatHints(it);                 /* 手上这件能交的猫，走到哪都亮着 */
   const el = document.elementFromPoint(x, y);
   if(!el) return;
   const dg = el.closest('.dog');
-  if(dg){ if(drag && S.board[drag.i] && dogReady() === 0) dg.classList.add('hot'); return; }
-  const cc = el.closest('.crewcat');
-  if(cc){
-    const sl = slotsOf()[+cc.dataset.slot];
-    const it = drag && S.board[drag.i];
-    if(sl && sl.order && it && sl.order.c === it.c && sl.order.t === it.t) cc.classList.add('hot');
-    return;
-  }
+  if(dg){ if(it && dogReady() === 0) dg.classList.add('hot'); return; }
   const cellEl = el.closest('.cell');
   if(!cellEl) return;
   const j = +cellEl.dataset.i;
   if(S.spots.some(s => s.i === j)) return;
   cellEl.classList.add('hot');
+  const tj = S.board[j];
+  if(it && tj && tj.c === it.c && tj.t === it.t && it.t < MAXT) cellEl.classList.add('merge');
 }
 
 /* ===================== 基本动作 ===================== */
@@ -2455,7 +2474,7 @@ function stock(){
     if(k === 0 && guard >= 0){
       S.board[i] = { c:guard, t:rnd(2) + 1 };     // 保底货：订单类目的 1-2 级
     }else{
-      S.board[i] = { c:rnd(CHAINS.length), t:rollTier() };
+      S.board[i] = { c:rnd(CHAINS.length), t:stockTier() };
     }
   });
   // 这一轮没出订单类目，就挂上保底，下一轮必补
@@ -2464,13 +2483,19 @@ function stock(){
   toast('补货 ' + n + ' 件' + (guard >= 0 ? '，其中有 1 件是订单要的' : ''));
 }
 
-/* 出货等级：关卡越高越容易出高等级，上货最高能出 4 级 */
+/* 出货等级（其他掉落用）：关卡越高越容易出高等级 */
 function rollTier(){
   const r = Math.random() * 100;
   const L = S.level;
   if(L >= 16) return r < 35 ? 1 : (r < 69 ? 2 : (r < 92 ? 3 : 4));
   if(L >= 6)  return r < 48 ? 1 : (r < 82 ? 2 : (r < 97 ? 3 : 4));
   return r < 62 ? 1 : (r < 92 ? 2 : 3);
+}
+/* 上货只补合成链的 1-2 级原料，3-4 级必须自己合出来 */
+function stockTier(){
+  const L = S.level;
+  const p1 = L >= 20 ? 42 : (L >= 10 ? 54 : 64);
+  return Math.random() * 100 < p1 ? 1 : 2;
 }
 function spawnItem(forceTier){
   const free = freeCells();
@@ -4401,7 +4426,7 @@ function pageHelp(){
   let h = '<ul class="rules">';
   h += '<li><b>合成</b>：把两件相同的货品拖到一起，就升一级；也可以点一下再点另一格。</li>';
   h += '<li><b>交货</b>：把做好的货直接拖到猫头顶的订单气泡上，气泡里显示还差几件。</li>';
-  h += '<li><b>上货</b>：点「上货」按空位补 3 件，等级随关卡走；一轮里没出订单要的类目，下一轮必给 1 件该类的 1-2 级。</li>';
+  h += '<li><b>上货</b>：点「上货」按空位补 3 件，只补 1-2 级原料，3-4 级得自己合；一轮里没出订单要的类目，下一轮必给 1 件该类的 1-2 级。</li>';
   h += '<li><b>旺财</b>：棋盘下面那只小土狗。通到第 15 关后花 500 金币收养，之后把不想要的货拖到它身上就吃掉一件，帮你腾格子。开局 40 秒才开饭，吃完一口歇 15 秒，一关最多吃三口——吃完第三口就翻肚皮，这关不再吃了。</li>';
   h += '<li><b>换位</b>：拖到空格是移动；拖到不同的货品上是交换位置。</li>';
   h += '<li><b>计时</b>：第一次动手才开始倒数；打开名册、玩法、抽卡、在线奖励都会暂停。</li>';
