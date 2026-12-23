@@ -403,6 +403,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .giftbtn .gdot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;
   background:#e2543c;border:1.5px solid #fffdf8;animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.28)}}
+.giftbtn.off{opacity:.5;filter:grayscale(.65)}
 
 /* ===== 排行榜 ===== */
 .seriline{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:0 0 6px}
@@ -645,6 +646,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
       <div class="chip gold"><span>金币</span><b id="hudCoin">0</b></div>
       <div class="chip"><span>完美</span><b id="hudPerfect">0</b></div>
       <button class="giftbtn" id="giftBtn" title="在线奖励"><span>礼</span><i class="gdot" id="giftDot" style="display:none"></i></button>
+      <button class="giftbtn" id="muteBtn" title="声音开关">音</button>
     </div>
   </header>
 
@@ -898,7 +900,7 @@ function defaultState(){
     merges:0, playSec:0, claimed:0,
     cat:0, cats:[true,true,true,false,false,false],
     team:[0,1,2], wear:{}, feast:null,
-    owned:{}, furn:{}, room:{}, achv:{}, seen:false, hist:[], pid:'', nick:'',
+    owned:{}, furn:{}, room:{}, achv:{}, seen:false, hist:[], pid:'', nick:'', mute:false,
     st:{ orders:0, merges:0, cleared:0, pulls:0, gotSSSR:false, gotHID:false }
   };
 }
@@ -935,6 +937,7 @@ function normalizeState(d){
   out.best = Math.max(1, Math.round(+out.best || out.level));
   if(typeof out.pid !== 'string') out.pid = '';
   if(typeof out.nick !== 'string') out.nick = '';
+  if(typeof out.mute !== 'boolean') out.mute = false;
   return out;
 }
 function load(){
@@ -993,6 +996,217 @@ function neighbors(i){
   return r;
 }
 let toastTimer = null;
+/* ===================== 声音：WebAudio 合成，不依赖外部音频文件 ===================== */
+const AU = { ctx:null, master:null, bgm:null, fx:null, timer:null, step:0, next:0,
+             noise:null, ducked:null, started:false };
+const AU_BPM = 108;
+const AU_STEP_SEC = 30 / AU_BPM;                    /* 八分音符时长 */
+/* 8 小节旋律（MIDI，0 = 休止），C 大调五声，轻快不吵 */
+const AU_MEL = [
+  [76, 0, 79, 0, 81, 0, 79, 0],
+  [76, 0, 74, 0, 72, 0,  0, 0],
+  [72, 0, 76, 0, 79, 0, 81, 0],
+  [79, 0,  0, 0, 74, 0, 72, 0],
+  [76, 0, 79, 0, 81, 0, 84, 0],
+  [81, 0, 79, 0, 76, 0, 79, 0],
+  [74, 0, 76, 0, 79, 0, 81, 0],
+  [79, 0,  0, 0, 76, 0,  0, 0]
+];
+const AU_CHORD = [[60,64,67],[57,60,64],[53,57,60],[55,59,62],
+                  [60,64,67],[57,60,64],[53,57,60],[55,59,62]];
+const AU_BASS = [48,45,41,43,48,45,41,43];
+
+function auInit(){
+  if(AU.ctx) return AU.ctx;
+  const K = window.AudioContext || window.webkitAudioContext;
+  if(!K) return null;
+  try{ AU.ctx = new K(); }catch(e){ return null; }
+  AU.master = AU.ctx.createGain();
+  AU.master.gain.value = S.mute ? 0 : 0.85;
+  AU.master.connect(AU.ctx.destination);
+  AU.bgm = AU.ctx.createGain(); AU.bgm.gain.value = 0.30; AU.bgm.connect(AU.master);
+  AU.fx  = AU.ctx.createGain(); AU.fx.gain.value  = 0.50; AU.fx.connect(AU.master);
+  return AU.ctx;
+}
+function auBell(midi, when, vol, dest){
+  const c = AU.ctx; if(!c) return;
+  const f = 440 * Math.pow(2, (midi - 69) / 12);
+  const parts = [[1, 1], [2.01, 0.26], [3.02, 0.10]];
+  for(let i = 0; i < parts.length; i++){
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f * parts[i][0], when);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.linearRampToValueAtTime(Math.max(0.0003, vol * parts[i][1]), when + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + 0.72);
+    o.connect(g); g.connect(dest || AU.bgm);
+    o.start(when); o.stop(when + 0.76);
+  }
+}
+function auSweep(m1, m2, when, dur, vol, dest){
+  const c = AU.ctx; if(!c) return;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(440 * Math.pow(2, (m1 - 69) / 12), when);
+  o.frequency.exponentialRampToValueAtTime(Math.max(20, 440 * Math.pow(2, (m2 - 69) / 12)), when + dur);
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.linearRampToValueAtTime(vol, when + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+  o.connect(g); g.connect(dest || AU.fx);
+  o.start(when); o.stop(when + dur + 0.03);
+}
+function auPad(notes, when, dur, vol){
+  const c = AU.ctx; if(!c) return;
+  notes.forEach(function(m){
+    const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(440 * Math.pow(2, (m - 69) / 12), when);
+    lp.type = 'lowpass'; lp.frequency.value = 1500;
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.linearRampToValueAtTime(vol, when + 0.3);
+    g.gain.linearRampToValueAtTime(0.0001, when + dur);
+    o.connect(lp); lp.connect(g); g.connect(AU.bgm);
+    o.start(when); o.stop(when + dur + 0.05);
+  });
+}
+function auBass(midi, when, dur, vol){
+  const c = AU.ctx; if(!c) return;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(440 * Math.pow(2, (midi - 69) / 12), when);
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.linearRampToValueAtTime(vol, when + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+  o.connect(g); g.connect(AU.bgm);
+  o.start(when); o.stop(when + dur + 0.03);
+}
+function auKick(when, vol){
+  const c = AU.ctx; if(!c) return;
+  const o = c.createOscillator(), g = c.createGain();
+  o.frequency.setValueAtTime(150, when);
+  o.frequency.exponentialRampToValueAtTime(46, when + 0.11);
+  g.gain.setValueAtTime(vol, when);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + 0.17);
+  o.connect(g); g.connect(AU.bgm);
+  o.start(when); o.stop(when + 0.19);
+}
+function auNoiseBurst(when, dur, vol, dest){
+  const c = AU.ctx; if(!c) return;
+  if(!AU.noise){
+    const len = Math.floor(c.sampleRate * 0.25);
+    const b = c.createBuffer(1, len, c.sampleRate);
+    const d = b.getChannelData(0);
+    for(let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+    AU.noise = b;
+  }
+  const s = c.createBufferSource(); s.buffer = AU.noise;
+  const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 4200;
+  const g = c.createGain();
+  g.gain.setValueAtTime(vol, when);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+  s.connect(hp); hp.connect(g); g.connect(dest || AU.fx);
+  s.start(when); s.stop(when + dur + 0.02);
+}
+function auStep(step, t){
+  const bar = Math.floor(step / 8), beat = step % 8;
+  const m = AU_MEL[bar][beat];
+  if(m) auBell(m, t, 0.26);
+  if(beat === 0){
+    auPad(AU_CHORD[bar], t, 1.9, 0.05);
+    auBass(AU_BASS[bar], t, 0.42, 0.15);
+    auKick(t, 0.26);
+  }
+  if(beat === 4) auKick(t, 0.14);
+  if(beat % 2 === 1) auNoiseBurst(t, 0.11, 0.05, AU.bgm);
+}
+function auSched(){
+  const c = AU.ctx; if(!c || c.state === 'suspended') return;
+  if(document.hidden){ AU.next = c.currentTime + 0.1; return; }
+  while(AU.next < c.currentTime + 0.25){
+    auStep(AU.step % 64, AU.next);
+    AU.step++;
+    AU.next += AU_STEP_SEC;
+  }
+}
+function auStart(){
+  const c = auInit(); if(!c) return;
+  if(c.state === 'suspended') c.resume();
+  if(AU.timer) return;
+  AU.step = 0;
+  AU.next = c.currentTime + 0.12;
+  AU.timer = setInterval(auSched, 60);
+}
+function auDuck(on){
+  if(!AU.ctx || AU.ducked === on) return;
+  AU.ducked = on;
+  AU.bgm.gain.setTargetAtTime(on ? 0.09 : 0.30, AU.ctx.currentTime, 0.25);
+}
+function auApplyMute(){
+  if(!AU.ctx) return;
+  AU.master.gain.setTargetAtTime(S.mute ? 0 : 0.85, AU.ctx.currentTime, 0.06);
+}
+function sfx(name, v){
+  const c = AU.ctx; if(!c || S.mute) return;
+  const t = c.currentTime + 0.006;
+  if(name === 'tap'){ auBell(84, t, 0.045, AU.fx); return; }
+  if(name === 'merge'){
+    const lv = Math.max(1, Math.min(4, v || 1));
+    const base = 62 + lv * 3;
+    auSweep(base - 6, base + 10, t, 0.16, 0.13);
+    auBell(base, t + 0.02, 0.26, AU.fx);
+    auBell(base + 7, t + 0.075, 0.16, AU.fx);
+    return;
+  }
+  if(name === 'serve'){
+    const up = Math.min(12, ((v || 1) - 1) * 2);
+    auBell(79 + up, t, 0.24, AU.fx); auBell(86 + up, t + 0.075, 0.18, AU.fx);
+    return;
+  }
+  if(name === 'ready'){ auBell(79, t, 0.22, AU.fx); auBell(84, t + 0.11, 0.22, AU.fx); return; }
+  if(name === 'flip'){ auBell(88, t, 0.13, AU.fx); return; }
+  if(name === 'bigpull'){
+    [76,79,83,88,91].forEach(function(m, i){ auBell(m, t + i * 0.05, 0.22, AU.fx); });
+    auNoiseBurst(t + 0.16, 0.3, 0.08, AU.fx);
+    return;
+  }
+  if(name === 'coin'){
+    auBell(84, t, 0.16, AU.fx); auBell(88, t + 0.05, 0.14, AU.fx); auBell(91, t + 0.1, 0.12, AU.fx);
+    return;
+  }
+  if(name === 'win'){
+    [72,76,79,84,88].forEach(function(m, i){ auBell(m, t + i * 0.085, 0.28, AU.fx); });
+    auPad([72,76,79], t + 0.18, 1.1, 0.08);
+    return;
+  }
+  if(name === 'lose'){
+    [79,74,67].forEach(function(m, i){ auSweep(m, m - 2, t + i * 0.13, 0.22, 0.15); });
+    return;
+  }
+  if(name === 'pull'){
+    for(let i = 0; i < 10; i++) auBell(60 + i * 2, t + i * 0.035, 0.12, AU.fx);
+    auNoiseBurst(t + 0.3, 0.22, 0.07, AU.fx);
+    return;
+  }
+  if(name === 'mouse'){ auSweep(40, 26, t, 0.45, 0.16); return; }
+  if(name === 'tick'){ auBell(93, t, 0.06, AU.fx); return; }
+}
+let serveCombo = 0, lastServeAt = 0;
+function auBind(){
+  const mb = document.getElementById('muteBtn');
+  if(mb){
+    mb.textContent = S.mute ? '静' : '音';
+    if(S.mute) mb.classList.add('off');
+    mb.addEventListener('click', function(e){
+      e.stopPropagation();
+      S.mute = !S.mute; save(); auApplyMute();
+      mb.textContent = S.mute ? '静' : '音';
+      mb.classList.toggle('off', !!S.mute);
+      if(!S.mute) auStart();
+    });
+  }
+  window.addEventListener('pointerdown', function(){ auStart(); }, { once:true });
+}
+
 function toast(msg){
   els.toast.textContent = msg;
   els.toast.classList.add('on');
@@ -1083,6 +1297,7 @@ function placeSpots(L){
 }
 function newLevel(L){
   S.pending = false;
+  sfx('ready');
   S.feast = null;
   S.level = L;
   S.team = S.team.filter(i => S.cats[i]).slice(0, 3);
@@ -1409,6 +1624,7 @@ function merge(a, b){
 
   ensureStarted();
   render();
+  sfx('merge', t);
   const cell = els.board.children[b];
   if(cell) cell.classList.add('born');
   if(gained){
@@ -1436,6 +1652,10 @@ function submit(slotIdx, cellIdx){
     return;
   }
   S.board[cellIdx] = null;
+  const nowS = Date.now();
+  serveCombo = (nowS - lastServeAt < 6000) ? serveCombo + 1 : 1;
+  lastServeAt = nowS;
+  sfx('serve', serveCombo);
   const catEl = els.crew.children[slotIdx];
   if(catEl){ const p = centerOf(catEl); floatText(p.x, p.y + 10, '交货 +1', '#c9622c'); }
   ensureStarted();
@@ -1520,7 +1740,9 @@ function isPaused(){
   return els.modalLayer.classList.contains('on') || document.hidden;
 }
 let lastSave = 0;
+let auTickMark = -1;
 function tick(){
+  auDuck(els.modalLayer.classList.contains('on') || !!S.pending);
   if(isPaused()) return;
   S.playSec = (S.playSec || 0) + 0.1;
   if(Math.random() < 0.06) refreshRewardDot();
@@ -1581,6 +1803,9 @@ function tick(){
     levelFail();
     return;
   }
+  const sl = Math.ceil(S.timeLeft);
+  if(sl <= 5 && sl >= 1 && sl !== auTickMark){ auTickMark = sl; sfx('tick'); }
+  if(S.timeLeft > 5) auTickMark = -1;
   renderHud();
   const now = Date.now();
   if(now - lastSave > 4000){ lastSave = now; save(); }
@@ -1659,6 +1884,8 @@ function levelClear(){
   S.started = false;
   S.pending = 'win';
   S.st.cleared++;
+  serveCombo = 0;
+  sfx('win');
   const pct = S.timeLeft / S.timeTotal;
   const need = 0.30;
   const perfect = pct >= need && !S.ruined;
@@ -1702,6 +1929,7 @@ function levelFail(){
   if(S.pending) return;
   S.started = false;
   S.pending = 'lose';
+  sfx('lose');
   save();
   renderHud();
   const ci = (S.team && S.team[0] != null) ? S.team[0] : (S.cat || 0);
@@ -1869,6 +2097,7 @@ function doPull(times){
   playPull(res, n);
 }
 function playPull(res, n){
+  sfx('pull');
   const old = document.getElementById('pullMask');
   if(old) old.remove();
   let cards = '';
@@ -1899,6 +2128,10 @@ function playPull(res, n){
     '<button class="btn ghostbtn" id="pClose">收下</button>' +
     '</div></div>';
   document.body.appendChild(box);
+  res.forEach((r, i)=>{
+    const rar = r.kind === 'furn' ? 'R' : r.card.r;
+    setTimeout(function(){ sfx(rar === 'SSSR' || rar === 'HID' ? 'bigpull' : 'flip'); }, 130 + i * 105);
+  });
 
   /* 按钮直接绑事件，不依赖全局委托，任何情况下都能点 */
   const again = document.getElementById('pAgain');
@@ -2601,6 +2834,7 @@ function applyWear(catIdx, skinId){
 /* ===================== 动作分发 ===================== */
 function handleAct(el){
   const act = el.dataset.act;
+  if(act && act !== 'tap') sfx('tap');
   if(act === 'close'){ closeSheet(); return; }
   if(act === 'ranktab'){ rankTab = el.dataset.tab === 'local' ? 'local' : 'global'; pageRank(); return; }
   if(act === 'ranksort'){ rankSort = el.dataset.sort === 'collect' ? 'collect' : 'best'; pageRank(); return; }
@@ -2803,6 +3037,7 @@ function boot(){
   if(S.feast || !S.slots || !S.slots.length || (S.done >= S.needed && !S.pending)){ S.feast = null; newLevel(S.level); }
   else { render(); }
   initIntro();
+  auBind();
   setTimeout(function(){ lbPush(); }, 1600);
   setInterval(tick, 100);
   refreshRewardDot();
