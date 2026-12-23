@@ -20,7 +20,7 @@ body{
   color:var(--ink); background:#f3e3c9; overflow-x:hidden;
 }
 body::before{content:"";position:fixed;inset:0;z-index:-2;
-  background:url("img/bg_main.webp") center/cover no-repeat;}
+  background:url("https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EIGnbFuqio8AdAxfKlWcNLGnnVh") center/cover no-repeat;}
 body::after{content:"";position:fixed;inset:0;z-index:-1;
   background:radial-gradient(125% 95% at 50% 0%,rgba(255,246,224,.44),rgba(252,230,192,.86) 60%,rgba(247,220,179,.95));}
 
@@ -425,6 +425,11 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .rankrow .rn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rankrow .rv{color:#b4691f;font-size:11px}
 .rankrow.me{background:#fff3dd;border-radius:9px;font-weight:600;color:#8a4f13}
+.nickrow{display:flex;gap:8px;align-items:center;margin:7px 2px 2px}
+.nickin{flex:1;min-width:0;padding:7px 10px;border-radius:10px;border:1.5px solid #e8d2b0;background:#fffdf7;
+  font-family:inherit;font-size:12.5px;color:#5a4330}
+.nickin:focus{outline:none;border-color:#f0a05a;box-shadow:0 0 0 3px rgba(240,160,90,.18)}
+.lbnote{font-size:10.5px;color:#a98a63;letter-spacing:.3px;margin:7px 2px 0;line-height:1.7;text-align:left}
 
 /* ===== 反馈 ===== */
 .fbstars{display:flex;gap:4px;justify-content:center;margin:2px 0 10px}
@@ -612,10 +617,11 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
   .recipeline:nth-of-type(even){margin-right:0}
 }
 </style>
-<link rel="preload" as="image" href="img/q1.webp">
-<link rel="preload" as="image" href="img/q2.webp">
-<link rel="preload" as="image" href="img/q3.webp">
-<link rel="preload" as="image" href="img/bg_main.webp">
+<link rel="preconnect" href="https://media.doubao.com" crossorigin>
+<link rel="preload" as="image" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QVQ5bW78CoOtu0xaHtIc9Hh1ngd">
+<link rel="preload" as="image" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EEdabv17voutUsxRv6AcSbLTnSb">
+<link rel="preload" as="image" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/W8BRbAvxMoaHkGxJvcUcqIYanEf">
+<link rel="preload" as="image" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EIGnbFuqio8AdAxfKlWcNLGnnVh">
 </head>
 <body>
 <div class="app">
@@ -671,6 +677,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 
 <script>
 /* ===================== 素材 ===================== */
+const CDN = 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/';
 const IMG = {
   fb1: 'img/fb1.webp', fb2: 'img/fb2.webp',
   fb3: 'img/fb3.webp', fb4: 'img/fb4.webp',
@@ -883,7 +890,7 @@ function defaultState(){
     merges:0, playSec:0, claimed:0,
     cat:0, cats:[true,true,true,false,false,false],
     team:[0,1,2], wear:{}, feast:null,
-    owned:{}, furn:{}, room:{}, achv:{}, seen:false, hist:[],
+    owned:{}, furn:{}, room:{}, achv:{}, seen:false, hist:[], pid:'', nick:'',
     st:{ orders:0, merges:0, cleared:0, pulls:0, gotSSSR:false, gotHID:false }
   };
 }
@@ -918,6 +925,8 @@ function normalizeState(d){
   out.coins = Math.max(0, Math.round(+out.coins || 0));
   out.level = Math.max(1, Math.round(+out.level || 1));
   out.best = Math.max(1, Math.round(+out.best || out.level));
+  if(typeof out.pid !== 'string') out.pid = '';
+  if(typeof out.nick !== 'string') out.nick = '';
   return out;
 }
 function load(){
@@ -1639,6 +1648,7 @@ function levelClear(){
   save();
   checkAchv();
   renderHud();
+  lbPush();
 
   const ci = (S.team && S.team[0] != null) ? S.team[0] : (S.cat || 0);
   let html = '<div class="res2">';
@@ -1826,7 +1836,7 @@ function doPull(times){
   lastPullTimes = n;
   const res = [];
   for(let i = 0; i < n; i++) res.push(pullOne(pullTab));
-  save(); checkAchv(); renderHud();
+  save(); checkAchv(); renderHud(); lbPush();
   playPull(res, n);
 }
 function playPull(res, n){
@@ -1985,10 +1995,107 @@ function collectRate(){
   const bgs = ROOMBG.filter(b => b.free || S.furn[b.id]).length;
   return (skins + furns + bgs) / (SKINS.length + FURN.length + ROOMBG.length);
 }
+/* ===================== 全服排行榜（Supabase） ===================== */
+const LB = {
+  url:'https://iucckcgwdbtbsknhbued.supabase.co/rest/v1/scores',
+  key:'sb_publishable_iihWLxOTHJsOhWUubh-ryQ_zulLba6u'
+};
+const LB_NICKS = ['橘团子','白袜团','一线君','三花卷','奶牛包','狸花糕','小鱼干','布丁尾',
+                  '芝麻球','奶盖','咕噜','汤圆','麻薯','豆沙','椰奶','年糕','小笼包','花卷'];
+function lbEsc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function lbPid(){
+  if(!S.pid){
+    S.pid = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    save();
+  }
+  return S.pid;
+}
+function lbName(){
+  if(!S.nick){
+    S.nick = pick(LB_NICKS) + '·' + (1000 + rnd(9000));
+    save();
+  }
+  return S.nick;
+}
+function lbHeaders(extra){
+  const h = { apikey:LB.key, Authorization:'Bearer ' + LB.key, 'Content-Type':'application/json' };
+  if(extra) Object.keys(extra).forEach(function(k){ h[k] = extra[k]; });
+  return h;
+}
+function lbRow(){
+  return {
+    pid: lbPid(),
+    name: lbName().slice(0, 12),
+    best: Math.max(1, Math.round(S.best || 1)),
+    collect: Math.round(collectRate() * 10000),
+    cleared: Math.max(0, Math.round((S.st && S.st.cleared) || 0))
+  };
+}
+let lbPushing = 0;
+function lbPush(){
+  const now = Date.now();
+  if(now - lbPushing < 2500) return;
+  lbPushing = now;
+  try{
+    fetch(LB.url + '?on_conflict=pid', {
+      method:'POST',
+      headers: lbHeaders({ Prefer:'resolution=merge-duplicates,return=minimal' }),
+      body: JSON.stringify([lbRow()])
+    }).catch(function(){});
+  }catch(e){}
+}
+function lbFetch(sortKey, cb){
+  const url = LB.url + '?select=pid,name,best,collect,cleared&order=' + encodeURIComponent(sortKey) +
+    '.desc&limit=20';
+  fetch(url, { headers: lbHeaders() })
+    .then(function(r){ return r.ok ? r.json() : Promise.reject('http ' + r.status); })
+    .then(function(list){ cb(null, Array.isArray(list) ? list : []); })
+    .catch(function(err){ cb(err || 'err'); });
+}
+function lbValueText(r){
+  if(rankSort === 'best') return '第 ' + r.best + ' 关';
+  return ((r.collect || 0) / 100).toFixed(1) + '%';
+}
+function lbLoadList(){
+  const box = document.getElementById('lbList');
+  if(!box) return;
+  lbFetch(rankSort, function(err, list){
+    const b = document.getElementById('lbList');
+    if(!b) return;
+    const t = document.getElementById('lbTip');
+    if(err){
+      if(t) t.textContent = '拉取失败';
+      b.innerHTML = '<p class="lbnote">这次没连上排行榜，过会儿再进来试试；本机榜随时能看。</p>';
+      return;
+    }
+    if(!list.length){
+      if(t) t.textContent = '还没有人上传';
+      b.innerHTML = '<p class="lbnote">还没有人上榜，你就是第一个。</p>';
+      return;
+    }
+    if(t) t.textContent = '前 ' + list.length + ' 名';
+    const me = lbPid();
+    let h = '';
+    list.forEach(function(r, i){
+      const cls = i === 0 ? ' top1' : (i === 1 ? ' top2' : (i === 2 ? ' top3' : ''));
+      const mine = r.pid === me;
+      h += '<div class="rankrow' + (mine ? ' me' : '') + '">' +
+        '<span class="rk' + cls + '">' + (i + 1) + '</span>' +
+        '<span class="rn">' + lbEsc(r.name) + (mine ? '（我）' : '') + '</span>' +
+        '<b class="rv">' + lbValueText(r) + '</b></div>';
+    });
+    b.innerHTML = h;
+  });
+}
+
 function rankLine(a, b, me){
   return '<div class="rankrow' + (me ? ' me' : '') + '"><span class="rn">' + a + '</span>' +
     '<b class="rv">' + b + '</b></div>';
 }
+let rankTab = 'global', rankSort = 'best';
 function pageRank(){
   const cb = coinBonus();
   const st = cb.st;
@@ -1997,7 +2104,31 @@ function pageRank(){
   const furns = FURN.filter(f => S.furn[f.id]).length;
   const bgs = ROOMBG.filter(b => b.free || S.furn[b.id]).length;
 
-  let h = '<div class="rankgrid">';
+  let h = '<div class="rtabs">' +
+    '<button class="rtab ' + (rankTab === 'global' ? 'on' : '') + '" data-act="ranktab" data-tab="global">全服榜</button>' +
+    '<button class="rtab ' + (rankTab === 'local' ? 'on' : '') + '" data-act="ranktab" data-tab="local">本机榜</button>' +
+    '</div>';
+
+  if(rankTab === 'global'){
+    h += '<div class="rankbox" style="margin-top:10px">';
+    h += '<div class="rankhead">我的名字<span>改名即重新上传</span></div>';
+    h += '<div class="nickrow"><input class="nickin" id="lbNick" maxlength="12" value="' + lbEsc(lbName()) + '">' +
+      '<button class="btn" data-act="lbname" style="padding:6px 13px;font-size:11.5px">改名</button></div>';
+    h += '<div class="rankhead" style="margin-top:9px">看哪个榜</div>';
+    h += '<div class="rtabs" style="margin-top:6px">' +
+      '<button class="rtab ' + (rankSort === 'best' ? 'on' : '') + '" data-act="ranksort" data-sort="best">关卡数量</button>' +
+      '<button class="rtab ' + (rankSort === 'collect' ? 'on' : '') + '" data-act="ranksort" data-sort="collect">收集度</button>' +
+      '</div>';
+    h += '</div>';
+    h += '<div class="rankbox" style="margin-top:10px"><div class="rankhead">全服前 20<span id="lbTip">拉取中…</span></div>';
+    h += '<div id="lbList"><p class="lbnote">正在拉取排行榜…</p></div></div>';
+    h += '<p class="lbnote">全体玩家的真实数据，只公开关卡数和收集度。名字是随机生成的，点「改名」可以换。</p>';
+    openSheet('排行榜', '全服 · 真实玩家', h);
+    lbLoadList();
+    return;
+  }
+
+  h += '<div class="rankgrid">';
   h += '<div class="rankbox"><div class="rankhead">关卡战绩<span>本机</span></div>';
   h += rankLine('最高通关', '第 ' + (S.best || 1) + ' 关', true);
   h += rankLine('累计通关', S.st.cleared + ' 次');
@@ -2033,7 +2164,7 @@ function pageRank(){
   h += '</div>';
 
   h += '<p class="sub" style="text-align:left;letter-spacing:0;line-height:1.7;margin-top:10px">' +
-    '这里只有这台设备上的真实数据，不再放虚构对手。清空存档会一起清掉。</p>';
+    '这台设备上的真实数据，清空存档会一起清掉。</p>';
   openSheet('排行榜', '本机真实数据', h);
 }
 
@@ -2433,7 +2564,7 @@ function applyWear(catIdx, skinId){
   const sk = SKINS.find(k => k.id === skinId);
   if(!sk || !S.owned[skinId]){ toast('还没抽到这件服装'); return; }
   S.wear[catIdx] = skinId;
-  save(); render();
+  save(); render(); lbPush();
   toast(CATS[catIdx].name + ' 换上了「' + sk.name + '」');
   if(els.modalLayer.classList.contains('on') && currentPage === 'roster') pageRoster();
 }
@@ -2442,6 +2573,16 @@ function applyWear(catIdx, skinId){
 function handleAct(el){
   const act = el.dataset.act;
   if(act === 'close'){ closeSheet(); return; }
+  if(act === 'ranktab'){ rankTab = el.dataset.tab === 'local' ? 'local' : 'global'; pageRank(); return; }
+  if(act === 'ranksort'){ rankSort = el.dataset.sort === 'collect' ? 'collect' : 'best'; pageRank(); return; }
+  if(act === 'lbname'){
+    const inp = document.getElementById('lbNick');
+    const v = inp ? String(inp.value || '').trim().slice(0, 12) : '';
+    if(!v){ toast('名字不能空着'); return; }
+    S.nick = v; save(); lbPushing = 0; lbPush();
+    pageRank(); toast('名字换成「' + v + '」');
+    return;
+  }
   if(act === 'next'){ closeSheet(); newLevel(S.level + 1); toast('第 ' + S.level + ' 关开始'); return; }
   if(act === 'retry'){ closeSheet(); newLevel(S.level); toast('重开第 ' + S.level + ' 关'); return; }
   if(act === 'roster'){ openPage('roster'); return; }
@@ -2633,6 +2774,7 @@ function boot(){
   if(S.feast || !S.slots || !S.slots.length || (S.done >= S.needed && !S.pending)){ S.feast = null; newLevel(S.level); }
   else { render(); }
   initIntro();
+  setTimeout(function(){ lbPush(); }, 1600);
   setInterval(tick, 100);
   refreshRewardDot();
   ['pointerdown','keydown'].forEach(ev=>window.addEventListener(ev, ()=>{}, {passive:true}));
