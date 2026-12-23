@@ -128,6 +128,19 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .skillbtn:disabled{background:linear-gradient(160deg,#cbb79c,#b6a189);box-shadow:none;cursor:not-allowed}
 .skilltip{flex:1;font-size:11px;color:#96795a;line-height:1.5;background:rgba(255,251,243,.75);
   border:1px dashed #e3cdab;border-radius:14px;padding:7px 10px}
+.dog{position:relative;flex:0 0 auto;width:58px;height:52px;display:flex;align-items:flex-end;justify-content:center;
+  cursor:pointer;touch-action:manipulation}
+.dog .dogimg{width:100%;height:100%;object-fit:contain;object-position:bottom center;
+  transition:transform .22s ease,filter .22s ease;filter:drop-shadow(0 2px 3px rgba(140,95,45,.18))}
+.dog[data-st="cd"] .dogimg{transform:translateY(-1px) scale(1.06)}
+.dog .dogcd{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);
+  font-size:10px;font-weight:700;color:#8a5a3b;background:rgba(255,251,243,.92);
+  border:1px solid #e9d5b6;border-radius:9px;padding:0 5px;line-height:15px;opacity:0;transition:opacity .2s}
+.dog[data-st="cd"] .dogcd{opacity:1}
+.dog.hot .dogimg{transform:scale(1.1);filter:drop-shadow(0 0 9px rgba(226,100,60,.75))}
+.dog.eat .dogimg{animation:dogchomp .34s ease}
+@keyframes dogchomp{0%{transform:scale(1)}45%{transform:scale(1.18) rotate(-5deg)}100%{transform:scale(1)}}
+@media (max-width:400px){ .dog{width:50px;height:46px} }
 
 
 /* ===== 备货台 · 猫头顶气泡订单 ===== */
@@ -768,7 +781,11 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
     </div>
 
     <div class="skillrow">
-      <div class="skilltip" id="skillTip">拖相同货品合成，拖到猫头顶气泡交货；空位多时可点「上货」补三件。</div>
+      <div class="skilltip" id="skillTip">拖相同货品合成，拖到猫头顶气泡交货；空位多时点「上货」补三件，没用的货可拖给旺财吃掉。</div>
+      <div class="dog" id="dogBox" data-st="idle" data-act="feed" title="旺财：把不想要的货拖给它">
+        <img class="dogimg" id="dogImg" alt="">
+        <span class="dogcd" id="dogCd"></span>
+      </div>
       <button class="stockbtn" id="stockBtn" data-act="stock">上货</button>
     </div>
   </main>
@@ -812,7 +829,8 @@ const IMG = {
   q1: 'img/q1.webp', q2: 'img/q2.webp',
   q3: 'img/q3.webp', q4: 'img/q4.webp',
   q5: 'img/q5.webp', q6: 'img/q6.webp',
-  cat1: 'img/cat1.webp', cat2: 'img/cat2.webp', cat3: 'img/cat3.webp', cat4: 'img/cat4.webp', cat5: 'img/cat5.webp', cat6: 'img/cat6.webp', mouse1: 'img/mouse1.webp', mouse2: 'img/mouse2.webp'
+  cat1: 'img/cat1.webp', cat2: 'img/cat2.webp', cat3: 'img/cat3.webp', cat4: 'img/cat4.webp', cat5: 'img/cat5.webp', cat6: 'img/cat6.webp', mouse1: 'img/mouse1.webp', mouse2: 'img/mouse2.webp',
+  dog1: 'img/dog1.png', dog2: 'img/dog2.png'
 };
 
 /* ===================== 食物链：6 链 × 4 级 ===================== */
@@ -974,7 +992,7 @@ const MICE = [
     desc:'戴小瓜皮帽、举红旗的胖鼠。第 10 关起出现（40% 概率，越往后越高，最高 65%）。限时 22 秒内交出 3 次合成，它会补 10 秒；没等到就自己走。',
     passive:'22 秒内合成 3 次 → 剩余时间 +10 秒' },
   { id:'thief', name:'馋嘴鼠', title:'偷食', img:'mouse2',
-    desc:'瘦小的灰鼠，抱着零食就跑。第 15 关起出现（35% 概率，越往后越高，最高 60%）。每 20 秒叼走相邻一件货；这轮没吃到，就换到「旁边有货的空格」重新计时。',
+    desc:'瘦小的灰鼠，抱着零食就跑。第 15 关起出现（35% 概率，越往后越高，最高 60%）。每 20 秒叼走相邻一件货；这轮没吃到，就换到「旁边有货的空格」重新计时，连着两趟没吃到就自己溜走。',
     passive:'每 20 秒吃掉相邻 1 件货品（本关失去完美）' }
 ];
 
@@ -999,7 +1017,7 @@ function defaultState(){
     level:1, best:1, coins:120, perfect:0,
     board:new Array(TOTAL).fill(null), spots:[], orders:[], slots:[],
     needed:3, done:0, timeLeft:0, timeTotal:0, started:false, ruined:false, pending:false,
-    merges:0, playSec:0, claimed:0,
+    merges:0, playSec:0, claimed:0, dogCd:0, stockMiss:false,
     cat:0, cats:[true,true,true,false,false,false],
     team:[0,1,2], wear:{}, feast:null,
     owned:{}, furn:{}, room:{}, achv:{}, seen:false, hist:[], pid:'', nick:'', nickSet:false, lbSkin:'', lbAch:'', mute:false,
@@ -1058,7 +1076,7 @@ const $ = id => document.getElementById(id);
 const els = {};
 function bindEls(){
   ['board','hudLevel','hudCoin','hudPerfect','hudTime','hudOrder','hudOrderLabel',
-   'skillTip','crew',
+   'skillTip','crew','dogBox','dogImg','dogCd',
    'modalLayer','sheet','toast'].forEach(k => els[k] = $(k));
 }
 function inTeam(i){ return S.team.indexOf(i) >= 0; }
@@ -1251,6 +1269,7 @@ function sfx(name, v){
   const c = AU.ctx; if(!c || S.mute) return;
   const t = c.currentTime + 0.006;
   if(name === 'tap'){ auBell(84, t, 0.045, AU.fx); return; }
+  if(name === 'chomp'){ auSweep(72, 30, t, 0.20, 0.20); auBell(45, t + 0.07, 0.13, AU.fx); return; }
   if(name === 'merge'){
     const lv = Math.max(1, Math.min(4, v || 1));
     const base = 62 + lv * 3;
@@ -1427,7 +1446,7 @@ function newLevel(L){
 /* ===================== 渲染 ===================== */
 function render(){
   document.querySelector('.app').classList.toggle('feast', !!S.feast);
-  renderCrew(); renderBoard(); renderHud();
+  renderCrew(); renderBoard(); renderHud(); renderDog();
 }
 function renderBoard(){
   const frag = document.createDocumentFragment();
@@ -1521,6 +1540,39 @@ function renderHud(){
     }
   }
 }
+/* ===================== 旺财（土狗） ===================== */
+const DOG_CD = 10;
+function orderChains(){
+  const out = [];
+  curOrders().forEach(o => { if(o && out.indexOf(o.c) < 0) out.push(o.c); });
+  return out;
+}
+function renderDog(eat){
+  const box = els.dogBox; if(!box) return;
+  const cd = Math.max(0, S.dogCd || 0), on = cd > 0;
+  box.dataset.st = on ? 'cd' : 'idle';
+  if(els.dogImg) els.dogImg.src = on ? IMG.dog2 : IMG.dog1;
+  if(els.dogCd) els.dogCd.textContent = on ? Math.ceil(cd) + 's' : '';
+  if(eat){ box.classList.remove('eat'); void box.offsetWidth; box.classList.add('eat'); }
+}
+function feedDog(i){
+  if(i == null || !S.board[i]) return;
+  if(S.pending){ toast('这关已经结算，先开下一关'); return; }
+  if((S.dogCd || 0) > 0){ toast('旺财吃饱了，' + Math.ceil(S.dogCd) + ' 秒后再喂'); return; }
+  const it = S.board[i];
+  S.board[i] = null;
+  S.dogCd = DOG_CD;
+  sfx('chomp');
+  render(); renderDog(true); save();
+  toast('旺财吃掉了「' + CHAINS[it.c].names[it.t - 1] + '」');
+}
+function clickDog(){
+  if(S.pending){ toast('这关已经结算，先开下一关'); return; }
+  if(sel >= 0){ const a = sel; clearSel(); feedDog(a); return; }
+  if((S.dogCd || 0) > 0){ toast('旺财翻着肚皮打盹，' + Math.ceil(S.dogCd) + ' 秒后能吃'); return; }
+  toast('把不想要的货拖到旺财身上，它一口吃掉一件');
+}
+
 function renderCrew(){
   els.crew.innerHTML = '';
   const slots = slotsOf();
@@ -1626,6 +1678,8 @@ function onUp(e){
   }
   const el = document.elementFromPoint(e.clientX, e.clientY);
   if(!el) return;
+  const dogEl = el.closest('.dog');
+  if(dogEl){ feedDog(d.i); return; }
   const cc = el.closest('.crewcat');
   if(cc){ submit(+cc.dataset.slot, d.i); return; }
   const cellEl = el.closest('.cell');
@@ -1651,6 +1705,7 @@ function clearSel(){
 function clearHints(){
   els.board.querySelectorAll('.cell.hot').forEach(el => el.classList.remove('hot'));
   els.crew.querySelectorAll('.crewcat.hot').forEach(el => el.classList.remove('hot'));
+  document.querySelectorAll('.dog.hot').forEach(el => el.classList.remove('hot'));
 }
 function clearTwins(){
   els.board.querySelectorAll('.cell.twin').forEach(el => el.classList.remove('twin'));
@@ -1674,6 +1729,8 @@ function highlight(x, y){
   clearHints();
   const el = document.elementFromPoint(x, y);
   if(!el) return;
+  const dg = el.closest('.dog');
+  if(dg){ if(drag && S.board[drag.i] && !(S.dogCd > 0)) dg.classList.add('hot'); return; }
   const cc = el.closest('.crewcat');
   if(cc){
     const sl = slotsOf()[+cc.dataset.slot];
@@ -1811,10 +1868,22 @@ function stock(){
   if(!free.length){ toast('棋盘满了，先合一下'); return; }
   const n = Math.min(3, free.length);
   const cells = shuffle(free).slice(0, n);
-  cells.forEach(i=>{
-    S.board[i] = { c: rnd(CHAINS.length), t: rollTier() };
+  const need = orderChains();          // 当前订单要的类目
+  cells.forEach((i, k)=>{
+    let c, t;
+    if(k === 0 && S.stockMiss && need.length){
+      // 保底：上一轮一件订单类目都没出，这一轮第一件必给它的 1-2 级
+      c = pick(need); t = rnd(2) + 1;
+    }else{
+      // 有一半几率照订单给，剩下照旧随机，运气感还在
+      c = (need.length && Math.random() < 0.5) ? pick(need) : rnd(CHAINS.length);
+      t = rollTier();
+    }
+    S.board[i] = { c:c, t:t };
   });
-  renderBoard(); save();
+  // 这一轮没出订单类目，就挂上保底，下一轮必补
+  S.stockMiss = need.length ? !cells.some(i => need.indexOf(S.board[i].c) >= 0) : false;
+  renderBoard(); renderDog(); save();
   toast('补货 ' + n + ' 件');
 }
 
@@ -1848,6 +1917,12 @@ function tick(){
   if(isPaused()) return;
   S.playSec = (S.playSec || 0) + 0.1;
   if(Math.random() < 0.06) refreshRewardDot();
+  // 旺财的冷却不看有没有开局，一直往前走
+  if((S.dogCd || 0) > 0){
+    S.dogCd = Math.max(0, S.dogCd - 0.1);
+    renderDog();
+    if(S.dogCd === 0) toast('旺财翻了个身，又可以喂了');
+  }
   if(!S.started) return;
   if(S.feast){
     S.feast.left -= 0.1;
@@ -1859,7 +1934,7 @@ function tick(){
   S.spots.forEach(sp => sp.left -= 0.1);
 
   // 馋嘴鼠吃东西 / 旗手鼠催活
-  let ate = false, left = false, moved = false;
+  let ate = false, left = false, moved = false, thiefLeft = false;
   S.spots = S.spots.filter(sp=>{
     if(sp.type === 'thief' && sp.left <= 0){
       const ns = neighbors(sp.i).filter(n => S.board[n]);
@@ -1872,7 +1947,9 @@ function tick(){
         ate = true;
         return false;
       }
-      // 这轮没吃到：挪到「空着、且上下左右有货」的格子，重新计时 20 秒
+      // 这轮没吃到：第一次挪到「空着、且上下左右有货」的格子重新计时；第二次就自己溜走
+      sp.miss = (sp.miss || 0) + 1;
+      if(sp.miss >= 2){ thiefLeft = true; return false; }
       const cands = [];
       for(let i = 0; i < TOTAL; i++){
         if(S.board[i]) continue;
@@ -1886,10 +1963,11 @@ function tick(){
     if(sp.type === 'boss' && sp.left <= 0){ left = true; return false; }
     return true;
   });
-  if(ate || moved || left) render();
+  if(ate || moved || left || thiefLeft) render();
   if(ate) toast('馋嘴鼠偷走了一件货品，本关无法完美');
   if(moved) toast('馋嘴鼠换了个位置，重新盯上你的货');
   if(left) toast('旗手鼠等不到活，走了');
+  if(thiefLeft) toast('馋嘴鼠两趟都没吃着，溜走了');
 
   // 倒计时数字跟新
   S.spots.forEach(sp=>{
@@ -3005,13 +3083,15 @@ function pageHelp(){
   let h = '<ul class="rules">';
   h += '<li><b>合成</b>：把两件相同的货品拖到一起，就升一级；也可以点一下再点另一格。</li>';
   h += '<li><b>交货</b>：把做好的货直接拖到猫头顶的订单气泡上，气泡里显示还差几件。</li>';
+  h += '<li><b>上货</b>：点「上货」按空位补 3 件，等级随关卡走；一轮里没出订单要的类目，下一轮必给 1 件该类的 1-2 级。</li>';
+  h += '<li><b>旺财</b>：棋盘下面那只小土狗，把不想要的货拖到它身上就吃掉一件，帮你腾格子；吃完要翻肚皮歇 10 秒。</li>';
   h += '<li><b>换位</b>：拖到空格是移动；拖到不同的货品上是交换位置。</li>';
   h += '<li><b>计时</b>：第一次动手才开始倒数；打开名册、玩法、抽卡、在线奖励都会暂停。</li>';
   h += '<li><b>本关要交几件</b>：前 5 关 3 件（1-2 级），6-15 关 4 件（2-3 级），16-25 关 5 件（2-4 级），之后每 10 关多 1 件，最多 10 件。</li>';
   h += '<li><b>关卡时间</b>：第 1 关 45 秒，每过一关 +2 秒；和件数一样涨到顶（第 66 关、10 件）就定格在 175 秒。</li>';
   h += '<li><b>完美</b>：交完时剩余时间还在三成以上、且没被老鼠偷吃过，就是完美，多拿 5 金币。</li>';
   h += '<li><b>没有步数限制</b>，也没有洗牌；手慢了只会超时，不会卡死。</li>';
-  h += '<li><b>老鼠</b>：监工鼠限时内凑够 3 次合成会补 10 秒；馋嘴鼠会吃掉相邻货品，被吃过的这关不算完美。</li>';
+  h += '<li><b>老鼠</b>：监工鼠限时内凑够 3 次合成会补 10 秒；馋嘴鼠会吃掉相邻货品，被吃过的这关不算完美，它连着两趟没吃到会自己走。</li>';
   h += '<li><b>金币</b>：交货不给金币，按结算时的交货件数 ×10 结算，完美再 +5；另外在线每 2 分钟能领 10 金币，成就也有奖励。100 金币抽一张猫咪卡面。</li>';
   h += '<li><b>解锁</b>：第 3 / 6 / 9 关依次解锁三花、奶牛、狸花，名册里能换人上工。</li>';
   h += '<li><b>服装</b>：抽卡抽到的卡面在名册里点一下就能穿上，名册和主界面会立刻换装。</li>';
@@ -3109,6 +3189,7 @@ function handleAct(el){
   if(act === 'furn'){ placeFurn(roomCat, el.dataset.fid); return; }
   if(act === 'bg'){ useBg(roomCat, el.dataset.bid); return; }
   if(act === 'savepg'){ openPage('save'); return; }
+  if(act === 'feed'){ clickDog(); return; }
   if(act === 'stock'){
     if(S.pending){
       const p = S.pending;
