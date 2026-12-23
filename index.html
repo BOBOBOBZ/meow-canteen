@@ -488,6 +488,54 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .lstat{flex:0 0 auto;text-align:right;line-height:1.3}
 .lstat b{display:block;font-size:13px;color:#b4471f;font-family:"Noto Serif SC",serif;white-space:nowrap}
 .lstat span{font-size:9.5px;color:#ab7b52}
+/* 名帖：头像配饰定位 + 称号胶囊 */
+.lav,.meava{position:relative}
+.lav .acc{position:absolute;left:50%;top:0;transform:translateX(-50%);width:58%;height:auto;pointer-events:none}
+.meava .acc{position:absolute;left:50%;top:0;transform:translateX(-50%);width:56%;height:auto;pointer-events:none}
+.lname{display:flex;align-items:center;gap:3px}
+.lname .lnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ltitle{flex:0 0 auto;font-size:9px;background:linear-gradient(160deg,#ffe3b6,#ffcb8e);color:#8a4f13;
+  border:1px solid #efb977;border-radius:6px;padding:0 4px;white-space:nowrap}
+.mebadge{display:inline-block;margin-top:4px;font-size:9.5px;color:#8a4f13;
+  background:linear-gradient(160deg,#ffe3b6,#ffcb8e);border:1px solid #efb977;border-radius:7px;padding:1px 6px}
+/* 名帖编辑页 */
+.mepv{display:flex;align-items:center;gap:10px;padding:11px 12px;border:2px solid #f0cf9a;border-radius:16px;
+  background:linear-gradient(155deg,#ffeacf,#ffdcb6 55%,#ffcea4);margin-bottom:10px;box-shadow:0 5px 14px rgba(190,110,50,.14)}
+.mepv .meava{width:56px;height:56px;flex:0 0 auto;border-radius:15px;background:#fffaf0;border:2px solid #fff;
+  box-shadow:0 3px 8px rgba(170,110,60,.22);overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.mepv .meava img{width:100%;height:100%;object-fit:cover;object-position:center 4%;transform:scale(1.12)}
+.mepv .meinfo{flex:1;min-width:0}
+.mepv .mename{font-family:"Noto Serif SC",serif;font-size:15.5px;color:#7a3418;letter-spacing:.5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mepv .mestat{flex:0 0 auto;text-align:right;line-height:1.3}
+.mepv .mestat b{display:block;font-size:14.5px;color:#b4471f;font-family:"Noto Serif SC",serif;white-space:nowrap}
+.mepv .mestat span{font-size:10px;color:#a2603a}
+.merow{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid #f2e0c2;border-radius:13px;
+  background:#fffdf6;margin-bottom:8px}
+.merow>span{font-size:11px;color:#7a3f22;letter-spacing:.5px;flex:0 0 auto}
+.merow input{flex:1;min-width:0;border:0;background:transparent;font-family:inherit;font-size:12.5px;color:#7a3f22;outline:none}
+.merow input::placeholder{color:#c1a382}
+.merow i{font-style:normal;font-size:10px;color:#b08a63;flex:0 0 auto}
+.merow select{flex:1;min-width:0;border:0;background:transparent;font-family:inherit;font-size:12.5px;color:#7a3f22;
+  outline:none;-webkit-appearance:none;appearance:none;text-align:left;cursor:pointer}
+.merow .caret{font-size:9px;color:#b08a63;flex:0 0 auto}
+.mesect{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:10px 2px 6px}
+.mesect b{font-family:"Noto Serif SC",serif;font-size:12.5px;color:#7a3f22}
+.mesect span{font-size:9.5px;color:#b08a63}
+.megrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.meskin{position:relative;border:1.6px solid #f2e0c2;border-radius:12px;background:#fffdf6;padding:6px 4px 5px;
+  cursor:pointer;font-family:inherit;text-align:center;overflow:hidden;-webkit-appearance:none;appearance:none}
+.meskin.on{border-color:#f0834f;background:#fff3e0;box-shadow:0 0 0 2px rgba(240,131,79,.16)}
+.meskin .pic{position:relative;height:54px;display:flex;align-items:flex-end;justify-content:center}
+.meskin .pic img{max-height:54px;max-width:100%;object-fit:contain}
+.meskin .pic .acc{position:absolute;left:50%;top:0;transform:translateX(-50%);width:52%;height:auto;pointer-events:none}
+.meskin .nm{font-size:9.5px;color:#7b6046;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meskin .rr{position:absolute;left:0;top:0;font-size:8px;padding:1px 4px;border-radius:0 0 8px 0;color:#fff;letter-spacing:.3px}
+.meskin.none .pic{align-items:center;font-size:10px;color:#a98a63}
+.menote{font-size:9.5px;color:#a98a63;line-height:1.75;margin:8px 2px 0;letter-spacing:.2px}
+.mebtns{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.mebtns .btn{flex:1;max-width:190px}
+.mebtns .btn.alt{background:#fffdf7;color:#9a5b30;border:2px solid #eccfa6;box-shadow:none}
 
 /* ===== 反馈 ===== */
 .fbstars{display:flex;gap:4px;justify-content:center;margin:2px 0 10px}
@@ -949,7 +997,7 @@ function defaultState(){
     merges:0, playSec:0, claimed:0,
     cat:0, cats:[true,true,true,false,false,false],
     team:[0,1,2], wear:{}, feast:null,
-    owned:{}, furn:{}, room:{}, achv:{}, seen:false, hist:[], pid:'', nick:'', nickSet:false, mute:false,
+    owned:{}, furn:{}, room:{}, achv:{}, seen:false, hist:[], pid:'', nick:'', nickSet:false, lbSkin:'', lbAch:'', mute:false,
     st:{ orders:0, merges:0, cleared:0, pulls:0, gotSSSR:false, gotHID:false }
   };
 }
@@ -2344,11 +2392,13 @@ function lbHeaders(extra){
 function lbRow(){
   return {
     pid: lbPid(),
-    name: lbName().slice(0, 8),
+    name: lbName().slice(0, 10),
     best: Math.max(1, Math.round(S.best || 1)),
     perfect: Math.max(0, Math.round(S.perfect || 0)),
     collect: Math.round(collectRate() * 10000),
-    cleared: Math.max(0, Math.round((S.st && S.st.cleared) || 0))
+    cleared: Math.max(0, Math.round((S.st && S.st.cleared) || 0)),
+    avatar: S.lbSkin || null,
+    title: S.lbAch || null
   };
 }
 let lbPushing = 0;
@@ -2368,7 +2418,7 @@ function lbFetch(sortKey, cb){
   const order = sortKey === 'collect'
     ? 'collect.desc,best.desc,perfect.desc'
     : 'best.desc,perfect.desc,collect.desc';
-  const url = LB.url + '?select=pid,name,best,perfect,collect,cleared&order=' + order + '&limit=20';
+  const url = LB.url + '?select=pid,name,best,perfect,collect,cleared,avatar,title&order=' + order + '&limit=20';
   fetch(url, { headers: lbHeaders() })
     .then(function(r){ return r.ok ? r.json() : Promise.reject('http ' + r.status); })
     .then(function(list){ cb(null, Array.isArray(list) ? list : []); })
@@ -2387,6 +2437,18 @@ function lbHash(t){
   return h;
 }
 function lbCatOf(pid){ return CATS[lbHash(pid) % CATS.length] || CATS[0]; }
+function meSkinOf(id){ return id ? (SKINS.find(function(k){ return k.id === id; }) || null) : null; }
+function meAchOf(id){ return id ? (ACHV.find(function(a){ return a.id === id; }) || null) : null; }
+function meAvatarHTML(skinId, fallbackCat, pid){
+  const sk = meSkinOf(skinId);
+  if(sk){
+    const cat = CATS[sk.cat] || CATS[0];
+    return '<img src="' + IMG[cat.img] + '" alt="" draggable="false" style="filter:' + (sk.fx || 'none') + '">' +
+      accSVG(sk.acc, sk.color || RARITY[sk.r].c);
+  }
+  const c = fallbackCat || lbCatOf(pid || '');
+  return '<img src="' + IMG[c.img] + '" alt="" draggable="false">';
+}
 function lbValueText(r){
   if(rankSort === 'best') return '第 ' + r.best + ' 关';
   return ((r.collect || 0) / 100).toFixed(1) + '%';
@@ -2415,11 +2477,12 @@ function lbLoadList(){
     list.forEach(function(r, i){
       const cls = i === 0 ? ' top1' : (i === 1 ? ' top2' : (i === 2 ? ' top3' : ''));
       const mine = r.pid === me;
-      const cat = lbCatOf(r.pid);
+      const ach = meAchOf(r.title);
       h += '<div class="lrow' + (mine ? ' me' : '') + '">' +
         '<span class="rk' + cls + '">' + (i + 1) + '</span>' +
-        '<span class="lav"><img src="' + IMG[cat.img] + '" alt="" draggable="false"></span>' +
-        '<div class="lmain"><div class="lname">' + lbEsc(r.name || '匿名猫') + (mine ? '<i>我</i>' : '') + '</div>' +
+        '<span class="lav">' + meAvatarHTML(r.avatar, null, r.pid) + '</span>' +
+        '<div class="lmain"><div class="lname"><span class="lnm">' + lbEsc(r.name || '匿名猫') + '</span>' +
+        (ach ? '<span class="ltitle">' + lbEsc(ach.n) + '</span>' : '') + (mine ? '<i>我</i>' : '') + '</div>' +
         '<div class="lmeta">通关 ' + (r.cleared || 0) + ' 次 · 收集 ' + ((r.collect || 0) / 100).toFixed(1) + '%</div></div>' +
         '<div class="lstat"><b>' + (r.best || 1) + ' 关</b><span>完美 ' + (r.perfect || 0) + '</span></div></div>';
     });
@@ -2427,11 +2490,84 @@ function lbLoadList(){
   });
 }
 
+function sheetScroll(){ const s = document.querySelector('.sheet'); return s ? s.scrollTop : 0; }
+function meDraftInit(){ meDraft = { name: S.nick || '', ach: S.lbAch || '', skin: S.lbSkin || '' }; }
+function meSync(){
+  if(!meDraft) return;
+  const i = document.getElementById('lbNick');
+  if(i) meDraft.name = String(i.value || '');
+  const sl = document.getElementById('lbAch');
+  if(sl) meDraft.ach = sl.value || '';
+}
+function meCount(inp){
+  const c = document.getElementById('nickCount');
+  if(c) c.textContent = String((inp && inp.value) || '').length + '/10';
+  if(meDraft && inp) meDraft.name = String(inp.value || '');
+}
+function meAchPick(sel){
+  meScroll = sheetScroll();
+  meSync();
+  meDraft.ach = (sel && sel.value) || '';
+  pageRank();
+}
+function meAchOptions(cur){
+  let h = '<option value="">不佩戴</option>';
+  ACHV.forEach(function(a){
+    if(!S.achv[a.id]) return;
+    h += '<option value="' + a.id + '"' + (cur === a.id ? ' selected' : '') + '>' + lbEsc(a.n) + '</option>';
+  });
+  return h;
+}
+function meSkinChoices(cur){
+  let h = '<button class="meskin none' + (cur ? '' : ' on') + '" data-act="meskin" data-skin="">' +
+    '<div class="pic">不展示</div><div class="nm">默认猫</div></button>';
+  const own = SKINS.filter(function(k){ return S.owned[k.id]; });
+  own.forEach(function(sk){
+    const cat = CATS[sk.cat] || CATS[0];
+    h += '<button class="meskin' + (cur === sk.id ? ' on' : '') + '" data-act="meskin" data-skin="' + sk.id + '">' +
+      '<span class="rr" style="background:' + RARITY[sk.r].c + '">' + RARITY[sk.r].nm + '</span>' +
+      '<div class="pic"><img src="' + IMG[cat.img] + '" alt="" draggable="false" style="filter:' + (sk.fx || 'none') + '">' +
+      accSVG(sk.acc, sk.color || RARITY[sk.r].c) + '</div>' +
+      '<div class="nm">' + lbEsc(sk.name) + '</div></button>';
+  });
+  if(!own.length) h += '<p class="lbnote" style="grid-column:1/4">还没抽到皮肤，先去「抽」一张再来挂头像。</p>';
+  return h;
+}
+function pageMeEdit(){
+  if(!meDraft) meDraftInit();
+  const sk = meSkinOf(meDraft.skin);
+  const ach = meAchOf(meDraft.ach);
+  const cat = sk ? (CATS[sk.cat] || CATS[0]) : (CATS[S.cat || 0] || CATS[0]);
+  const nm = String(meDraft.name || '').trim();
+  let h = '';
+  h += '<div class="mepv">';
+  h += '<div class="meava">' + meAvatarHTML(meDraft.skin, cat) + '</div>';
+  h += '<div class="meinfo"><div class="mename">' + (nm ? lbEsc(nm) : '给自己取个名字') + '</div>';
+  h += ach ? '<div class="mebadge">' + lbEsc(ach.n) + '</div>'
+           : '<div class="mesub">还没佩戴称号</div>';
+  h += '</div>';
+  h += '<div class="mestat"><b>第 ' + (S.best || 1) + ' 关</b><span>完美 ' + S.perfect + '</span></div>';
+  h += '</div>';
+  h += '<div class="merow"><span>昵称</span><input id="lbNick" maxlength="10" value="' + lbEsc(meDraft.name) +
+    '" placeholder="给自己取个名字" oninput="meCount(this)"><i id="nickCount">' + String(meDraft.name || '').length + '/10</i></div>';
+  h += '<div class="merow"><span>展示成就</span><select id="lbAch" onchange="meAchPick(this)">' + meAchOptions(meDraft.ach) + '</select><span class="caret">▾</span></div>';
+  h += '<div class="mesect"><b>展示头像</b><span>只选抽到的皮肤 · 不影响厨房穿搭</span></div>';
+  h += '<div class="megrid">' + meSkinChoices(meDraft.skin) + '</div>';
+  h += '<p class="menote">首次起名免费，之后随时能改。头像和称号只挂在排行榜的名帖上，不影响局内玩法。</p>';
+  h += '<p class="menote">请用昵称，别填真实姓名。名帖存在这台浏览器里，导出存档不含排行榜身份。</p>';
+  h += '<div class="mebtns"><button class="btn alt" data-act="mesave" data-push="0">先存本机</button>' +
+    '<button class="btn" data-act="mesave" data-push="1">保存并上榜</button></div>';
+  openSheet('发布名帖', '换个头像和称号，榜上更好认', h);
+  const sc = document.querySelector('.sheet');
+  if(sc) sc.scrollTop = meScroll || 0;
+  meScroll = 0;
+}
+
 function rankLine(a, b, me){
   return '<div class="rankrow' + (me ? ' me' : '') + '"><span class="rn">' + a + '</span>' +
     '<b class="rv">' + b + '</b></div>';
 }
-let rankTab = 'global', rankSort = 'best', nicking = false;
+let rankTab = 'global', rankSort = 'best', nicking = false, meEdit = false, meDraft = null, meScroll = 0;
 function pageRank(){
   const cb = coinBonus();
   const st = cb.st;
@@ -2446,20 +2582,20 @@ function pageRank(){
     '</div>';
 
   if(rankTab === 'global'){
+    if(meEdit){ return pageMeEdit(); }
     const mcat = CATS[S.cat || 0] || CATS[0];
     const nickSet = lbNickSet();
+    const mach = meAchOf(S.lbAch);
     h += '<div class="mecard">';
-    h += '<div class="mecardtop"><div class="meava"><img src="' + IMG[mcat.img] + '" alt="" draggable="false"></div>';
+    h += '<div class="mecardtop"><div class="meava">' + meAvatarHTML(S.lbSkin, mcat) + '</div>';
     h += '<div class="meinfo"><div class="mename">' + (nickSet ? lbEsc(lbName()) : '来取个名字吧') + '</div>';
-    h += '<div class="mesub">' + (nickSet ? '榜上就用这个名字，随时能换' : '现在叫「' + lbEsc(lbName()) + '」') + '</div></div>';
-    h += '<div class="mestat"><b>第 ' + (S.best || 1) + ' 关</b><span>完美 ' + S.perfect + '</span></div></div>';
-    if(nicking){
-      h += '<div class="menick"><input class="nickin" id="lbNick" maxlength="8" value="' + lbEsc(nickSet ? lbName() : '') + '" placeholder="起个名字，最多 8 个字">' +
-        '<button class="mebtn" data-act="lbname">保存</button></div>';
-    } else {
-      h += '<div class="mefoot"><span class="metag">我的进度</span>' +
-        '<button class="mebtn" data-act="lbname-open">' + (nickSet ? '换个名字 >' : '取个名字 >') + '</button></div>';
-    }
+    h += mach ? '<div class="mebadge">' + lbEsc(mach.n) + '</div>'
+              : '<div class="mesub">' + (nickSet ? '榜上就用这个名字，随时能换' : '现在叫「' + lbEsc(lbName()) + '」') + '</div>';
+    h += '</div>';
+    h += '<div class="mestat"><b>第 ' + (S.best || 1) + ' 关</b><span>完美 ' + S.perfect + '</span></div>';
+    h += '</div>';
+    h += '<div class="mefoot"><span class="metag">我的进度</span>' +
+      '<button class="mebtn" data-act="meedit">' + (nickSet ? '发布名帖 >' : '取个名字 >') + '</button></div>';
     h += '</div>';
     h += '<div class="rtabs" style="margin:10px 0 8px">' +
       '<button class="rtab ' + (rankSort === 'best' ? 'on' : '') + '" data-act="ranksort" data-sort="best">进度榜</button>' +
@@ -2921,19 +3057,29 @@ function handleAct(el){
   const act = el.dataset.act;
   if(act && act !== 'tap') sfx('tap');
   if(act === 'close'){ closeSheet(); return; }
-  if(act === 'ranktab'){ rankTab = el.dataset.tab === 'local' ? 'local' : 'global'; nicking = false; pageRank(); return; }
+  if(act === 'ranktab'){ rankTab = el.dataset.tab === 'local' ? 'local' : 'global'; nicking = false; meEdit = false; meDraft = null; pageRank(); return; }
   if(act === 'ranksort'){ rankSort = el.dataset.sort === 'collect' ? 'collect' : 'best'; pageRank(); return; }
-  if(act === 'lbname-open'){
-    nicking = true; pageRank();
-    setTimeout(function(){ const i = document.getElementById('lbNick'); if(i){ i.focus(); if(i.select) i.select(); } }, 80);
+  if(act === 'meedit'){ meDraftInit(); meEdit = true; meScroll = 0; pageRank(); return; }
+  if(act === 'meskin'){
+    meScroll = sheetScroll();
+    meSync();
+    if(meDraft) meDraft.skin = el.dataset.skin || '';
+    pageRank();
     return;
   }
-  if(act === 'lbname'){
-    const inp = document.getElementById('lbNick');
-    const v = inp ? String(inp.value || '').trim().slice(0, 8) : '';
+  if(act === 'mesave'){
+    meSync();
+    const v = String((meDraft && meDraft.name) || '').trim().slice(0, 10);
     if(!v){ toast('名字不能空着'); return; }
-    S.nick = v; S.nickSet = true; nicking = false; save(); lbPushing = 0; lbPush();
-    pageRank(); toast('名字定下了：' + v);
+    S.nick = v; S.nickSet = true;
+    S.lbSkin = (meDraft && meDraft.skin) || '';
+    S.lbAch = (meDraft && meDraft.ach) || '';
+    save();
+    const go = el.dataset.push === '1';
+    if(go){ lbPushing = 0; lbPush(); }
+    meEdit = false; meDraft = null; meScroll = 0;
+    pageRank();
+    toast(go ? ('名帖已上榜：' + v) : '存在本机了，下次上传带上榜');
     return;
   }
   if(act === 'lbrefresh'){ lbLoadList(); toast('正在刷新'); return; }
