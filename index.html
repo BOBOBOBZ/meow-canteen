@@ -22,7 +22,7 @@ body{
 body::before{content:"";position:fixed;inset:0;z-index:-2;
   background:url("img/bg_main.webp") center/cover no-repeat;}
 body::after{content:"";position:fixed;inset:0;z-index:-1;
-  background:radial-gradient(125% 95% at 50% 0%,rgba(255,251,241,.56),rgba(249,234,208,.90) 60%,rgba(243,224,192,.95));}
+  background:radial-gradient(125% 95% at 50% 0%,rgba(255,246,224,.44),rgba(252,230,192,.86) 60%,rgba(247,220,179,.95));}
 
 /* ===== 布局 ===== */
 .app{max-width:1120px;margin:0 auto;padding:10px 12px 96px;display:flex;flex-direction:column;gap:10px;min-height:100vh}
@@ -69,11 +69,11 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .tr span{font-size:8.5px;color:#a4886a;letter-spacing:.5px}
 
 /* 棋盘 */
-.boardwrap{max-width:min(740px,calc((100vh - 468px)*1.5),96vw);margin:0 auto;width:100%;background:linear-gradient(180deg,rgba(255,252,244,.92),rgba(247,233,209,.92));
-  border:2px solid #e8d3b1;border-radius:22px;padding:10px;box-shadow:var(--shadow)}
+.boardwrap{max-width:min(740px,calc((100vh - 468px)*1.5),96vw);margin:0 auto;width:100%;background:linear-gradient(180deg,rgba(255,248,233,.94),rgba(249,228,195,.94));
+  border:2px solid #e9cda0;border-radius:22px;padding:10px;box-shadow:var(--shadow)}
 .board{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;touch-action:none}
 .cell{position:relative;aspect-ratio:1/1;border-radius:15px;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(180deg,#fffefa,#f6e8d1);border:2px solid #ecd9bb;
+  background:linear-gradient(180deg,#fff8e6,#f8e5c2);border:2px solid #ebd0a0;
   box-shadow:inset 0 2px 0 #fff,0 2px 4px rgba(150,110,60,.09);transition:transform .12s,box-shadow .12s,border-color .12s}
 .cell .ico{width:96%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(120,80,40,.16))}
 .cell.ready{border-color:#7ec16a;background:linear-gradient(180deg,#fdfffa,#eef8e6);
@@ -123,8 +123,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 
 
 /* ===== 备货台 · 猫头顶气泡订单 ===== */
-.crewbar{background:linear-gradient(180deg,rgba(255,252,245,.94),rgba(250,239,218,.94));
-  border:2px solid #eddabb;border-radius:20px;padding:9px 9px 2px;box-shadow:var(--shadow);overflow:hidden}
+.crewbar{background:linear-gradient(180deg,rgba(255,247,232,.95),rgba(251,233,203,.95));
+  border:2px solid #eed3a6;border-radius:20px;padding:9px 9px 2px;box-shadow:var(--shadow);overflow:hidden}
 .crew{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;align-items:end}
 .crewcat{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;cursor:pointer}
 .bubble{position:relative;width:92%;margin:0 auto;min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;
@@ -139,6 +139,12 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .hearts{font-size:12px;letter-spacing:1.5px;color:#e0705c;line-height:1;white-space:nowrap;flex:0 0 auto}
 .hearts i{font-style:normal}
 .hearts i.off{color:#e2ceb0}
+.bubble.serve{background:linear-gradient(180deg,#f6fdeb,#dcf3c6);border-color:#83bc5c;
+  box-shadow:0 0 0 3px rgba(131,188,92,.30),0 5px 12px rgba(110,160,70,.20);animation:servepulse 1.5s ease-in-out infinite}
+.bubble.serve::after{background:#dcf3c6;border-color:#83bc5c}
+.bubble.serve .binfo b{color:#3c6a24}
+.bubble.serve .binfo span.ok{color:#38761c;font-weight:800;font-size:9.5px}
+@keyframes servepulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 .bubble.done{background:linear-gradient(180deg,#fff8f2,#ffeae2);border-color:#eaa891;justify-content:center;min-height:54px}
 .bubble.done::after{background:#ffeae2;border-color:#eaa891}
 .bubble.done .hearts{font-size:17px;letter-spacing:3px}
@@ -262,8 +268,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .modal-layer{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
   padding:14px;background:rgba(64,42,22,.42);backdrop-filter:blur(3px)}
 .modal-layer.on{display:flex}
-.sheet{width:min(760px,100%);max-height:88vh;overflow-y:auto;overscroll-behavior:contain;
-  background:linear-gradient(180deg,#fffdf7,#fdf2df);border:3px solid #e8d2b0;border-radius:24px;
+.sheet{width:min(760px,100%);max-height:88vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  background:linear-gradient(180deg,#fff9ec,#fdecca);border:3px solid #e6cb9b;border-radius:24px;
   box-shadow:0 24px 60px rgba(80,50,20,.35);padding:16px 16px 20px;animation:pop .26s cubic-bezier(.2,1.2,.4,1)}
 @keyframes pop{0%{transform:scale(.9) translateY(12px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
 .sheet h2{margin:0 0 4px;font-family:"Noto Serif SC",serif;font-size:19px;color:#7a3f22;letter-spacing:2px;text-align:center}
@@ -278,6 +284,44 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .btn.ghostbtn{background:linear-gradient(180deg,#fffdf8,#f4e5cc);color:#8a5a3b;border:2px solid #e8d2b0;box-shadow:none}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .btnrow{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+
+
+/* ===== 结算 · 通关卡 ===== */
+.res2{text-align:center;position:relative;padding:0 0 2px}
+.res2title{font-family:"Noto Serif SC",serif;font-weight:900;font-size:31px;letter-spacing:9px;color:#d9501c;
+  text-shadow:0 3px 0 #fff3dc,0 6px 14px rgba(220,120,50,.22)}
+.res2title.lose{color:#9a6a45;text-shadow:0 3px 0 #fff3dc}
+.res2stars{font-size:25px;letter-spacing:7px;color:#f2a52a;margin:2px 0 0;text-shadow:0 2px 0 #fff2d2}
+.res2art{position:relative;height:206px;display:flex;align-items:flex-end;justify-content:center;margin-top:-2px}
+.res2art.small{height:168px}
+.res2glow{position:absolute;left:50%;bottom:2px;width:300px;height:300px;transform:translateX(-50%);
+  background:repeating-conic-gradient(from 0deg,rgba(255,213,138,.62) 0 8deg,rgba(255,240,205,0) 8deg 16deg);
+  border-radius:50%;
+  -webkit-mask:radial-gradient(circle at 50% 50%,#000 24%,transparent 66%);
+  mask:radial-gradient(circle at 50% 50%,#000 24%,transparent 66%);
+  animation:res2spin 28s linear infinite;pointer-events:none}
+.res2glow.dim{opacity:.4;filter:grayscale(.45)}
+@keyframes res2spin{to{transform:translateX(-50%) rotate(360deg)}}
+.res2cat{position:relative;height:200px;width:auto;object-fit:contain;
+  filter:drop-shadow(0 12px 20px rgba(150,100,50,.26));animation:res2in .5s cubic-bezier(.2,1.4,.4,1) both}
+.res2art.small .res2cat{height:160px}
+@keyframes res2in{from{transform:translateY(16px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.res2meta{font-size:13px;color:#8a6a48;letter-spacing:1.5px}
+.res2pile{display:inline-flex;align-items:center;gap:8px;margin:11px auto 0;padding:8px 24px;border-radius:999px;
+  background:linear-gradient(180deg,#fffcef,#ffeec6);border:2px solid #f0c877;
+  box-shadow:0 6px 16px rgba(200,150,60,.20),inset 0 1px 0 #fff;font-size:13.5px;color:#8a5216;letter-spacing:1px}
+.res2pile b{font-family:"Noto Serif SC",serif;font-size:25px;color:#e0591c;letter-spacing:0;margin-left:2px}
+.coin{width:21px;height:21px;border-radius:50%;display:inline-block;position:relative;flex:0 0 auto;
+  background:radial-gradient(circle at 34% 28%,#fff0bd,#f2b940 58%,#d68d1d);
+  box-shadow:0 2px 5px rgba(150,100,20,.32),inset 0 -1px 2px rgba(120,70,10,.25)}
+.coin::after{content:'';position:absolute;inset:7px;border:2px solid #b8791a;border-radius:1.5px}
+.res2detail{margin-top:10px;font-size:11.5px;color:#a58a68;letter-spacing:.6px;line-height:1.7}
+.res2detail2{margin-top:3px;font-size:11.5px;color:#b1936d;letter-spacing:.6px}
+.res2btn{margin-top:14px}
+.res2btn .btn{min-width:118px;padding:10px 22px;font-size:14px}
+.res2foot{margin-top:11px;font-size:11px;color:#b08a5f;letter-spacing:1px}
+.res2foot span{cursor:pointer;border-bottom:1px dashed #dcc09a;padding-bottom:1px}
+.sheet h2:empty,.sheet .sub:empty{display:none}
 
 /* 名册 */
 .roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
@@ -1157,12 +1201,12 @@ function renderCrew(){
     d.dataset.slot = pos;
 
     const need = sl.need || 1;
-    let bubble = '<div class="bubble' + (done ? ' done' : '') + '">';
+    const canServe = !done && S.board.some(x => x && x.c === o.c && x.t === o.t);
+    let bubble = '<div class="bubble' + (done ? ' done' : '') + (canServe ? ' serve' : '') + '">';
     if(done){
       bubble += '<div class="hearts">' + '❤'.repeat(need) + '</div>';
     } else {
       const ch = CHAINS[o.c];
-      const canServe = S.board.some(x => x && x.c === o.c && x.t === o.t);
       bubble += '<img class="bico" src="' + IMG[ch.art[o.t-1]] + '" alt="" draggable="false">' +
         '<div class="binfo"><b>' + ch.names[o.t-1] + '</b><span' + (canServe ? ' class="ok"' : '') + '>' +
           (canServe ? '可以上菜 ↑' : '还要 ' + (need - (sl.got || 0)) + ' 件') + '</span></div>' +
@@ -1371,7 +1415,6 @@ function submit(slotIdx, cellIdx){
       f.slots.forEach(x => { x.order = feastOrder(); x.got = 0; });
       toast('宴席升到第 ' + f.round + ' 档，单件金币更多了');
     }
-    spawnItem();
     render(); save(); checkAchv();
     return;
   }
@@ -1386,7 +1429,6 @@ function submit(slotIdx, cellIdx){
   } else {
     sl.order = nextOrder(S.level);
   }
-  spawnItem();
   render();
   save();
   checkAchv();
@@ -1409,26 +1451,26 @@ function stock(){
   if(!free.length){ toast('棋盘满了，先合一下'); return; }
   const n = Math.min(3, free.length);
   const cells = shuffle(free).slice(0, n);
-  const hi = S.level >= 16;
   cells.forEach(i=>{
-    const r = Math.random();
-    const t = hi ? (r < .58 ? 1 : (r < .90 ? 2 : 3)) : (r < .78 ? 1 : (r < .96 ? 2 : 3));
-    S.board[i] = { c: rnd(CHAINS.length), t };
+    S.board[i] = { c: rnd(CHAINS.length), t: rollTier() };
   });
   renderBoard(); save();
   toast('补货 ' + n + ' 件');
 }
 
+/* 出货等级：关卡越高越容易出高等级，上货最高能出 4 级 */
+function rollTier(){
+  const r = Math.random() * 100;
+  const L = S.level;
+  if(L >= 16) return r < 35 ? 1 : (r < 69 ? 2 : (r < 92 ? 3 : 4));
+  if(L >= 6)  return r < 48 ? 1 : (r < 82 ? 2 : (r < 97 ? 3 : 4));
+  return r < 62 ? 1 : (r < 92 ? 2 : 3);
+}
 function spawnItem(forceTier){
   const free = freeCells();
   if(!free.length) return -1;
   const i = pick(free);
-  const r = Math.random();
-  const hi = S.level >= 16;
-  let t = forceTier || (hi
-    ? (r < .58 ? 1 : (r < .90 ? 2 : 3))
-    : (r < .78 ? 1 : (r < .96 ? 2 : 3)));
-  S.board[i] = { c: rnd(CHAINS.length), t };
+  S.board[i] = { c: rnd(CHAINS.length), t: forceTier || rollTier() };
   return i;
 }
 
@@ -1598,37 +1640,23 @@ function levelClear(){
   checkAchv();
   renderHud();
 
-  let html = '<div class="result">';
-  html += '<div class="rbig">' + (perfect ? '完美交货' : '任务完成') + '</div>';
-  html += '<div class="rsub">第 ' + S.level + ' 关 · ' + (perfect ? '剩余时间超过三成，完美交付' : (S.ruined ? '货品被偷吃过，没能完美' : '时间偏紧，下次再快一点')) + '</div>';
-  html += '<div class="stars">' + (perfect ? '★★★' : '★★☆') + '</div>';
-  html += '<div class="rlist">';
-  html += '<div class="rrow"><span>剩余时间</span><b>' + Math.ceil(S.timeLeft) + 's / ' + Math.round(S.timeTotal) + 's</b></div>';
-  html += '<div class="rrow"><span>交货数量</span><b>' + S.done + ' / ' + S.needed + ' 件</b></div>';
-  html += '<div class="rrow"><span>交货金币</span><b>' + S.done + ' × ' + per + ' = +' + bonus + '</b></div>';
-  html += '<div class="rrow"><span>完美奖励</span><b>' + (perfect ? '+5' : '未达成（剩 ' + Math.round(need*100) + '% 以上）') + '</b></div>';
-  html += '<div class="rrow"><span>剩余时间金币</span><b>' + Math.round(S.timeLeft) + ' 秒 = +' + timeCoin + '</b></div>';
-  if(cb.total > 0){
-    html += '<div class="rrow"><span>收藏加成</span><b>+' + cb.total + '% → +' + addBonus + '</b></div>';
-  }
-  html += '<div class="rrow total"><span>本关进账</span><b>+' + (base + addBonus) + '</b></div>';
+  const ci = (S.team && S.team[0] != null) ? S.team[0] : (S.cat || 0);
+  let html = '<div class="res2">';
+  html += '<div class="res2title">' + (perfect ? '完美通关' : '通关') + '</div>';
+  html += '<div class="res2stars">' + (perfect ? '★★★' : '★★☆') + '</div>';
+  html += '<div class="res2art"><div class="res2glow"></div><img class="res2cat" src="' + IMG[(CATS[ci] || CATS[0]).img] + '" alt="" draggable="false"></div>';
+  html += '<div class="res2meta">第 ' + S.level + ' 关 · 用时 ' + Math.max(0, S.timeTotal - S.timeLeft).toFixed(1) + ' 秒' + (S.ruined ? ' · 被偷吃过' : '') + '</div>';
+  html += '<div class="res2pile"><span class="coin"></span>本关进账<b>+' + (base + addBonus) + '</b></div>';
+  html += '<div class="res2detail">交货 ' + S.done + '×' + per + '=' + bonus + ' · 完美' + (perfect ? '+5' : '+0') + ' · 剩余 ' + Math.round(S.timeLeft) + 's=+' + timeCoin + (cb.total > 0 ? ' · 收藏+' + cb.total + '%' : '') + '</div>';
+  html += '<div class="res2detail2">余额 ' + S.coins + ' 枚 · 可抽 ' + Math.floor(S.coins / PULL_COST) + ' 次' + (newCats.length ? ' · 新伙伴 ' + newCats.join('、') : '') + '</div>';
+  html += '<div class="btnrow res2btn">';
+  html += '<button class="btn ghostbtn" data-act="gacha">去抽卡</button>';
+  if(S.level % 30 === 0) html += '<button class="btn ghostbtn" data-act="feast">举办宴会</button>';
+  html += '<button class="btn" data-act="next">下一关</button>';
   html += '</div>';
-  if(newCats.length){
-    html += '<div class="hr"></div><div class="rsub" style="color:#c9622c;letter-spacing:1px">新伙伴加入：' + newCats.join('、') + '</div>';
-  }
-  if(S.level % 30 === 0){
-    html += '<div class="hr"></div><div class="rsub" style="color:#b4691f;letter-spacing:1px">第 ' + S.level + ' 关达成 · 可以摆一场宴会，限时内多交货多拿金币</div>';
-    html += '<div class="btnrow">';
-    html += '<button class="btn" data-act="feast">举办宴会</button>';
-    html += '<button class="btn ghostbtn" data-act="next">直接下一关</button>';
-    html += '</div></div>';
-  } else {
-    html += '<div class="btnrow">';
-    html += '<button class="btn" data-act="next">下一关</button>';
-    html += '<button class="btn ghostbtn" data-act="roster">看看名册</button>';
-    html += '</div></div>';
-  }
-  openSheet('交货完成', '第 ' + S.level + ' 关结算', html);
+  html += '<div class="res2foot"><span data-act="savepg">本地存档 · 备份与找回</span></div>';
+  html += '</div>';
+  openSheet('', '', html);
 }
 
 function levelFail(){
@@ -1637,14 +1665,18 @@ function levelFail(){
   S.pending = 'lose';
   save();
   renderHud();
-  let html = '<div class="result">';
-  html += '<div class="rbig" style="color:#8a5a3b">时间到</div>';
-  html += '<div class="rsub">还有 ' + (S.needed - S.done) + ' 个订单没送出去</div>';
-  html += '<div class="btnrow">';
-  html += '<button class="btn" data-act="retry">再试一次</button>';
+  const ci = (S.team && S.team[0] != null) ? S.team[0] : (S.cat || 0);
+  let html = '<div class="res2">';
+  html += '<div class="res2title lose">时间到</div>';
+  html += '<div class="res2art small"><div class="res2glow dim"></div><img class="res2cat" src="' + IMG[(CATS[ci] || CATS[0]).img] + '" alt="" draggable="false"></div>';
+  html += '<div class="res2meta">还差 ' + Math.max(0, S.needed - S.done) + ' 件没送出去</div>';
+  html += '<div class="btnrow res2btn">';
   html += '<button class="btn ghostbtn" data-act="roster">换个猫上工</button>';
-  html += '</div></div>';
-  openSheet('这桌没赶上', '慢一点也没关系，再开一桌', html);
+  html += '<button class="btn" data-act="retry">再试一次</button>';
+  html += '</div>';
+  html += '<div class="res2foot"><span data-act="savepg">本地存档 · 备份与找回</span></div>';
+  html += '</div>';
+  openSheet('', '', html);
 }
 
 /* ===================== 弹层控制 ===================== */
@@ -1689,7 +1721,7 @@ function pageRoster(){
         (unlocked ? ('filter:' + (sk ? (sk.fx || 'none') : 'none'))
                   : 'filter:grayscale(.8);opacity:.65') + '">' +
         (unlocked && sk ? accSVG(sk.acc, RARITY[sk.r].c) : '') + '</div>';
-      h += '<div class="meta"><b>' + c.name + '</b><span class="tt">' + c.title + '</span>';
+      h += '<div class="meta"><b>' + c.name + '</b>';
       h += '<p>' + c.desc + '</p>';
 
       if(!unlocked){
@@ -2430,6 +2462,7 @@ function handleAct(el){
   if(act === 'claim'){ claimReward(); return; }
   if(act === 'furn'){ placeFurn(roomCat, el.dataset.fid); return; }
   if(act === 'bg'){ useBg(roomCat, el.dataset.bid); return; }
+  if(act === 'savepg'){ openPage('save'); return; }
   if(act === 'stock'){
     if(S.pending){
       const p = S.pending;
