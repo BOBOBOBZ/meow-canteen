@@ -140,6 +140,21 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .dog.hot .dogimg{transform:scale(1.1);filter:drop-shadow(0 0 9px rgba(226,100,60,.75))}
 .dog.eat .dogimg{animation:dogchomp .34s ease}
 @keyframes dogchomp{0%{transform:scale(1)}45%{transform:scale(1.18) rotate(-5deg)}100%{transform:scale(1)}}
+.dog[data-st="lock"] .dogimg{filter:grayscale(1) opacity(.42)}
+.dog[data-st="lock"] .dogcd{opacity:1;color:#9a8a76;border-color:#e0d8cb;background:rgba(250,247,242,.94)}
+.dog.buyable .dogimg{filter:grayscale(.55) opacity(.72);animation:dogbuy 2.2s ease-in-out infinite}
+.dog.buyable .dogcd{opacity:1;color:#8a5a3b;background:rgba(255,244,214,.96);border-color:#f0c98a}
+@keyframes dogbuy{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.dog[data-st="full"] .dogimg{filter:drop-shadow(0 2px 3px rgba(140,95,45,.18)) saturate(1.04)}
+.dog .dogtip{position:absolute;left:50%;bottom:calc(100% - 4px);transform:translateX(-50%) translateY(2px);
+  background:#fffdf6;border:2px solid #e6c79c;border-radius:12px;padding:0 6px;font-size:13px;line-height:19px;
+  opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;white-space:nowrap;
+  box-shadow:0 3px 8px rgba(150,110,60,.16)}
+.dog .dogtip::after{content:'';position:absolute;left:50%;bottom:-5px;width:8px;height:8px;
+  transform:translateX(-50%) rotate(45deg);background:#fffdf6;border-right:2px solid #e6c79c;border-bottom:2px solid #e6c79c}
+.dog .dogtip.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.dog.fulltalk .dogtip{animation:fullpop 1.8s ease-in-out infinite}
+@keyframes fullpop{0%,100%{transform:translateX(-50%) translateY(0) scale(1)}50%{transform:translateX(-50%) translateY(-2px) scale(1.06)}}
 @media (max-width:400px){ .dog{width:50px;height:46px} }
 
 
@@ -953,6 +968,31 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 #pro .pdoor img{width:100%;height:auto}
 #pro .pdoor .q{position:absolute;left:-6px;top:-14px;background:#fff6e2;color:#a2402a;font-size:10px;
   border-radius:10px;padding:3px 8px;border:1.5px solid #e8bd76;white-space:nowrap}
+/* 旺财登场 */
+#pro .pdogbox{position:relative;z-index:3;width:min(42%,168px)}
+#pro .pdogbox img{width:100%;height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5)) brightness(.9)}
+#pro .pdogbox.flat{position:absolute;left:50%;bottom:3%;width:min(50%,198px);
+  transform:translateX(-50%) rotate(-2deg)}
+#pro .pdogbox.flat img{filter:drop-shadow(0 8px 16px rgba(0,0,0,.45)) brightness(.95)}
+#pro .pdogbox.gate{position:absolute;left:5%;bottom:7%;width:min(36%,152px);transform:rotate(-1.5deg)}
+#pro .pdogbox.gate img{filter:drop-shadow(0 8px 14px rgba(0,0,0,.55)) brightness(.8) saturate(.9)}
+#pro .pcats.four{justify-content:center;gap:min(4%,14px)}
+#pro .pcats.four img{height:94px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5)) brightness(.86) saturate(.9)}
+#pro .pstamp{position:absolute;right:9%;top:11%;z-index:3;
+  font-family:"Noto Serif SC",serif;font-size:15px;letter-spacing:6px;color:#ffe6b8;padding:4px 14px;
+  border:1.5px solid rgba(255,214,150,.42);border-radius:6px;background:rgba(22,12,6,.5);
+  box-shadow:0 6px 16px rgba(0,0,0,.35)}
+#pro .pplates{position:relative;z-index:3;width:min(86%,340px);display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#pro .pplates .pplate{aspect-ratio:1/1;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,rgba(255,246,226,.95),rgba(246,224,190,.9));
+  border:1.5px solid #e2c495;box-shadow:0 8px 18px rgba(0,0,0,.3);animation:proin .5s cubic-bezier(.2,1.3,.4,1) both}
+#pro .pplates .pplate img{width:78%;height:78%;object-fit:contain}
+/* 旺财 · 收养弹窗 */
+.dogsheet{text-align:center}
+.dogsheet img{width:126px;height:126px;object-fit:contain;display:block;margin:0 auto 6px}
+.dogsheet p{font-size:12px;line-height:1.9;color:#7a5c3d;text-align:left;margin:0 0 8px}
+.dogsheet p.ds{font-size:11px;color:#96795a;background:#fffaf0;border:1px dashed #e6d2b2;border-radius:12px;padding:8px 10px}
+.dogsheet .btn{margin-top:4px;width:100%}
 
 </style>
 <link rel="preconnect" href="https://media.doubao.com" crossorigin>
@@ -995,8 +1035,9 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
     </div>
 
     <div class="skillrow">
-      <div class="skilltip" id="skillTip">拖相同货品合成，拖到猫头顶气泡交货；空位多时点「上货」补三件，没用的货可拖给旺财吃掉。</div>
-      <div class="dog" id="dogBox" data-st="idle" data-act="feed" title="旺财：把不想要的货拖给它">
+      <div class="skilltip" id="skillTip">拖相同货品合成，拖到猫头顶气泡交货；空位多时点「上货」补三件。通到 30 关可以收养旺财帮你清货。</div>
+      <div class="dog" id="dogBox" data-st="lock" data-act="feed" title="把不想要的货拖给旺财">
+        <span class="dogtip" id="dogTip"></span>
         <img class="dogimg" id="dogImg" alt="">
         <span class="dogcd" id="dogCd"></span>
       </div>
@@ -1028,6 +1069,7 @@ const IMG = {
   roombg: CDN + 'GT0ZbL7OxoxtPzxt95cc8qvnnkc',
   rb_night: CDN + 'KvXGb9D0Yo0EbNx69s0chbQQnVr',
   ktnight: 'https://aka.doubaocdn.com/s/0xVhD4CkVT',
+  dogdoor: 'https://aka.doubaocdn.com/s/Oe1kKadFU7',
   rb_forest: CDN + 'SwGqbOlUfoHqbIxYUXKcabFonM9',
   f1: CDN + 'JrCibeaZsoTVH0xTcRWceGI0nqf', f2: CDN + 'YsOhbPcL5oL7Aixm9YvcxLpUnpc',
   f3: CDN + 'DAYXbLaRioTiYmxEgcLcbxIZnqe', f4: CDN + 'WNnGbcagloBrGJxqzu7czChznXu',
@@ -1428,6 +1470,7 @@ function defaultState(){
     board:new Array(TOTAL).fill(null), spots:[], orders:[], slots:[],
     needed:3, done:0, timeLeft:0, timeTotal:0, started:false, ruined:false, pending:false,
     merges:0, playSec:0, claimed:0, dogCd:0, stockMiss:false,
+    dog:false, dogEats:0, dogFull:false,
     cat:0, cats:[true,true,true,false,false,false],
     team:[0,1,2], wear:{}, feast:null,
     owned:{}, furn:{}, room:{}, achv:{}, bbest:{}, seen:false, hist:[], pid:'', nick:'', nickSet:false, lbSkin:'', lbAch:'', mute:false,
@@ -1466,6 +1509,11 @@ function normalizeState(d){
   if(!out.feast) out.feast = null;
   if(out.pending !== 'win' && out.pending !== 'lose') out.pending = false;
   out.coins = Math.max(0, Math.round(+out.coins || 0));
+  out.dog = !!out.dog;
+  out.dogEats = Math.max(0, Math.round(+out.dogEats || 0));
+  out.dogFull = !!out.dogFull;
+  /* 没在打关（已结算/没开局）就把旺财的肚子清空 */
+  if(!out.started || out.pending){ out.dogEats = 0; out.dogFull = false; out.dogCd = 0; }
   out.level = Math.max(1, Math.round(+out.level || 1));
   out.best = Math.max(1, Math.round(+out.best || out.level));
   if(typeof out.pid !== 'string') out.pid = '';
@@ -1489,7 +1537,7 @@ const $ = id => document.getElementById(id);
 const els = {};
 function bindEls(){
   ['board','hudLevel','hudCoin','hudPerfect','hudTime','hudOrder','hudOrderLabel',
-   'skillTip','crew','dogBox','dogImg','dogCd',
+   'skillTip','crew','dogBox','dogImg','dogCd','dogTip',
    'modalLayer','sheet','toast'].forEach(k => els[k] = $(k));
 }
 function inTeam(i){ return S.team.indexOf(i) >= 0; }
@@ -1769,8 +1817,8 @@ function levelSpec(L, cats){
   else if(L <= 15) total = 4;
   else if(L <= 25) total = 5;
   else total = Math.min(10, 5 + Math.ceil((L - 25) / 10));
-  // 时间：第 1 关 45 秒，每关 +2 秒；件数涨到 10 件那关（第 66 关）时一起定格，175 秒封顶
-  const time = Math.min(175, 45 + (L - 1) * 2);
+  // 时间：第 1 关 45 秒，每关 +1 秒；175 秒封顶
+  const time = Math.min(175, 45 + (L - 1));
   // 菜品等级区间
   let tMin = 1, tMax = 2;
   if(L > 25){ tMin = 2; tMax = 4; }
@@ -1851,6 +1899,7 @@ function newLevel(L){
   S.timeLeft = spec.time;
   S.started = false;
   S.ruined = false;
+  S.dogEats = 0; S.dogFull = false; S.dogCd = 0;
   S.merges = 0;
   S.orders = [];
   S.spots = [];
@@ -1959,36 +2008,81 @@ function renderHud(){
   }
 }
 /* ===================== 旺财（土狗） ===================== */
-const DOG_CD = 10;
+const DOG_CD = 15;      // 吃完一口，歇 15 秒
+const DOG_OPEN = 40;    // 开局 40 秒后才开饭
+const DOG_MAX = 3;      // 一关最多吃三口
+const DOG_PRICE = 500;  // 通关 30 关后，500 金币收养
 function orderChains(){
   const out = [];
   curOrders().forEach(o => { if(o && out.indexOf(o.c) < 0) out.push(o.c); });
   return out;
 }
+/* 还差几秒能喂：0 = 现在就能喂；>0 = 还要等；-1 = 这关喂不了 */
+function dogReady(){
+  if(!S.dog || S.dogFull || S.pending) return -1;
+  if(S.feast) return 0;
+  if(!S.started) return DOG_OPEN;
+  const elapsed = Math.max(0, (S.timeTotal || 45) - (S.timeLeft || 0));
+  if(elapsed < DOG_OPEN) return Math.ceil(DOG_OPEN - elapsed);
+  if((S.dogCd || 0) > 0) return Math.ceil(S.dogCd);
+  return 0;
+}
 function renderDog(eat){
   const box = els.dogBox; if(!box) return;
-  const cd = Math.max(0, S.dogCd || 0), on = cd > 0;
-  box.dataset.st = on ? 'cd' : 'idle';
-  if(els.dogImg) els.dogImg.src = on ? IMG.dog2 : IMG.dog1;
-  if(els.dogCd) els.dogCd.textContent = on ? Math.ceil(cd) + 's' : '';
+  /* 还没收养：灰着摆在那儿 */
+  if(!S.dog){
+    box.dataset.st = 'lock';
+    box.classList.toggle('buyable', S.best > 30);
+    if(els.dogImg && els.dogImg.dataset.k !== 'd1'){ els.dogImg.src = IMG.dog1; els.dogImg.dataset.k = 'd1'; }
+    if(els.dogCd) els.dogCd.textContent = S.best > 30 ? '收养' : '锁';
+    if(els.dogTip) els.dogTip.classList.remove('on');
+    box.classList.remove('fulltalk');
+    return;
+  }
+  box.classList.remove('buyable');
+  const full = !!S.dogFull;
+  box.dataset.st = full ? 'full' : ((S.dogCd || 0) > 0 ? 'cd' : 'idle');
+  const key = full ? 'd2' : 'd1';
+  if(els.dogImg && els.dogImg.dataset.k !== key){ els.dogImg.src = full ? IMG.dog2 : IMG.dog1; els.dogImg.dataset.k = key; }
+  const w = dogReady();
+  const txt = full ? '' : (S.started ? (w > 0 ? w + 's' : '') : '');
+  if(els.dogCd && els.dogCd.textContent !== txt) els.dogCd.textContent = txt;
+  if(els.dogTip){
+    els.dogTip.textContent = full ? '🥴' : '';
+    els.dogTip.classList.toggle('on', full);
+  }
+  box.classList.toggle('fulltalk', full);
   if(eat){ box.classList.remove('eat'); void box.offsetWidth; box.classList.add('eat'); }
 }
 function feedDog(i){
+  if(!S.dog){ dogBuySheet(); return; }
   if(i == null || !S.board[i]) return;
   if(S.pending){ toast('这关已经结算，先开下一关'); return; }
-  if((S.dogCd || 0) > 0){ toast('旺财吃饱了，' + Math.ceil(S.dogCd) + ' 秒后再喂'); return; }
+  if(S.dogFull){ toast('旺财吃了三口，翻着肚皮不动弹'); return; }
+  const w = dogReady();
+  if(w > 0){
+    if(!S.started) toast('开门营业才开饭，还差 ' + w + ' 秒');
+    else if((S.dogCd || 0) > 0) toast('旺财还在嚼，' + w + ' 秒后再喂');
+    else toast('旺财还没开饭，再等 ' + w + ' 秒');
+    return;
+  }
   const it = S.board[i];
   S.board[i] = null;
-  S.dogCd = DOG_CD;
+  S.dogEats = (S.dogEats || 0) + 1;
+  if(S.dogEats >= DOG_MAX){ S.dogFull = true; S.dogCd = 0; }
+  else S.dogCd = DOG_CD;
   S.st.dogFeeds = (S.st.dogFeeds || 0) + 1;
   sfx('chomp');
   render(); renderDog(true); save();
-  toast('旺财吃掉了「' + cname(it.c, it.t) + '」');
+  toast(S.dogFull ? ('旺财吃完「' + cname(it.c, it.t) + '」第三口，翻肚皮躺平了') : ('旺财吃掉了「' + cname(it.c, it.t) + '」'));
 }
 function clickDog(){
+  if(!S.dog){ dogBuySheet(); return; }
   if(S.pending){ toast('这关已经结算，先开下一关'); return; }
   if(sel >= 0){ const a = sel; clearSel(); feedDog(a); return; }
-  if((S.dogCd || 0) > 0){ toast('旺财翻着肚皮打盹，' + Math.ceil(S.dogCd) + ' 秒后能吃'); return; }
+  if(S.dogFull){ toast('旺财吃了三口，翻着肚皮睡了'); return; }
+  const w = dogReady();
+  if(w > 0){ toast('旺财还差 ' + w + ' 秒开饭'); return; }
   toast('把不想要的货拖到旺财身上，它一口吃掉一件');
 }
 
@@ -2149,7 +2243,7 @@ function highlight(x, y){
   const el = document.elementFromPoint(x, y);
   if(!el) return;
   const dg = el.closest('.dog');
-  if(dg){ if(drag && S.board[drag.i] && !(S.dogCd > 0)) dg.classList.add('hot'); return; }
+  if(dg){ if(drag && S.board[drag.i] && dogReady() === 0) dg.classList.add('hot'); return; }
   const cc = el.closest('.crewcat');
   if(cc){
     const sl = slotsOf()[+cc.dataset.slot];
@@ -2342,9 +2436,9 @@ function tick(){
   // 旺财的冷却不看有没有开局，一直往前走
   if((S.dogCd || 0) > 0){
     S.dogCd = Math.max(0, S.dogCd - 0.1);
-    renderDog();
-    if(S.dogCd === 0) toast('旺财翻了个身，又可以喂了');
+    if(S.dogCd === 0) toast('旺财咽下去了，还能再吃');
   }
+  if(S.dog && !S.dogFull) renderDog();
   if(!S.started) return;
   if(S.feast){
     S.feast.left -= 0.1;
@@ -2554,21 +2648,22 @@ const PRO = [
   }
 ];
 let proIdx = 0;
+let proSeq = PRO, proAfter = null;
 
 function proOpen(){
   let el = document.getElementById('pro');
   if(!el){ el = document.createElement('div'); el.id = 'pro'; document.body.appendChild(el); }
-  proIdx = 0;
+  proIdx = 0; proSeq = PRO; proAfter = null;
   el.classList.add('on');
   proPaint();
 }
 function proPaint(){
   const el = document.getElementById('pro');
   if(!el) return;
-  const a = PRO[proIdx];
+  const a = proSeq[proIdx];
   if(!a){ return; }
   let segs = '';
-  for(let i = 0; i < PRO.length; i++) segs += '<i class="' + (i <= proIdx ? 'on' : '') + '"></i>';
+  for(let i = 0; i < proSeq.length; i++) segs += '<i class="' + (i <= proIdx ? 'on' : '') + '"></i>';
   let h = '<div class="protop"><div class="segs">' + segs + '</div>' +
     '<div class="protit">' + a.t + '</div>' +
     '<button class="proskip" data-act="proskip">跳过</button></div>';
@@ -2579,18 +2674,114 @@ function proPaint(){
 }
 function proNext(){
   proIdx++;
-  if(proIdx >= PRO.length){ proDone(); return; }
+  if(proIdx >= proSeq.length){ proDone(); return; }
   sfx('tap');
   proPaint();
 }
 function proDone(){
   const el = document.getElementById('pro');
   if(el){ el.classList.remove('on'); el.innerHTML = ''; }
+  const after = proAfter; proAfter = null; proSeq = PRO;
+  if(after){ after(); return; }
   if(!S.seen){ S.seen = true; save(); }
   sfx('ready');
   toast('开张了：先把两份一样的货合成一道菜');
 }
 function proSkip(){ sfx('tap'); proDone(); }
+
+/* ===================== 旺财登场 · 收养小剧场 ===================== */
+const DOGPRO = [
+  {
+    t:'旺财 · 门前',
+    stage:function(){
+      return '<div class="pbg" style="background-image:url(' + IMG.dogdoor + ')"></div><div class="pvig"></div>' +
+        '<div class="pdogbox gate"><img src="' + IMG.dog1 + '" alt=""></div>' +
+        '<div class="pname">门槛外 · 一团湿透的泥</div>';
+    },
+    cap:['收了摊的雨夜，门槛外蹲着一团泥。','灯一照才看清，是条小土狗。'],
+    btn:'下一幕'
+  },
+  {
+    t:'旺财 · 抬头',
+    stage:function(){
+      return '<div class="pbg" style="background-image:url(' + IMG.dogdoor + ')"></div><div class="pvig"></div>' +
+        '<div class="pcats four">' +
+          '<img src="' + IMG.dog1 + '" alt="">' +
+          '<img src="' + IMG.q1 + '" alt=""><img src="' + IMG.q2 + '" alt=""><img src="' + IMG.q3 + '" alt="">' +
+        '</div>';
+    },
+    cap:['它不敢进门，只敢抬眼看。','肚子叫得比外面的雷还响。'],
+    btn:'下一幕'
+  },
+  {
+    t:'旺财 · 剩菜',
+    stage:function(){
+      const cu = CUISINES[cuisineIdx(S.level)] || CUISINES[0];
+      let plates = '';
+      for(let i = 0; i < 6; i++){
+        const r = (CU_ART[cu.k] || [])[i];
+        if(r && r[3]) plates += '<span class="pplate"><img src="' + CU_CDN + r[3] + '" alt=""></span>';
+      }
+      return '<div class="pbg" style="background-image:url(' + IMG.ktnight + ')"></div><div class="pvig"></div>' +
+        '<div class="pplates">' + plates + '</div>';
+    },
+    cap:['橘团子把当天没卖完的菜全端了出来。','反正搁到明天也是倒掉。'],
+    btn:'下一幕'
+  },
+  {
+    t:'旺财 · 入伙',
+    stage:function(){
+      return '<div class="pbg" style="background-image:url(' + IMG.ktnight + ')"></div><div class="pvig"></div>' +
+        '<div class="pdogbox flat"><img src="' + IMG.dog2 + '" alt=""></div>' +
+        '<div class="pstamp">旺 财</div>';
+    },
+    cap:['它把最后一盘都舔干净了，翻着肚皮睡在灶边。','从此店里多一条尾巴，名叫旺财。'],
+    btn:'让它看店'
+  }
+];
+function dogProOpen(){
+  let el = document.getElementById('pro');
+  if(!el){ el = document.createElement('div'); el.id = 'pro'; document.body.appendChild(el); }
+  proIdx = 0; proSeq = DOGPRO;
+  proAfter = function(){
+    renderDog(); renderHud();
+    sfx('ready');
+    toast('旺财入伙了：把不想要的货拖给它');
+  };
+  el.classList.add('on');
+  proPaint();
+}
+function dogBuySheet(){
+  const can = S.best > 30;
+  const enough = S.coins >= DOG_PRICE;
+  const dog = '<img src="' + IMG.dog1 + '" alt="">';
+  if(!can){
+    openSheet('旺财', '还没到时候', '<div class="dogsheet">' + dog +
+      '<p>门槛外偶尔有只小土狗转悠，看你一眼就跑。</p>' +
+      '<p class="ds">通到第 30 关，它才会认这个门。<br>现在还差 ' + Math.max(0, 31 - S.best) + ' 关。</p>' +
+      '</div>');
+    return;
+  }
+  openSheet('旺财', '门口那只小土狗', '<div class="dogsheet">' + dog +
+    '<p>收了摊的雨夜，橘团子把卖不完的菜端给它。它吃干净了，就没再走。</p>' +
+    '<p class="ds">收养后：不想要的货拖到它身上，一口吃掉一件，帮你腾格子。<br>' +
+    '开局 40 秒才开饭，吃完一口歇 15 秒，一关最多吃三口——吃饱了翻肚皮。</p>' +
+    '<button class="btn" data-act="adopt"' + (enough ? '' : ' disabled') + '>' +
+    (enough ? ('花 ' + DOG_PRICE + ' 金币收养它') : ('金币不够 · 还差 ' + (DOG_PRICE - S.coins))) + '</button>' +
+    '</div>');
+}
+function adoptDog(){
+  if(S.dog){ closeSheet(); return; }
+  if(S.best <= 30){ toast('通到第 30 关，它自己会找上门'); return; }
+  if(S.coins < DOG_PRICE){ toast('金币不够，还差 ' + (DOG_PRICE - S.coins)); return; }
+  S.coins -= DOG_PRICE;
+  S.dog = true; S.dogEats = 0; S.dogFull = false; S.dogCd = 0;
+  save();
+  closeSheet();
+  renderHud(); renderDog();
+  sfx('coin');
+  dogProOpen();
+}
 
 /* ===================== 宴会 · 赴宴选衣 ===================== */
 /* 每 30 关一次，先选衣（限时 60 秒）再入席算分，分数换赏金 */
@@ -4014,11 +4205,11 @@ function pageHelp(){
   h += '<li><b>合成</b>：把两件相同的货品拖到一起，就升一级；也可以点一下再点另一格。</li>';
   h += '<li><b>交货</b>：把做好的货直接拖到猫头顶的订单气泡上，气泡里显示还差几件。</li>';
   h += '<li><b>上货</b>：点「上货」按空位补 3 件，等级随关卡走；一轮里没出订单要的类目，下一轮必给 1 件该类的 1-2 级。</li>';
-  h += '<li><b>旺财</b>：棋盘下面那只小土狗，把不想要的货拖到它身上就吃掉一件，帮你腾格子；吃完要翻肚皮歇 10 秒。</li>';
+  h += '<li><b>旺财</b>：棋盘下面那只小土狗。通到第 30 关后花 500 金币收养，之后把不想要的货拖到它身上就吃掉一件，帮你腾格子。开局 40 秒才开饭，吃完一口歇 15 秒，一关最多吃三口——吃完第三口就翻肚皮，这关不再吃了。</li>';
   h += '<li><b>换位</b>：拖到空格是移动；拖到不同的货品上是交换位置。</li>';
   h += '<li><b>计时</b>：第一次动手才开始倒数；打开名册、玩法、抽卡、在线奖励都会暂停。</li>';
   h += '<li><b>本关要交几件</b>：前 5 关 3 件（1-2 级），6-15 关 4 件（2-3 级），16-25 关 5 件（2-4 级），之后每 10 关多 1 件，最多 10 件。</li>';
-  h += '<li><b>关卡时间</b>：第 1 关 45 秒，每过一关 +2 秒；和件数一样涨到顶（第 66 关、10 件）就定格在 175 秒。</li>';
+  h += '<li><b>关卡时间</b>：第 1 关 45 秒，每过一关 +1 秒，175 秒封顶。</li>';
   h += '<li><b>完美</b>：交完时剩余时间还在三成以上、且没被老鼠偷吃过，就是完美，多拿 5 金币。</li>';
   h += '<li><b>没有步数限制</b>，也没有洗牌；手慢了只会超时，不会卡死。</li>';
   h += '<li><b>老鼠</b>：监工鼠限时内凑够 3 次合成会补 10 秒；馋嘴鼠会吃掉相邻货品，被吃过的这关不算完美，它连着两趟没吃到会自己走。</li>';
@@ -4122,6 +4313,7 @@ function handleAct(el){
   if(act === 'bg'){ useBg(roomCat, el.dataset.bid); return; }
   if(act === 'savepg'){ openPage('save'); return; }
   if(act === 'feed'){ clickDog(); return; }
+  if(act === 'adopt'){ adoptDog(); return; }
   if(act === 'stock'){
     if(S.pending){
       const p = S.pending;
