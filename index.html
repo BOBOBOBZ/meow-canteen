@@ -367,6 +367,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .rtab.on{background:linear-gradient(160deg,#ea7a4d,#cd4e2c);color:#fff;border-color:transparent;box-shadow:0 4px 10px rgba(190,80,40,.25)}
 
 /* 食谱 */
+.cuhd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px;padding:7px 11px;
+  border-radius:13px;background:linear-gradient(180deg,#8f3c1d,#6f2b12);box-shadow:0 3px 9px rgba(120,60,20,.24)}
+.cuhd b{font-family:"Noto Serif SC",serif;font-size:15px;color:#ffe6bd;letter-spacing:2px}
+.cuhd span{font-size:10.5px;color:#f0c99a}
 .recipeline{background:linear-gradient(180deg,#fffdf8,#f9eeda);border:2px solid #e9d4b4;border-radius:16px;padding:8px 10px;margin-bottom:8px}
 .recipeline .rl-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .recipeline .rl-top b{font-family:"Noto Serif SC",serif;font-size:13px;color:#6d4326;letter-spacing:1px}
@@ -720,7 +724,7 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
   .boardwrap{flex:1 1 auto;max-width:none;min-height:150px;display:flex;padding:6px}
   .board{flex:1;height:100%;grid-template-rows:repeat(4,1fr);gap:5px}
   .cell{aspect-ratio:auto;min-height:0;border-radius:11px}
-  .cell .ico{width:90%}
+  .cell .ico{width:96%}
 }
 @media (max-width:390px){
   .order .nm{max-width:78px}
@@ -743,6 +747,213 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
   .recipeline{width:calc(50% - 5px);display:inline-block;vertical-align:top;margin-right:8px}
   .recipeline:nth-of-type(even){margin-right:0}
 }
+
+/* ===== 宴会 · 赴宴选衣 / 回顾 ===== */
+#bq{position:fixed;inset:0;z-index:56;display:none;flex-direction:column;align-items:center;
+  background:linear-gradient(180deg,#fff6e4,#ffe8c2 46%,#f6d5a6);overflow-y:auto;overscroll-behavior:contain;
+  padding:10px 10px 16px;-webkit-overflow-scrolling:touch}
+#bq.on{display:flex}
+#bq .bqinv{position:relative;margin:8px auto 0;width:min(430px,100%);padding:20px 20px 22px;border-radius:16px;
+  text-align:center;color:#ffe8c0;background:
+  repeating-linear-gradient(0deg,rgba(255,220,170,.05) 0 2px,rgba(0,0,0,0) 2px 9px),
+  linear-gradient(160deg,#a8341f,#8d2413 55%,#70190c);
+  border:2px solid #e4b278;box-shadow:0 12px 26px rgba(96,32,14,.38),inset 0 0 0 5px rgba(255,215,160,.12)}
+#bq .bqinv .t0{font-size:10.5px;letter-spacing:3px;color:#f3c890;opacity:.9}
+#bq .bqinv .t1{margin-top:10px;font-family:"Noto Serif SC",serif;font-size:13px;letter-spacing:9px;color:#ffdfae}
+#bq .bqinv .t2{margin-top:6px;font-family:"Noto Serif SC",serif;font-size:29px;letter-spacing:5px;color:#fff3d8;
+  text-shadow:0 2px 0 rgba(0,0,0,.26)}
+#bq .bqinv .t3{margin-top:12px;font-size:12.5px;line-height:1.95;color:#ffe3b8;letter-spacing:1px}
+#bq .bqinv .t4{margin-top:11px;font-size:10.5px;color:#f0c595;letter-spacing:1px}
+#bq .bqinv .t5{margin-top:9px;font-size:10.5px;color:#e8b98a;opacity:.92}
+#bq .bqinv .bqseal{position:absolute;right:16px;bottom:14px;width:40px;height:40px;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC",serif;font-size:21px;
+  color:#ffe7c0;background:rgba(120,26,12,.9);border:2px solid rgba(255,214,160,.55);transform:rotate(-6deg)}
+#bq .bqinvnote{margin:12px 0 0;text-align:center;font-size:10.5px;color:#9a7750;letter-spacing:.5px}
+#bq .bqinvbtns{display:flex;gap:10px;margin-top:12px}
+#bq .bqinvbtns .btn{flex:1}
+#bq .bqwrap{width:min(520px,100%);display:flex;flex-direction:column;gap:8px;margin:auto 0}
+#bq .bq-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px}
+#bq .bq-top h3{margin:0;font-family:"Noto Serif SC",serif;font-size:21px;color:#8f3c1d;letter-spacing:3px;
+  text-shadow:0 2px 0 #fff2d8}
+#bq .bq-clock{display:flex;align-items:center;gap:5px;border-radius:999px;padding:6px 13px;font-size:11.5px;
+  color:#fff;letter-spacing:.5px;background:linear-gradient(180deg,#8a9c56,#5f7136);box-shadow:0 3px 8px rgba(90,110,50,.28)}
+#bq .bq-clock b{font-size:16px;letter-spacing:0}
+#bq .bq-clock.warn{background:linear-gradient(180deg,#e2694a,#bd3f22)}
+#bq .bq-x{width:32px;height:32px;border-radius:50%;border:2px solid #e8d2b0;background:#fffdf7;color:#a4886a;
+  font-size:17px;line-height:1;cursor:pointer;font-family:inherit}
+#bq .bq-scene{position:relative;border-radius:20px;overflow:hidden;border:2px solid #e7b78b;
+  padding:9px 8px 6px;box-shadow:0 8px 20px rgba(150,90,40,.18);
+  background:
+    radial-gradient(circle at 12% 16%,rgba(255,226,160,.85),transparent 34%),
+    radial-gradient(circle at 88% 18%,rgba(255,214,150,.8),transparent 36%),
+    radial-gradient(circle at 50% 118%,rgba(255,238,205,.9),transparent 58%),
+    linear-gradient(180deg,#f2a880,#e78d63 48%,#d3714c)}
+#bq .bq-scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;
+  background:linear-gradient(180deg,transparent,rgba(120,50,20,.22))}
+#bq .bq-lamp{position:absolute;top:-6px;width:26px;height:34px;border-radius:50% 50% 46% 46%;
+  background:radial-gradient(circle at 50% 34%,#ffd98a,#e2543c 72%);box-shadow:0 0 14px rgba(255,180,90,.75);opacity:.95}
+#bq .bq-lamp.l{left:10px}
+#bq .bq-lamp.r{right:10px}
+#bq .bq-ribbon{display:block;width:fit-content;margin:0 auto 5px;padding:3px 18px;border-radius:9px;
+  font-size:12px;letter-spacing:1.6px;color:#ffe9c2;position:relative;z-index:2;
+  background:linear-gradient(180deg,#a8382a,#7a2117);border:1.5px solid #ecc27a;box-shadow:0 3px 8px rgba(90,30,10,.3)}
+#bq .bq-ribbon.big{font-size:12.5px;padding:5px 20px}
+#bq .bq-ribbon.big b{font-size:22px;letter-spacing:0;margin-right:3px;color:#ffe1a6}
+#bq .bq-cats{display:flex;justify-content:space-around;align-items:flex-end;gap:4px;position:relative;z-index:2}
+#bq .bq-cat{width:32%;text-align:center;border-radius:14px;padding:3px 2px 3px;border:2px solid transparent;
+  cursor:pointer;transition:.15s;min-width:0}
+#bq .bq-cat.on{border-color:#fff3d2;background:rgba(255,246,222,.28);box-shadow:inset 0 0 0 1px rgba(255,224,160,.7)}
+#bq .bq-cat .pic{position:relative;height:84px;display:flex;align-items:flex-end;justify-content:center}
+#bq .bq-cat .pic img{max-height:84px;width:auto;max-width:100%;filter:drop-shadow(0 6px 10px rgba(110,50,20,.3))}
+#bq .bq-cat .acc{position:absolute;left:50%;top:0;transform:translateX(-50%);width:34px;height:auto;pointer-events:none}
+#bq .bq-cat .acc.acc2{top:auto;bottom:0;width:48px;opacity:.85}
+#bq .bq-cat .acc.acc3{top:15px;width:50px}
+#bq .bq-cat .nm{font-size:9.5px;color:#5e2c14;line-height:1.3;margin-top:1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 rgba(255,232,200,.75)}
+#bq .bq-stat{display:flex;justify-content:space-between;align-items:center;padding:0 6px;font-size:12px;color:#7b4a28}
+#bq .bq-stat b{color:#b7410f;font-size:14px;margin-left:2px}
+#bq .bq-chips{display:flex;gap:6px;overflow-x:auto;padding:1px 2px 3px;scrollbar-width:none}
+#bq .bq-chips::-webkit-scrollbar{display:none}
+#bq .bq-chip{flex:0 0 auto;border:1.5px solid #e6c69a;background:#fff8ea;color:#8a5a34;border-radius:999px;
+  padding:4px 12px;font-size:11.5px;font-family:inherit;cursor:pointer;letter-spacing:.5px}
+#bq .bq-chip.on{background:linear-gradient(160deg,#ea7a4d,#cd4e2c);color:#fff;border-color:transparent;
+  box-shadow:0 3px 8px rgba(190,80,40,.28)}
+#bq .bq-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#bq .bq-card{position:relative;border-radius:14px;background:linear-gradient(180deg,#fffdf6,#fbeed6);
+  border:2px solid #e9d4b4;padding:7px 5px 5px;text-align:center;cursor:pointer;overflow:hidden;transition:.12s}
+#bq .bq-card:active{transform:scale(.97)}
+#bq .bq-card.pick{border-color:#e0642f;box-shadow:0 0 0 2px rgba(224,100,47,.25)}
+#bq .bq-card .rr{position:absolute;left:0;top:0;font-size:8.5px;color:#fff;padding:1px 7px;border-radius:0 0 8px 0;letter-spacing:.5px}
+#bq .bq-card .fit{position:absolute;right:3px;top:3px;font-size:8px;background:#e9f6dc;color:#4b7d31;
+  border:1px solid #b6d99c;border-radius:6px;padding:0 3px;line-height:13px}
+#bq .bq-card .pic{position:relative;height:62px;display:flex;align-items:flex-end;justify-content:center}
+#bq .bq-card .pic img{width:62px;height:62px;max-width:none;object-fit:cover;object-position:center 6%;
+  border-radius:12px}
+#bq .bq-card .pic .acc{position:absolute;left:50%;top:0;transform:translateX(-50%);width:26px;height:auto;pointer-events:none;opacity:.9}
+#bq .bq-card .pic .acc.acc2{top:auto;bottom:-2px;width:36px}
+#bq .bq-card .pic .acc.acc3{top:9px;width:38px}
+#bq .bq-card .ck{position:absolute;right:2px;bottom:2px;width:22px;height:22px;
+  border-radius:50%;background:#e0642f;color:#fff;font-size:13px;line-height:22px;display:none;
+  box-shadow:0 2px 6px rgba(150,60,20,.4)}
+#bq .bq-card.pick .ck{display:block}
+#bq .bq-card .nm{font-size:9.5px;color:#6f5133;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bq .bq-card .sr{font-size:8.5px;color:#ad8a5f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bq .bq-empty{padding:18px 10px;text-align:center;font-size:12px;color:#a4886a}
+#bq .bq-foot{margin-top:2px;text-align:center}
+#bq .bq-foot p{margin:0 0 8px;font-size:11px;color:#a4886a;letter-spacing:.5px}
+#bq .bq-foot .btn{min-width:180px;padding:12px 22px;font-size:14.5px;letter-spacing:3px}
+#bq .bq-pay{border-radius:16px;padding:10px 12px;background:linear-gradient(180deg,#fff7e2,#ffe9bc);
+  border:2px solid #f0c877;box-shadow:0 4px 12px rgba(200,150,60,.16)}
+#bq .bq-pay .r1{display:flex;align-items:center;gap:7px;font-size:13px;color:#8a5216}
+#bq .bq-pay .r1 .lab{font-weight:700;letter-spacing:1px}
+#bq .bq-pay .r1 .why{flex:1;font-size:11px;color:#a07a3f;text-align:center}
+#bq .bq-pay .r1 b{font-family:"Noto Serif SC",serif;font-size:20px;color:#e0591c}
+#bq .bq-pay .r2{margin-top:3px;font-size:10.5px;color:#a4813d;text-align:center}
+#bq .bq-who{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#bq .bq-who span{font-size:10.5px;color:#8a5a34;background:#fff8ea;border:1.5px solid #e6cfae;
+  border-radius:999px;padding:3px 11px}
+#bq .bq-who span.cur{background:linear-gradient(160deg,#ea7a4d,#cd4e2c);color:#fff;border-color:transparent}
+#bq .bq-talk{display:flex;gap:9px;align-items:flex-start;background:rgba(255,251,242,.9);
+  border:2px solid #eddabb;border-radius:16px;padding:9px 11px}
+#bq .bq-talk img{width:64px;height:64px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 4px 8px rgba(120,90,50,.22))}
+#bq .bq-talk .t{flex:1;min-width:0}
+#bq .bq-talk .t b{font-size:11.5px;color:#a2402a;letter-spacing:1px}
+#bq .bq-talk .t p{margin:3px 0 0;font-size:12.5px;color:#6b4a2c;line-height:1.6}
+#bq .bq-detail{text-align:center;font-size:11px;color:#8a6f4f;line-height:1.8;
+  background:rgba(255,251,242,.75);border:1.5px dashed #e8d5b6;border-radius:14px;padding:7px 8px}
+#bq .bq-detail b{color:#b7410f}
+#bq .bq-foot2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding-bottom:4px}
+#bq .bq-foot2 .btn{padding:10px 18px;font-size:13px}
+#bq .bq-link{background:none;border:0;color:#a4886a;font-size:11px;text-decoration:underline;cursor:pointer;
+  font-family:inherit;padding:2px 6px}
+#bq .bq-rule{width:100%;background:rgba(255,251,242,.9);border:2px solid #eddabb;border-radius:16px;padding:10px 12px}
+#bq .bq-rule h4{margin:0 0 6px;font-size:13px;color:#8f3c1d;letter-spacing:1.5px;text-align:center}
+#bq .bq-rule p{margin:3px 0;font-size:11.5px;color:#6b4a2c;line-height:1.7}
+#bq .bq-rule .num{float:right;color:#b7410f;font-weight:700}
+#bq .bq-rule .fine{font-size:10.5px;color:#96795a;line-height:1.75;margin-top:5px}
+#bq .bq-daz{color:#e0591c;font-weight:700}
+
+
+/* ===== 序章 · 开幕篇章 ===== */
+#pro{position:fixed;inset:0;z-index:125;display:none;flex-direction:column;
+  background:linear-gradient(180deg,#2b1a11,#452818 42%,#6d3d24 78%,#8a4f2e)}
+#pro.on{display:flex}
+#pro .protop{display:flex;align-items:center;gap:9px;padding:12px 12px 2px;flex:0 0 auto}
+#pro .segs{display:flex;gap:4px}
+#pro .segs i{width:13px;height:3px;border-radius:2px;background:rgba(255,232,200,.26);transition:background .2s}
+#pro .segs i.on{background:#ffdc9a;box-shadow:0 0 6px rgba(255,200,120,.7)}
+#pro .protit{flex:1;text-align:center;font-family:"Noto Serif SC",serif;letter-spacing:5px;
+  font-size:14.5px;color:#ffe6b8;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+#pro .proskip{border:1.5px solid rgba(255,220,170,.42);background:rgba(0,0,0,.18);color:#ffdfae;
+  border-radius:999px;padding:5px 13px;font-size:11.5px;font-family:inherit;cursor:pointer;letter-spacing:1px}
+#pro .prostage{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px}
+#pro .prostage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:52px;z-index:2;
+  background:linear-gradient(180deg,rgba(43,26,17,0),#2b1a11);pointer-events:none}
+#pro .procap{flex:0 0 auto;padding:10px 24px 2px;text-align:center;font-family:"Noto Serif SC",serif;
+  font-size:15px;line-height:2;color:#ffeed6;letter-spacing:1.4px;text-shadow:0 2px 8px rgba(0,0,0,.55)}
+#pro .probtn{flex:0 0 auto;display:block;margin:10px auto 20px;min-width:196px;padding:12px 26px;border-radius:999px;
+  border:2px solid #f6d39a;background:linear-gradient(180deg,#f0a24e,#cf5f2c);color:#fff;font-family:inherit;
+  font-weight:700;letter-spacing:4px;font-size:15px;box-shadow:0 10px 26px rgba(0,0,0,.4);cursor:pointer}
+#pro .probtn:active{transform:translateY(1px)}
+/* 场景：灶房 */
+#pro .pbg{position:absolute;inset:0;background-size:cover;background-position:center 62%;
+  filter:brightness(.96) saturate(1.06);transform:scale(1.04)}
+#pro .pvig{position:absolute;inset:0;background:
+  radial-gradient(circle at 50% 38%,rgba(255,196,120,.22),transparent 58%),
+  linear-gradient(180deg,rgba(18,10,6,.7),transparent 34%,rgba(18,10,6,.55))}
+#pro .pcats{position:absolute;left:0;right:0;bottom:2%;display:flex;justify-content:center;align-items:flex-end;gap:min(9%,26px)}
+#pro .pcats img{height:118px;width:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5)) brightness(.82) saturate(.85)}
+#pro .pname{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font-size:10px;color:rgba(255,226,190,.55)}
+/* 字条 */
+#pro .pnote{position:relative;z-index:3;width:min(74%,300px);padding:26px 22px;
+  background:linear-gradient(180deg,#fff6df,#f4e3bd);border-radius:6px;transform:rotate(-1.6deg);
+  box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 0 30px rgba(190,150,90,.25);
+  font-family:"Noto Serif SC",serif;font-size:14.5px;line-height:2.1;color:#6a4526;letter-spacing:1px;text-align:center}
+#pro .pnote::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;
+  background:repeating-linear-gradient(90deg,#e7cfa0 0 10px,transparent 10px 20px);opacity:.7}
+#pro .pnote .sg{margin-top:10px;font-size:12px;color:#a5805a;letter-spacing:2px}
+/* 八大菜系 */
+#pro .pcuis{position:relative;z-index:3;width:min(88%,360px);display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+#pro .pcuis span{position:relative;display:flex;align-items:center;justify-content:center;height:52px;
+  border-radius:12px;background:linear-gradient(180deg,rgba(255,246,226,.94),rgba(246,224,190,.9));
+  border:1.5px solid #e2c495;font-family:"Noto Serif SC",serif;font-size:21px;color:#8c3f1e;
+  box-shadow:0 6px 16px rgba(0,0,0,.28);animation:proin .5s cubic-bezier(.2,1.3,.4,1) both}
+#pro .pcuis span i{position:absolute;right:5px;top:4px;font-size:8.5px;color:#b08a5c;font-style:normal}
+#pro .pratio{position:relative;z-index:3;margin:12px auto 0;width:fit-content;font-size:11.5px;color:#ffe3b6;
+  letter-spacing:2px;font-family:"Noto Serif SC",serif;padding:3px 11px;border-radius:20px;
+  background:rgba(22,12,6,.62);border:1px solid rgba(255,214,150,.22);backdrop-filter:blur(2px)}
+@keyframes proin{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+/* 教合成 */
+#pro .pcard{position:relative;z-index:3;width:min(84%,340px);border-radius:18px;padding:14px 14px 16px;
+  background:linear-gradient(180deg,#fdf3dc,#f6e3bd);border:2px solid #e3c28d;box-shadow:0 16px 38px rgba(0,0,0,.42)}
+#pro .pcard .hd{text-align:center;font-family:"Noto Serif SC",serif;font-size:13.5px;color:#8c3f1e;letter-spacing:2px}
+#pro .pmk{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px}
+#pro .pmk .it{width:52px;height:52px;border-radius:12px;background:#fff8e7;border:1.5px solid #ecd6b0;
+  display:flex;align-items:center;justify-content:center}
+#pro .pmk .it img{width:44px;height:44px;object-fit:contain}
+#pro .pmk .ar{font-size:17px;color:#c08a51;font-weight:700}
+#pro .pmk .it.out{background:linear-gradient(180deg,#fffbe9,#ffe9b8);border-color:#e0b463;box-shadow:0 4px 12px rgba(200,150,60,.3)}
+#pro .ptip{display:flex;align-items:center;gap:8px;margin-top:14px;padding:9px 11px;border-radius:12px;
+  background:#fff8e7;border:1.5px dashed #e2c495}
+#pro .ptip img{width:38px;height:38px;object-fit:contain}
+#pro .ptip .bub{flex:1;background:linear-gradient(180deg,#f6fdeb,#dcf3c6);border:1.6px solid #83bc5c;
+  border-radius:12px;padding:5px 8px;display:flex;align-items:center;gap:7px}
+#pro .ptip .bub img{width:30px;height:30px}
+#pro .ptip .bub span{font-size:10.5px;color:#4b7d31;letter-spacing:.5px}
+#pro .ptip .fin{font-size:11px;color:#a2402a;font-weight:700}
+/* 请帖 */
+#pro .pinv{position:relative;z-index:3;width:min(60%,220px);padding:18px 14px;border-radius:10px;
+  background:linear-gradient(170deg,#b23a26,#8a2214);border:2px solid #e8bd76;text-align:center;
+  color:#ffe9c2;box-shadow:0 18px 40px rgba(0,0,0,.5);font-family:"Noto Serif SC",serif}
+#pro .pinv .t1{font-size:11px;letter-spacing:4px;opacity:.85}
+#pro .pinv .t2{font-size:26px;letter-spacing:8px;margin:6px 0 4px}
+#pro .pinv .t3{font-size:10.5px;letter-spacing:1.5px;opacity:.8;line-height:1.7}
+#pro .pdoor{position:absolute;right:6%;bottom:14%;z-index:3;width:110px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+#pro .pdoor img{width:100%;height:auto}
+#pro .pdoor .q{position:absolute;left:-6px;top:-14px;background:#fff6e2;color:#a2402a;font-size:10px;
+  border-radius:10px;padding:3px 8px;border:1.5px solid #e8bd76;white-space:nowrap}
+
 </style>
 <link rel="preconnect" href="https://media.doubao.com" crossorigin>
 <link rel="preload" as="image" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QVQ5bW78CoOtu0xaHtIc9Hh1ngd">
@@ -811,29 +1022,30 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 /* ===================== 素材 ===================== */
 const CDN = 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/';
 const IMG = {
-  fb1: 'img/fb1.webp', fb2: 'img/fb2.webp',
-  fb3: 'img/fb3.webp', fb4: 'img/fb4.webp',
-  fb5: 'img/fb5.webp', fb6: 'img/fb6.webp',
-  roombg: 'img/roombg.webp',
-  rb_night: 'img/rb_night.webp',
-  rb_forest: 'img/rb_forest.webp',
-  f1: 'img/f1.webp', f2: 'img/f2.webp',
-  f3: 'img/f3.webp', f4: 'img/f4.webp',
-  m1: 'img/m1.webp', m2: 'img/m2.webp',
-  m3: 'img/m3.webp', m4: 'img/m4.webp',
-  k1: 'img/k1.webp', k2: 'img/k2.webp',
-  k3: 'img/k3.webp', k4: 'img/k4.webp',
-  n1: 'img/n1.webp', n2: 'img/n2.webp',
-  n3: 'img/n3.webp', n4: 'img/n4.webp',
-  t1: 'img/t1.webp', t2: 'img/t2.webp',
-  t3: 'img/t3.webp', t4: 'img/t4.webp',
-  w1: 'img/w1.webp', w2: 'img/w2.webp',
-  w3: 'img/w3.webp', w4: 'img/w4.webp',
-  q1: 'img/q1.webp', q2: 'img/q2.webp',
-  q3: 'img/q3.webp', q4: 'img/q4.webp',
-  q5: 'img/q5.webp', q6: 'img/q6.webp',
-  cat1: 'img/cat1.webp', cat2: 'img/cat2.webp', cat3: 'img/cat3.webp', cat4: 'img/cat4.webp', cat5: 'img/cat5.webp', cat6: 'img/cat6.webp', mouse1: 'img/mouse1.webp', mouse2: 'img/mouse2.webp',
-  dog1: 'img/dog1.png', dog2: 'img/dog2.png'
+  fb1: CDN + 'MaNDbLJ6loFtTjxsEGFcK1D7nYd', fb2: CDN + 'TdYDbL1ODoDZWixCyrcc3GTMn0f',
+  fb3: CDN + 'H71BbTwnWouZG2xCptechSfsnFc', fb4: CDN + 'Z9ZRbFjbro3OEKxFwlgckLm9nJc',
+  fb5: CDN + 'Is3fbJe1nomfwixXeEOcOe4dn3g', fb6: CDN + 'TBgubWt4QoJ3QfxaJhOcFmc4nOd',
+  roombg: CDN + 'GT0ZbL7OxoxtPzxt95cc8qvnnkc',
+  rb_night: CDN + 'KvXGb9D0Yo0EbNx69s0chbQQnVr',
+  ktnight: 'https://aka.doubaocdn.com/s/0xVhD4CkVT',
+  rb_forest: CDN + 'SwGqbOlUfoHqbIxYUXKcabFonM9',
+  f1: CDN + 'JrCibeaZsoTVH0xTcRWceGI0nqf', f2: CDN + 'YsOhbPcL5oL7Aixm9YvcxLpUnpc',
+  f3: CDN + 'DAYXbLaRioTiYmxEgcLcbxIZnqe', f4: CDN + 'WNnGbcagloBrGJxqzu7czChznXu',
+  m1: CDN + 'JzUqbeAlgoQqhYxSsFTc6jjBn1f', m2: CDN + 'TPXub7iWJoGlrzxg17vcYLGcngc',
+  m3: CDN + 'RQiGbM8dXoT9YFx3CzjcLHkSnFc', m4: CDN + 'OeLCbowr9oIyWIxR9X7cDgMDnzg',
+  k1: CDN + 'W9CbbzfbQoBXHdxrb8VcbEQanec', k2: CDN + 'Sttwb8h92orbJExSUwecvbC3nAh',
+  k3: CDN + 'RVbZbiXypoQMA3xviQNcJSRynHe', k4: CDN + 'UN86bYWjmoavw5xCBhVckLPpnHh',
+  n1: CDN + 'KmFpblHmmodGYAxgdKzcpUxon7S', n2: CDN + 'DJFEbAlm2o6CapxCYPEcYiiNnTh',
+  n3: CDN + 'G7T2brQqEofuhBxjlO7cSRoonqg', n4: CDN + 'QxYGb4yZBofWXix076Mc90ZinCd',
+  t1: CDN + 'E5Y2b2l7Io3RwzxcRKRc410Lnkh', t2: CDN + 'NCJhbouOioLIFQx3nqSc3Q8nnEb',
+  t3: CDN + 'SoAfbwmfdo2HmixSImpcIy6snld', t4: CDN + 'AYXrbfYqnoSwK6xVlvOckzLsnyh',
+  w1: CDN + 'PCYibuR9ioEVuAxcyp5cs8hNnSg', w2: CDN + 'Ol81bCYsdo9fKDxZ5Wwc6erondg',
+  w3: CDN + 'UwcIbhltGoQyJ3x6crPc2JxXnmc', w4: CDN + 'J7zdbUns1o0We4xaZxhc2pCFnab',
+  q1: CDN + 'Uw5wbR0wOopLiPxdeeTce9Zcnmb', q2: CDN + 'IxfebP232omlcwxDj7rco1dRnec',
+  q3: CDN + 'HaGfbyE2co2YcZxtPLhcvLnHnEe', q4: CDN + 'BxXCblZ2Yo3fwWxmFsoc2cezn6g',
+  q5: CDN + 'YNyAbrll0oHrWcxE7DLcm1fanLc', q6: CDN + 'TdjbbrcNdoep7pxCGEecDlhVngo',
+  cat1: CDN + 'RaIBbsC8DoueFoxecz9cRn7CnKd', cat2: CDN + 'GL3ubZtBBo35s4x6yJCcrEhPnee', cat3: CDN + 'ZQusb9ukvokh0OxVWQ7cbTq5nfh', cat4: CDN + 'B6OwbiU98o1QZKxDFaLcZl7Dn2c', cat5: CDN + 'GYzSbxD1voUzIQxr4yucFlISn4d', cat6: CDN + 'MBN0blQxeoT3VZxvLVfc3ExAnhb', mouse1: CDN + 'HJdlblUHDo6AvJxGD1ncwsFrnHg', mouse2: CDN + 'MpoAb3RjboCm0sx9kiWca9BgnZe',
+  dog1: 'https://aka.doubaocdn.com/s/Or5GfgjaSN', dog2: 'https://aka.doubaocdn.com/s/USfMDtVcB5'
 };
 
 /* ===================== 食物链：6 链 × 4 级 ===================== */
@@ -845,6 +1057,103 @@ const CHAINS = [
   { k:'toy',  name:'玩具', full:'玩具线', names:['毛线球','逗猫棒','猫抓板','猫爬架'], art:['t1','t2','t3','t4'] },
   { k:'home', name:'窝', full:'屋舍线', names:['纸箱','猫窝','猫床','猫别墅'], art:['w1','w2','w3','w4'] }
 ];
+/* ===================== 八大菜系 · 每系 6 道招牌配方 ===================== */
+/* 每 100 关换一系：苏 → 鲁 → 川 → 粤 → 闽 → 浙 → 湘 → 徽，800 关一轮，十圈八千桌。
+   6 条链沿用现有 6 组图（f 水产 / m 肉禽 / k 汤羹 / n 时蔬 / t 点心 / w 锅物），
+   菜名按当前关卡的菜系替换；出图后按 art 组逐个换掉即可。 */
+const CUISINES = [
+  { k:'su', name:'苏', full:'苏帮菜', area:'江苏', dishes:[
+    ['活鳜鱼','拆骨鳜鱼','松鼠鳜鱼','松鼠鳜鱼大拼'],
+    ['嫩鸭','盐水鸭','金陵烤鸭','八宝葫芦鸭'],
+    ['小鲫鱼','奶白鲫鱼汤','莼菜银鱼羹','莼鲈之思'],
+    ['嫩水芹','清炒水芹','开洋干丝','大煮干丝'],
+    ['面粉','油酥面团','苏式鲜肉月饼','苏式月饼礼盒'],
+    ['细面','头汤面','枫镇大肉面','苏式汤面大碗'] ]},
+  { k:'lu', name:'鲁', full:'鲁菜', area:'山东', dishes:[
+    ['活鲤鱼','改刀鲤鱼','糖醋鲤鱼','鲤鱼跃龙门'],
+    ['猪大肠','洗净大肠','九转大肠','九转大肠砂锅'],
+    ['老母鸡','吊奶汤','奶汤蒲菜','泰山奶汤'],
+    ['嫩蒲菜','清炒蒲菜','醋溜白菜','醋溜白菜心'],
+    ['面粉','戗面面团','山东大馒头','花饽饽礼盒'],
+    ['整鸡','抹蜜腌鸡','德州扒鸡','扒鸡老汤锅'] ]},
+  { k:'chuan', name:'川', full:'川菜', area:'四川', dishes:[
+    ['草鱼','片好的鱼片','水煮鱼','水煮鱼大盆'],
+    ['五花肉','煮好的白肉','回锅肉','蒜苗回锅肉'],
+    ['老母鸡','扫汤清汤','开水白菜','开水白菜盅'],
+    ['嫩青笋','切丝青笋','鱼香茄子','干煸四季豆拼盘'],
+    ['面粉','擀好的面皮','钟水饺','龙抄手拼盘'],
+    ['牛油底料','红汤锅底','毛血旺','九宫格火锅'] ]},
+  { k:'yue', name:'粤', full:'粤菜', area:'广东', dishes:[
+    ['生虾','剥好的虾仁','白灼基围虾','蒜蓉蒸虾'],
+    ['三黄鸡','冰浸鸡','白切鸡','白切鸡拼盘'],
+    ['老火汤料','煲足三小时','例汤','老火靓汤'],
+    ['嫩菜心','灼菜心','蚝油生菜','蒜蓉菜心'],
+    ['澄面','澄面团','虾饺','干蒸烧卖笼'],
+    ['光鹅','上皮水','烧鹅','深井烧鹅'] ]},
+  { k:'min', name:'闽', full:'闽菜', area:'福建', dishes:[
+    ['鲜海蛎','海蛎糊','海蛎煎','海蛎煎双拼'],
+    ['猪肋排','腌制排骨','醉排骨','荔枝肉'],
+    ['老母鸡','吊高汤','坛烧八味','佛跳墙'],
+    ['嫩芥蓝','灼芥蓝','沙茶芥蓝','沙茶双拼'],
+    ['面线','汤面线','太平燕','太平燕大碗'],
+    ['沙茶酱','沙茶汤底','沙茶面','沙茶面大碗'] ]},
+  { k:'zhe', name:'浙', full:'浙菜', area:'浙江', dishes:[
+    ['草鱼','剖好草鱼','西湖醋鱼','西湖醋鱼大条'],
+    ['五花肉','焯水五花','东坡肉','东坡肉砂锅'],
+    ['鱼羹料','拆骨鱼羹','宋嫂鱼羹','宋嫂鱼羹大碗'],
+    ['春笋','笋块','油焖笋','腌笃鲜'],
+    ['面粉','糯米面团','定胜糕','定胜糕礼盒'],
+    ['嫩鸡','荷叶包裹','叫花鸡','叫花鸡泥壳'] ]},
+  { k:'xiang', name:'湘', full:'湘菜', area:'湖南', dishes:[
+    ['胖头鱼头','剖好鱼头','剁椒鱼头','双色剁椒鱼头'],
+    ['五花肉','煸香五花','毛氏红烧肉','红烧肉钵'],
+    ['高汤','祖庵汤底','祖庵鱼翅','祖庵鱼翅盅'],
+    ['青椒','虎皮青椒','擂辣椒皮蛋','农家小炒'],
+    ['米粉','米粉团','糖油粑粑','糖油粑粑一盘'],
+    ['小龙虾','洗净虾','口味虾','口味虾大盆'] ]},
+  { k:'hui', name:'徽', full:'徽菜', area:'安徽', dishes:[
+    ['鳜鱼','腌臭鳜鱼','臭鳜鱼','臭鳜鱼砂锅'],
+    ['五花肉','走油','徽州刀板香','刀板香蒸笋'],
+    ['高汤','山珍汤','问政山笋汤','一品锅'],
+    ['山笋','笋段','问政山笋','火腿炖笋'],
+    ['面粉','面团','徽州烧饼','蟹壳黄礼盒'],
+    ['老鹅','卤鹅','无为板鸭','板鸭老卤锅'] ]}
+];
+/* 各菜系专属食材图（按 6 条链 × 4 级）。
+   没配图的菜系自动回落到原来的 24 张占位图。 */
+const CU_CDN = 'https://aka.doubaocdn.com/s/';
+const CU_ART = {
+  su: [
+    ['yzKXMu2Bnq','T7qjyMLc2R','xVr0W2ixyI','CyHxf3Oh6X'],   /* 活鳜鱼 → 拆骨鳜鱼 → 松鼠鳜鱼 → 松鼠鳜鱼大拼 */
+    ['wobaxpRdyz','N1cOvBzHYv','8cPhySUl8h','YxZaJwgspD'],   /* 嫩鸭 → 盐水鸭 → 金陵烤鸭 → 八宝葫芦鸭 */
+    ['2QgyVgGY3y','xO85uryg85','dOd9UifCC8','qV09mVgXYX'],   /* 小鲫鱼 → 奶白鲫鱼汤 → 莼菜银鱼羹 → 莼鲈之思 */
+    ['FO8sUVAVhN','hisO46dVkn','iWdpty4in4','IehFGTkdXG'],   /* 嫩水芹 → 清炒水芹 → 开洋干丝 → 大煮干丝 */
+    ['GJIbmNqU8p','raehNocVz9','teLURJyKSI','DFeoV2VTSo'],   /* 面粉 → 油酥面团 → 苏式鲜肉月饼 → 苏式月饼礼盒 */
+    ['47Jo9tBBdb','hED0feeKHJ','Wz1Vdgl9V6','1f2sJAUN7V']    /* 干细面 → 头汤面 → 枫镇大肉面 → 苏式汤面大碗 */
+  ]
+};
+/** 取当前菜系的菜图：有专属图就用专属，没有就用占位 */
+function cartURL(c, t, L){
+  const cu = CUISINES[cuisineIdx(L)];
+  const row = (CU_ART[cu.k] || [])[c];
+  if(row && row[t - 1]) return CU_CDN + row[t - 1];
+  return IMG[CHAINS[c].art[t - 1]];
+}
+/** 当前菜系需要预载的图（没有专属图时返回空数组） */
+function curCuisineArt(){
+  const cu = curCuisine();
+  const rows = CU_ART[cu.k] || [];
+  const out = [];
+  rows.forEach(function(r){ r.forEach(function(tok){ if(tok) out.push(CU_CDN + tok); }); });
+  return out;
+}
+function cuisineIdx(L){
+  const lv = Math.max(1, L || (typeof S !== 'undefined' && S ? S.level : 1));
+  return Math.floor((lv - 1) / 100) % CUISINES.length;
+}
+function curCuisine(){ return CUISINES[cuisineIdx(S.level)]; }
+/** 当前菜系里第 c 条链第 t 级的菜名 */
+function cname(c, t, L){ return CUISINES[cuisineIdx(L)].dishes[c][t - 1]; }
 const MAXT = 4;
 const COLS = 6, ROWS = 4, TOTAL = COLS * ROWS;   // 6 × 4 = 24 格
 const REWARD_STEP = 120;                         // 在线奖励：每 120 秒一档
@@ -939,25 +1248,26 @@ function coinBonus(){
   return { pct: pct, sets: sets, dia: dia, diaPct: diaPct, total: pct + diaPct, st: st };
 }
 
-/* 稀有度与抽取概率：R 60% / SR 20% / SSR 18.9% / SSSR 1% / 隐藏 0.1% */
+/* 稀有度与抽取概率：R 90.49% / SR 6% / SSR 3% / SSSR 0.5% / 隐藏 0.01% */
 const RARITY = {
-  R:    { c:'#8aa7c9', w:60,   nm:'R',   gem:false },
-  SR:   { c:'#6fa2e0', w:20,   nm:'SR',  gem:false },
-  SSR:  { c:'#b98be0', w:18.9, nm:'SSR', gem:false },
-  SSSR: { c:'#e8b23c', w:1,    nm:'SSSR', gem:true },
-  HID:  { c:'#e2543c', w:0.1,  nm:'隐藏', gem:true }
+  R:    { c:'#8aa7c9', w:90.49, nm:'R',   gem:false },
+  SR:   { c:'#6fa2e0', w:6,     nm:'SR',  gem:false },
+  SSR:  { c:'#b98be0', w:3,     nm:'SSR', gem:false },
+  SSSR: { c:'#e8b23c', w:0.5,   nm:'SSSR', gem:true },
+  HID:  { c:'#e2543c', w:0.01,  nm:'隐藏', gem:true }
 };
 const RORDER = ['R','SR','SSR','SSSR','HID'];
 
-/* 边框：1 张铜、10 张银、20 张金、30 张钻；SSSR 与隐藏款天生钻框 */
+/* 边框：同一张 2 张铜、4 张银、6 张金、10 张钻；SSSR 也走这套，隐藏款天生钻框 */
 const FRAME_NAMES = ['无框','铜框','银框','金框','钻框'];
 function frameOf(n, rar){
-  if(rar === 'SSSR' || rar === 'HID') return { cls:'b4', name:'钻框', gem:true };
+  if(rar === 'HID') return { cls:'b4', name:'钻框', gem:true };
   if(!n) return { cls:'b0', name:'未获得' };
-  if(n >= 30) return { cls:'b4', name:'钻框' };
-  if(n >= 20) return { cls:'b3', name:'金框' };
-  if(n >= 10) return { cls:'b2', name:'银框' };
-  return { cls:'b1', name:'铜框' };
+  if(n >= 10) return { cls:'b4', name:'钻框' };
+  if(n >= 6) return { cls:'b3', name:'金框' };
+  if(n >= 4) return { cls:'b2', name:'银框' };
+  if(n >= 2) return { cls:'b1', name:'铜框' };
+  return { cls:'b0', name:'无框' };
 }
 
 /* ===================== 猫屋家具 ===================== */
@@ -1001,16 +1311,57 @@ const MICE = [
 
 /* ===================== 成就 ===================== */
 const ACHV = [
-  { id:'a1', n:'第一桌', d:'完成第一份订单', coin:30, ok:s=>s.st.orders>=1 },
-  { id:'a2', n:'完美首秀', d:'第一次完美完成任务', coin:50, ok:s=>s.perfect>=1 },
-  { id:'a3', n:'手不停', d:'累计合成 50 次', coin:40, ok:s=>s.st.merges>=50 },
-  { id:'a4', n:'小有名气', d:'通关第 5 关', coin:60, ok:s=>s.st.cleared>=5 },
-  { id:'a5', n:'猫满为患', d:'解锁全部 6 只猫', coin:100, ok:s=>s.cats.every(Boolean) },
-  { id:'a6', n:'命中注定', d:'抽到一张 SSSR 或隐藏卡', coin:80, ok:s=>s.st.gotSSSR || s.st.gotHID },
-  { id:'a7', n:'完美五连', d:'累计完美 5 次', coin:80, ok:s=>s.perfect>=5 },
-  { id:'a8', n:'手气不错', d:'累计抽卡 10 次', coin:60, ok:s=>s.st.pulls>=10 }
-];
+  /* —— 开局与手感 —— */
+  { id:'a1',  n:'第一桌开张',     d:'完成第一份订单', coin:30,  ok:s=>s.st.orders>=1 },
+  { id:'a2',  n:'完美首秀',       d:'第一次完美完成任务', coin:50,  ok:s=>s.perfect>=1 },
+  { id:'a3',  n:'灶台常客',       d:'累计合成 50 次', coin:40,  ok:s=>s.st.merges>=50 },
+  { id:'a4',  n:'小有名气',       d:'通关第 5 关', coin:60,  ok:s=>s.st.cleared>=5 },
+  { id:'a5',  n:'猫满为患',       d:'解锁全部 6 只猫', coin:100, ok:s=>s.cats.every(Boolean) },
+  { id:'a6',  n:'命中注定',       d:'抽到一张 SSSR 或隐藏款', coin:80,  ok:s=>s.st.gotSSSR || s.st.gotHID },
+  { id:'a7',  n:'完美五连',       d:'累计完美 5 次', coin:80,  ok:s=>s.perfect>=5 },
+  { id:'a8',  n:'手气不错',       d:'累计抽卡 10 次', coin:60,  ok:s=>s.st.pulls>=10 },
 
+  /* —— 手速与合成 —— */
+  { id:'a9',  n:'一桌不落',       d:'完成 30 份订单', coin:60,  ok:s=>s.st.orders>=30 },
+  { id:'a10', n:'手腕子没停过',   d:'累计合成 200 次', coin:70,  ok:s=>s.st.merges>=200 },
+  { id:'a11', n:'满汉全席的底子', d:'合成出 20 件满级菜', coin:90,  ok:s=>s.st.got4>=20 },
+  { id:'a12', n:'手腕子要断了',   d:'累计合成 800 次', coin:120, ok:s=>s.st.merges>=800 },
+  { id:'a13', n:'十秒三口锅',     d:'累计完成 200 份订单', coin:140, ok:s=>s.st.orders>=200 },
+
+  /* —— 完美与失误 —— */
+  { id:'a14', n:'完美主义',       d:'累计完美 20 次', coin:100, ok:s=>s.perfect>=20 },
+  { id:'a15', n:'一尘不染',       d:'累计完美 50 次', coin:160, ok:s=>s.perfect>=50 },
+  { id:'a16', n:'老鼠的眼中钉',   d:'带老鼠也能完美 10 次', coin:110, ok:s=>s.perfect>=10 && s.st.orders>=60 },
+
+  /* —— 菜系与桌数 —— */
+  { id:'a17', n:'苏帮菜入门',     d:'闯进第 2 卷（鲁菜）', coin:120, ok:s=>s.best>=101 },
+  { id:'a18', n:'八大菜系走一遍', d:'通关第 800 关，八系全通', coin:300, ok:s=>s.best>=800 },
+  { id:'a19', n:'十全十美',       d:'摆满第 8000 桌', coin:1000, ok:s=>s.best>=8000 },
+  { id:'a20', n:'百桌老灶',       d:'通关第 100 关', coin:120, ok:s=>s.best>=100 },
+
+  /* —— 抽卡与换皮 —— */
+  { id:'a21', n:'抽到手软',       d:'累计抽卡 50 次', coin:100, ok:s=>s.st.pulls>=50 },
+  { id:'a22', n:'金光闪闪',       d:'抽到 3 张 SSSR', coin:150, ok:s=>s.st.sssrN>=3 },
+  { id:'a23', n:'隐藏款猎手',     d:'抽到一张隐藏款', coin:200, ok:s=>s.st.hidN>=1 },
+  { id:'a24', n:'衣柜要炸了',     d:'拥有 15 件衣服', coin:120, ok:s=>Object.keys(s.owned||{}).length>=15 },
+  { id:'a25', n:'穿衣显瘦',       d:'三只猫都换上衣服', coin:90,  ok:s=>[0,1,2].every(i=>s.wear && s.wear[i]) },
+
+  /* —— 宴会 —— */
+  { id:'a26', n:'赴宴常客',       d:'宴席上累计交出 30 道菜', coin:120, ok:s=>s.st.feastServed>=30 },
+  { id:'a27', n:'一个人顶一桌',   d:'一场宴会交出 40 道菜', coin:180, ok:s=>s.st.feastBest>=40 },
+  { id:'a28', n:'盛装出席',       d:'带着 +30% 以上服装加成赴宴', coin:120, ok:s=>s.st.dressMax>=30 },
+
+  /* —— 旺财与猫屋 —— */
+  { id:'a29', n:'旺财的饭票',     d:'喂旺财 10 次', coin:60,  ok:s=>s.st.dogFeeds>=10 },
+  { id:'a30', n:'狗都吃撑了',     d:'喂旺财 50 次', coin:120, ok:s=>s.st.dogFeeds>=50 },
+  { id:'a31', n:'猫屋装修队',     d:'摆上 3 件家具', coin:80,  ok:s=>Object.keys(s.furn||{}).length>=3 },
+  { id:'a32', n:'猫比人多',       d:'猫屋里摆满 6 个位置', coin:140, ok:s=>Object.keys(s.room||{}).length>=6 },
+
+  /* —— 金币 —— */
+  { id:'a33', n:'身上有点闲钱',   d:'攒到 2000 金币', coin:80,  ok:s=>s.coins>=2000 },
+  { id:'a34', n:'阔起来了',       d:'攒到 10000 金币', coin:200, ok:s=>s.coins>=10000 },
+  { id:'a35', n:'钱不经花',       d:'累计抽卡 100 次', coin:180, ok:s=>s.st.pulls>=100 }
+];
 /* ===================== 状态 ===================== */
 const SAVE_KEY = 'meow_peach_v1';
 let S, uid = 1;
@@ -1023,8 +1374,9 @@ function defaultState(){
     merges:0, playSec:0, claimed:0, dogCd:0, stockMiss:false,
     cat:0, cats:[true,true,true,false,false,false],
     team:[0,1,2], wear:{}, feast:null,
-    owned:{}, furn:{}, room:{}, achv:{}, seen:false, hist:[], pid:'', nick:'', nickSet:false, lbSkin:'', lbAch:'', mute:false,
-    st:{ orders:0, merges:0, cleared:0, pulls:0, gotSSSR:false, gotHID:false }
+    owned:{}, furn:{}, room:{}, achv:{}, bbest:{}, seen:false, hist:[], pid:'', nick:'', nickSet:false, lbSkin:'', lbAch:'', mute:false,
+    st:{ orders:0, merges:0, cleared:0, pulls:0, gotSSSR:false, gotHID:false,
+         got4:0, sssrN:0, hidN:0, feastServed:0, feastBest:0, dogFeeds:0, dressMax:0 }
   };
 }
 function save(){
@@ -1037,7 +1389,8 @@ function normalizeState(d){
   const out = defaultState();
   if(!d || typeof d !== 'object') return out;
   Object.assign(out, d);
-  out.st = Object.assign({ orders:0, merges:0, cleared:0, pulls:0, gotSSSR:false, gotHID:false }, d.st || {});
+  out.st = Object.assign({ orders:0, merges:0, cleared:0, pulls:0, gotSSSR:false, gotHID:false,
+    got4:0, sssrN:0, hidN:0, feastServed:0, feastBest:0, dogFeeds:0, dressMax:0 }, d.st || {});
   if(!Array.isArray(out.board) || out.board.length !== TOTAL) out.board = new Array(TOTAL).fill(null);
   if(!Array.isArray(out.spots)) out.spots = [];
   if(!Array.isArray(out.orders)) out.orders = [];
@@ -1049,6 +1402,7 @@ function normalizeState(d){
   if(!out.furn || typeof out.furn !== 'object') out.furn = {};
   if(!out.room || typeof out.room !== 'object') out.room = {};
   if(!out.achv || typeof out.achv !== 'object') out.achv = {};
+  if(!out.bbest || typeof out.bbest !== 'object') out.bbest = {};
   if(!Array.isArray(out.team) || !out.team.length) out.team = [out.cat || 0];
   out.team = out.team.filter(i => out.cats[i]).slice(0, 3);
   if(!out.team.length) out.team = [0];
@@ -1423,7 +1777,12 @@ function newLevel(L){
   S.pending = false;
   sfx('ready');
   S.feast = null;
+  const prevCu = cuisineIdx(S.level), nextCu = cuisineIdx(L);
   S.level = L;
+  if(L > 1 && nextCu !== prevCu){
+    const cu = CUISINES[nextCu];
+    setTimeout(function(){ toast('换菜系：' + cu.full + ' · ' + cu.area + '（第 ' + (nextCu + 1) + ' 卷）'); }, 700);
+  }
   S.team = S.team.filter(i => S.cats[i]).slice(0, 3);
   if(!S.team.length) S.team = [0];
   const spec = levelSpec(L, S.team.length);
@@ -1483,7 +1842,7 @@ function renderBoard(){
         const im = document.createElement('img');
         im.className = 'ico'; im.draggable = false;
         im.decoding = 'async';
-        im.src = IMG[CHAINS[it.c].art[it.t-1]];
+        im.src = cartURL(it.c, it.t);
         im.alt = '';
         cell.appendChild(im);
         const t = document.createElement('div');
@@ -1509,11 +1868,11 @@ function heartsHTML(got, need){
 }
 function renderHud(){
   if(S.feast){
-    els.hudLevel.textContent = '宴' + S.feast.round;
+    els.hudLevel.textContent = '宴';
     els.hudCoin.textContent = S.coins;
     els.hudPerfect.textContent = S.perfect;
-    els.hudOrder.textContent = S.feast.coins;
-    els.hudOrderLabel.textContent = '积分';
+    els.hudOrder.textContent = S.feast.served + ' 道';
+    els.hudOrderLabel.textContent = '交货';
     const sec = Math.ceil(Math.max(0, S.feast.left));
     els.hudTime.innerHTML = sec + '<i>s</i>';
     els.hudTime.classList.toggle('warn', S.feast.left / S.feast.total <= 0.2);
@@ -1565,9 +1924,10 @@ function feedDog(i){
   const it = S.board[i];
   S.board[i] = null;
   S.dogCd = DOG_CD;
+  S.st.dogFeeds = (S.st.dogFeeds || 0) + 1;
   sfx('chomp');
   render(); renderDog(true); save();
-  toast('旺财吃掉了「' + CHAINS[it.c].names[it.t - 1] + '」');
+  toast('旺财吃掉了「' + cname(it.c, it.t) + '」');
 }
 function clickDog(){
   if(S.pending){ toast('这关已经结算，先开下一关'); return; }
@@ -1596,8 +1956,8 @@ function renderCrew(){
       bubble += '<div class="hearts">' + '❤'.repeat(need) + '</div>';
     } else {
       const ch = CHAINS[o.c];
-      bubble += '<img class="bico" src="' + IMG[ch.art[o.t-1]] + '" alt="" draggable="false">' +
-        '<div class="binfo"><b>' + ch.names[o.t-1] + '</b><span' + (canServe ? ' class="ok"' : '') + '>' +
+      bubble += '<img class="bico" src="' + cartURL(o.c, o.t) + '" alt="" draggable="false">' +
+        '<div class="binfo"><b>' + cname(o.c, o.t) + '</b><span' + (canServe ? ' class="ok"' : '') + '>' +
           (canServe ? '可以上菜 ↑' : '还要 ' + (need - (sl.got || 0)) + ' 件') + '</span></div>' +
         '<div class="hearts">' + heartsHTML(sl.got || 0, need) + '</div>';
     }
@@ -1652,7 +2012,7 @@ function onMove(e){
     const g = document.createElement('div');
     g.className = 'ghost';
     const im = document.createElement('img');
-    im.src = IMG[CHAINS[S.board[drag.i].c].art[S.board[drag.i].t-1]];
+    im.src = cartURL(S.board[drag.i].c, S.board[drag.i].t);
     g.appendChild(im);
     document.body.appendChild(g);
     drag.ghost = g;
@@ -1767,6 +2127,7 @@ function act(a, b){
 function merge(a, b){
   const it = S.board[a];
   let t = it.t + 1;
+  if(t >= MAXT) S.st.got4 = (S.st.got4 || 0) + 1;
   S.board[a] = null;
   S.board[b] = { c: it.c, t };
   S.merges++; S.st.merges++;
@@ -1828,13 +2189,11 @@ function submit(slotIdx, cellIdx){
     f.coins += (o.coin || 0);
     f.served++;
     S.st.orders++;
-    sl.order = feastOrder();
+    S.st.feastServed = (S.st.feastServed || 0) + 1;
+    if(f.served > (S.st.feastBest || 0)) S.st.feastBest = f.served;
+    const others = f.slots.filter(function(x){ return x !== sl; }).map(function(x){ return x.order ? x.order.c : -1; });
+    sl.order = feastOrder(others);
     sl.got = (sl.got || 0) + 1;
-    if(f.served % 3 === 0){
-      f.round++;
-      f.slots.forEach(x => { x.order = feastOrder(); x.got = 0; });
-      toast('宴席升到第 ' + f.round + ' 档，单件金币更多了');
-    }
     render(); save(); checkAchv();
     return;
   }
@@ -1868,7 +2227,14 @@ let lastStockAt = 0;
 function stock(){
   ensureStarted();
   const free = freeCells();
-  if(!free.length){ toast('棋盘满了，先合一下'); return; }
+  if(!free.length){ toast(S.feast ? '席面满了，先把菜甩给猫' : '棋盘满了，先合一下'); return; }
+  if(S.feast){
+    const n = Math.min(3, free.length);
+    shuffle(free).slice(0, n).forEach(function(i){ S.board[i] = { c:rnd(CHAINS.length), t:4 }; });
+    renderBoard(); save();
+    toast('补货 ' + n + ' 道满级菜');
+    return;
+  }
   const n = Math.min(3, free.length);
   const cells = shuffle(free).slice(0, n);
   const need = orderChains();          // 当前订单要的类目
@@ -1993,25 +2359,34 @@ function tick(){
 
 
 /* ===================== 宴会 ===================== */
-function feastOrder(){
-  const r = Math.random();
-  const t = r < .5 ? 2 : (r < .9 ? 3 : 4);
-  const base = { 2:10, 3:24, 4:52 }[t];
-  const mult = 1 + 0.15 * (S.feast.round - 1);
-  return { id: uid++, c: rnd(CHAINS.length), t, coin: Math.round(base * mult) };
+const FEAST_COIN = 20;                     /* 宴席上每交一道满级菜 = 20 枚（再乘服装加成） */
+/** 指定链的满级菜：开席时三只猫各占一条链 */
+function feastOrderAt(c){ return { id: uid++, c: c, t: 4, coin: FEAST_COIN }; }
+/** 宴席清单只出 4 级满级菜；excl 里的链不再出，避免三只猫抢同一款 */
+function feastOrder(excl){
+  excl = excl || [];
+  const pool = [0,1,2,3,4,5].filter(function(c){ return excl.indexOf(c) < 0; });
+  const c = pool.length ? pick(pool) : rnd(CHAINS.length);
+  return { id: uid++, c: c, t: 4, coin: FEAST_COIN };
 }
-function startFeast(trial){
+function startFeast(trial, bonus){
   if(S.feast) return;
   closeSheet();
-  S.feast = { left:80, total:80, served:0, coins:0, round:1, slots:[], trial:!!trial };
-  S.feast.slots = S.team.slice(0, 3).map(ci => ({ ci, order: feastOrder(), got: 0, need: 999 }));
+  S.feast = { left:80, total:80, served:0, coins:0, round:1, slots:[], trial:!!trial, bonus:Math.max(0, bonus || 0) };
+  const cs = shuffle([0,1,2,3,4,5]);
+  S.feast.slots = bqTeam().map(function(ci, k){
+    return { ci:ci, order: feastOrderAt(cs[k]), got:0, need:999 };
+  });
   S.spots = [];
   S.orders = [];
   S.board = new Array(TOTAL).fill(null);
-  seedBoard(30, curOrders());
+  /* 满级席面：24 格全是 4 级菜，六条链各 4 件，全部能直接上桌 */
+  const items = [];
+  for(let c = 0; c < CHAINS.length; c++){ for(let k = 0; k < 4; k++) items.push({ c:c, t:4 }); }
+  shuffle([...Array(TOTAL).keys()]).forEach(function(idx, k){ if(items[k]) S.board[idx] = items[k]; });
   S.started = true;
   render();
-  toast('宴会开场：限时 80 秒，清单上的货一件件交上去');
+  toast('开席：80 秒，把满级菜甩给猫，越快越赚');
   save();
 }
 function endFeast(){
@@ -2019,34 +2394,463 @@ function endFeast(){
   if(!f) return;
   S.started = false;
   const cb = coinBonus();
-  const pts = f.coins;
-  const gain = f.trial ? 0 : Math.round(pts * (1 + cb.total / 100));
+  const base = f.coins;
+  const bqB = f.bonus || 0;
+  const gain = f.trial ? 0 : Math.round(base * (1 + (bqB + cb.total) / 100));
   if(!f.trial) S.coins += gain;
-  const served = f.served, coins = pts, round = f.round, trial = f.trial;
+  const served = f.served, trial = f.trial;
   S.feast = null;
   save(); render();
   let h = '<div class="result">';
-  h += '<div class="rbig">宴会散场</div>';
-  h += '<div class="rsub">交货 ' + served + ' 件 · 宴席到第 ' + round + ' 档</div>';
+  h += '<div class="rbig">宴散收席</div>';
+  h += '<div class="rsub">80 秒里交上去 ' + served + ' 道菜</div>';
   h += '<div class="rlist">';
-  h += '<div class="rrow"><span>交货数量</span><b>' + served + ' 件</b></div>';
-  h += '<div class="rrow"><span>宴会积分</span><b>' + coins + '</b></div>';
-  if(cb.total > 0){
-    h += '<div class="rrow"><span>收藏加成</span><b>+' + cb.total + '%</b></div>';
-  }
-  h += '<div class="rrow"><span>' + (trial ? '试玩场' : '积分结算') + '</span><b>' +
-       (trial ? '不结算金币' : '+' + gain) + '</b></div>';
+  h += '<div class="rrow"><span>交货</span><b>' + served + " 道 × " + FEAST_COIN + ' 枚</b></div>';
+  h += '<div class="rrow"><span>席面基础</span><b>' + base + ' 枚</b></div>';
+  h += '<div class="rrow"><span>服装加成</span><b>+' + bqB + '%</b></div>';
+  if(cb.total > 0) h += '<div class="rrow"><span>收藏加成</span><b>+' + cb.total + '%</b></div>';
+  h += '<div class="rrow"><span>' + (trial ? '试玩场' : '本席所得') + '</span><b>' +
+       (trial ? '不结算金币' : '+' + gain + ' 枚') + '</b></div>';
   h += '<div class="rrow total"><span>当前金币</span><b>' + S.coins + '</b></div>';
   h += '</div>';
   h += '<p class="sub" style="margin-top:10px;letter-spacing:0">' +
-       (trial ? '这是试玩场，积分不计入金币。正式的宴会每 30 关来一次。'
-              : '宴会每 30 关来一次，档位越高单道越值钱；积分再乘收藏加成结算成金币。') + '</p>';
+       (trial ? '这是试玩场，不结算金币。正式的宴会每 30 关来一次。'
+              : '宴会每 30 关来一次：先选装算服装加成，再 80 秒满级席面比手速，交得越多、穿得越体面，金币越多。') + '</p>';
   h += '<div class="btnrow">';
   h += '<button class="btn" data-act="' + (trial ? 'feastret' : 'next') + '">' +
        (trial ? '回到第 ' + S.level + ' 关' : '进入第 ' + (S.level + 1) + ' 关') + '</button>';
   h += '<button class="btn ghostbtn" data-act="close">再看看</button>';
   h += '</div></div>';
-  openSheet('宴会结算', '多上一道就多一份金币', h);
+  openSheet('宴会结算', '交得越多，穿得越体面，金币越多', h);
+}
+
+
+
+/* ===================== 序章 · 开幕篇章 ===================== */
+const PRO = [
+  {
+    t:'序章 · 冷灶',
+    stage:function(){
+      return '<div class="pbg" style="background-image:url(' + IMG.ktnight + ')"></div><div class="pvig"></div>' +
+        '<div class="pcats">' +
+          '<img src="' + IMG.q1 + '" alt=""><img src="' + IMG.q2 + '" alt=""><img src="' + IMG.q3 + '" alt="">' +
+        '</div>';
+    },
+    cap:['镇尾的小食堂要塌了。','年三十前，得摆满八千桌。'],
+    btn:'下一幕'
+  },
+  {
+    t:'序章 · 字条',
+    stage:function(){
+      return '<div class="pbg" style="background-image:url(' + IMG.ktnight + ')"></div><div class="pvig"></div>' +
+        '<div class="pnote">东西都交给你们了。<br>灶借你们，菜自己备。<br>' +
+        '等你们把八大菜系发扬光大，<br>我就回来尝尝味道。<div class="sg">—— 老厨子</div></div>';
+    },
+    cap:['老厨子天没亮就走了，只留下这张字条。'],
+    btn:'下一幕'
+  },
+  {
+    t:'序章 · 八系',
+    stage:function(){
+      const cs = ['苏','鲁','川','粤','闽','浙','湘','徽'];
+      let h = '<div class="pbg" style="background-image:url(' + IMG.ktnight + ')"></div><div class="pvig"></div>' +
+        '<div class="pcuis">';
+      cs.forEach(function(c, i){
+        h += '<span style="animation-delay:' + (i * 70) + 'ms">' + c + '<i>' + (i + 1) + '</i></span>';
+      });
+      h += '</div><div class="pratio">一系一百桌 · 八系八百桌 · 十圈八千桌</div>';
+      return h;
+    },
+    cap:['苏鲁川粤闽浙湘徽，一系一百桌。','八系轮一圈八百关，轮十圈就是八千桌。'],
+    btn:'下一幕'
+  },
+  {
+    t:'序章 · 合成',
+    stage:function(){
+      const ch = CHAINS[0];
+      return '<div class="pbg" style="background-image:url(' + IMG.ktnight + ')"></div><div class="pvig"></div>' +
+        '<div class="pcard"><div class="hd">两份一样的食材，合成一道菜</div>' +
+        '<div class="pmk">' +
+          '<span class="it"><img src="' + IMG[ch.art[0]] + '" alt=""></span>' +
+          '<span class="ar">+</span>' +
+          '<span class="it"><img src="' + IMG[ch.art[0]] + '" alt=""></span>' +
+          '<span class="ar">→</span>' +
+          '<span class="it out"><img src="' + IMG[ch.art[1]] + '" alt=""></span>' +
+        '</div>' +
+        '<div class="ptip"><img src="' + IMG.q1 + '" alt="">' +
+          '<span class="bub"><img src="' + IMG[ch.art[1]] + '" alt=""><span>小鱼干</span></span>' +
+          '<span class="fin">上菜</span>' +
+        '</div></div>';
+    },
+    cap:['两份一样的食材，合成一道菜。','按住成品往猫头顶的气泡上一甩，就上菜。'],
+    btn:'下一幕'
+  },
+  {
+    t:'序章 · 请帖',
+    stage:function(){
+      return '<div class="pbg" style="background-image:url(' + IMG.ktnight + ')"></div><div class="pvig"></div>' +
+        '<div class="pinv"><div class="t1">敬 请 赴 宴</div><div class="t2">请 帖</div>' +
+        '<div class="t3">每三十关 · 送到一张<br>穿得体面，才进得去</div></div>' +
+        '<div class="pdoor"><span class="q">这身打扮？</span><img src="' + IMG.mouse1 + '" alt=""></div>';
+    },
+    cap:['每过三十关，请帖送到。旗手鼠把门——','穿得体面，才进得去。'],
+    btn:'开张营业'
+  }
+];
+let proIdx = 0;
+
+function proOpen(){
+  let el = document.getElementById('pro');
+  if(!el){ el = document.createElement('div'); el.id = 'pro'; document.body.appendChild(el); }
+  proIdx = 0;
+  el.classList.add('on');
+  proPaint();
+}
+function proPaint(){
+  const el = document.getElementById('pro');
+  if(!el) return;
+  const a = PRO[proIdx];
+  if(!a){ return; }
+  let segs = '';
+  for(let i = 0; i < PRO.length; i++) segs += '<i class="' + (i <= proIdx ? 'on' : '') + '"></i>';
+  let h = '<div class="protop"><div class="segs">' + segs + '</div>' +
+    '<div class="protit">' + a.t + '</div>' +
+    '<button class="proskip" data-act="proskip">跳过</button></div>';
+  h += '<div class="prostage">' + a.stage() + '</div>';
+  h += '<div class="procap">' + a.cap.join('<br>') + '</div>';
+  h += '<button class="probtn" data-act="pronext">' + a.btn + '</button>';
+  el.innerHTML = h;
+}
+function proNext(){
+  proIdx++;
+  if(proIdx >= PRO.length){ proDone(); return; }
+  sfx('tap');
+  proPaint();
+}
+function proDone(){
+  const el = document.getElementById('pro');
+  if(el){ el.classList.remove('on'); el.innerHTML = ''; }
+  if(!S.seen){ S.seen = true; save(); }
+  sfx('ready');
+  toast('开张了：先把两份一样的货合成一道菜');
+}
+function proSkip(){ sfx('tap'); proDone(); }
+
+/* ===================== 宴会 · 赴宴选衣 ===================== */
+/* 每 30 关一次，先选衣（限时 60 秒）再入席算分，分数换赏金 */
+const BANQ = [
+  { id:'spring', name:'桃花春宴', sub:'花簪、新芽与甜果', fit:['春','日月'] },
+  { id:'summer', name:'荷风夏宴', sub:'莲子、蒲扇与凉汤', fit:['夏','日月'] },
+  { id:'autumn', name:'桂月秋宴', sub:'桂花、石榴与月饼', fit:['秋','日月'] },
+  { id:'winter', name:'煮雪冬宴', sub:'炭火、年糕与热酒', fit:['冬','日月'] },
+  { id:'sishi',  name:'四时大宴', sub:'把四季都穿在身上', fit:['四时'] }
+];
+const BQ_TIER  = { R:6, SR:9, SSR:13, SSSR:17, HID:20 };
+const BQ_FRAME = { b0:0, b1:1, b2:2, b3:3, b4:5 };
+const BQ_SEC = 60;
+const BQ_LINES = {
+  hot: ['这一身……本宫的扇子都摇不动了。',
+        '哎哟，谁家的孩子穿得这样晃眼，把灯笼都比下去了。',
+        '好家伙，本宫坐这儿半天，眼睛就没从你身上挪开。'],
+  good:['穿得讲究，坐得也稳，这桌赏你了。',
+        '不错不错，布丁还没抖，倒是先把我馋到了。',
+        '这份搭配有心了，虾球多给你两颗。'],
+  meh: ['衣服是好衣服，就是有点怯场。',
+        '坐吧坐吧，菜要凉了。',
+        '还行，下回记得成套穿。'],
+  poor:['哎呀呀，真敢穿呢～',
+        '布丁先别抖，本宫还没拿勺子呢。',
+        '这身……是刚从灶台边跑来的？']
+};
+let BQ = null;
+
+function bqPickBanquet(){
+  const idx = Math.max(0, Math.floor(S.level / 30) - 1) % BANQ.length;
+  return BANQ[idx];
+}
+function bqTeam(){
+  const t = (S.team || []).filter(function(i){ return S.cats[i]; }).slice(0, 3);
+  for(let i = 0; i < CATS.length && t.length < 3; i++){
+    if(S.cats[i] && t.indexOf(i) < 0) t.push(i);
+  }
+  return t.slice(0, 3);
+}
+function bqGarm(sk){
+  if(!sk) return 5;                                  /* 素衣 */
+  const base = BQ_TIER[sk.r] || 6;
+  const fr = frameOf(S.owned[sk.id] || 0, sk.r).cls;
+  return base + (BQ_FRAME[fr] || 0);
+}
+function bqSeriesB(n){ return n >= 3 ? 6 : (n >= 2 ? 2 : 0); }
+/** 三件衣服的着装分（不算心情、不算惊艳，只服务「服装加成」） */
+function bqWearScore(){
+  const list = BQ.pick.map(function(id){ return id ? (SKINS.find(function(k){ return k.id === id; }) || null) : null; });
+  const items = list.map(function(sk){ return { sk:sk, v:bqGarm(sk) }; })
+                    .sort(function(a, b){ return b.v - a.v; });
+  const cloth = Math.round(items[0].v * 0.5 + items[1].v + items[2].v);
+  const cnt = {};
+  list.forEach(function(sk){ if(sk) cnt[sk.series] = (cnt[sk.series] || 0) + 1; });
+  const sameN = Math.max.apply(null, [0].concat(Object.keys(cnt).map(function(k){ return cnt[k]; })));
+  const fitN = list.filter(function(sk){ return sk && BQ.bq.fit.indexOf(sk.series) >= 0; }).length;
+  return { cloth:cloth, seriesB:bqSeriesB(sameN), themeB:fitN * 3, sameN:sameN, fitN:fitN };
+}
+/** 服装加成 = 着装分 ÷ 2，最高 +60% */
+function bqBonus(ws){
+  const w = ws || bqWearScore();
+  return Math.min(60, Math.round((w.cloth + w.seriesB + w.themeB) / 2));
+}
+
+function openBanquet(trial){
+  if(BQ) return;
+  closeSheet();
+  const bq = trial ? BANQ[0] : bqPickBanquet();
+  const cats = bqTeam();
+  const pick = cats.map(function(ci){
+    const w = S.wear[ci];
+    return (w && S.owned[w]) ? w : null;
+  });
+  BQ = { bq:bq, trial:!!trial, cats:cats, slot:0, pick:pick, left:BQ_SEC, filter:'全部', phase:'invite', res:null, timer:null };
+  let el = document.getElementById('bq');
+  if(!el){ el = document.createElement('div'); el.id = 'bq'; document.body.appendChild(el); }
+  bqPaint();
+  save();
+}
+function bqTick(){
+  if(!BQ || BQ.phase !== 'dress') return;
+  BQ.left--;
+  const c = document.getElementById('bqClock');
+  if(c){
+    c.textContent = Math.max(0, BQ.left);
+    const box = document.getElementById('bqClockBox');
+    if(box) box.classList.toggle('warn', BQ.left <= 10);
+  }
+  if(BQ.left <= 0) bqEnter(true);
+}
+function bqStop(){ if(BQ && BQ.timer){ clearInterval(BQ.timer); BQ.timer = null; } }
+
+function bqPaint(){
+  const el = document.getElementById('bq');
+  if(!el) return;
+  if(!BQ){ el.classList.remove('on'); el.innerHTML = ''; return; }
+  const sc = el.scrollTop;
+  const body = BQ.phase === 'invite' ? bqInviteHTML()
+             : (BQ.phase === 'dress' ? bqDressHTML() : bqResultHTML());
+  el.innerHTML = '<div class="bqwrap">' + body + '</div>';
+  el.classList.add('on');
+  el.scrollTop = sc;
+}
+function bqCatHTML(ci, k, sk, withName){
+  const cat = CATS[ci] || CATS[0];
+  let h = '<div class="bq-cat' + (BQ.phase === 'dress' && BQ.slot === k ? ' on' : '') + '"' +
+    (BQ.phase === 'dress' ? ' data-act="bqslot" data-k="' + k + '"' : '') + '>';
+  h += '<div class="pic"><img src="' + IMG[cat.img] + '" alt="" draggable="false" style="filter:' +
+    (sk ? (sk.fx || 'none') : 'grayscale(.5) brightness(1.04)') + '">' +
+    (sk ? accSVG(sk.acc, sk.color || RARITY[sk.r].c) : '') + '</div>';
+  if(withName) h += '<div class="nm">' + cat.name + ' · ' + (sk ? sk.name : '素衣') + '</div>';
+  return h + '</div>';
+}
+function bqInviteHTML(){
+  const bq = BQ.bq, seat = Math.max(1, Math.round(S.level / 30));
+  let h = '<div class="bqinv">';
+  h += '<div class="t0">镇尾小食堂 · 第 ' + seat + ' 席</div>';
+  h += '<div class="t1">敬 请 赴 宴</div>';
+  h += '<div class="t2">' + bq.name + '</div>';
+  h += '<div class="t3">谨备时令八味，敬请各路来宾<br>入席品尝佳肴</div>';
+  h += '<div class="t4">' + bq.sub + ' ｜ 应景：' + bq.fit.join(' · ') + '</div>';
+  h += '<div class="t5">旗手鼠把门——穿得体面，才进得去</div>';
+  h += '<div class="bqseal">宴</div>';
+  h += '</div>';
+  h += '<p class="bqinvnote">选装 60 秒 → 算服装加成 → 80 秒满级席面比手速 → 结算金币</p>';
+  h += '<div class="bqinvbtns"><button class="btn" data-act="bqdress">选装赴宴</button>' +
+       '<button class="btn ghostbtn" data-act="bqclose">' + (BQ.trial ? '不试了' : '这次不赴') + '</button></div>';
+  return h;
+}
+function bqToDress(){
+  if(!BQ || BQ.phase !== 'invite') return;
+  BQ.phase = 'dress';
+  BQ.left = BQ_SEC;
+  bqPaint();
+  bqStop();
+  BQ.timer = setInterval(bqTick, 1000);
+}
+function bqDressHTML(){
+  const bq = BQ.bq;
+  const list = BQ.pick.map(function(id){ return id ? (SKINS.find(function(k){ return k.id === id; }) || null) : null; });
+  const cnt = {};
+  list.forEach(function(sk){ if(sk) cnt[sk.series] = (cnt[sk.series] || 0) + 1; });
+  const sameN = Math.max.apply(null, [0].concat(Object.keys(cnt).map(function(k){ return cnt[k]; })));
+  const fitN = list.filter(function(sk){ return sk && bq.fit.indexOf(sk.series) >= 0; }).length;
+  let h = '<div class="bq-top"><h3>' + bq.name + '</h3>' +
+    '<div class="bq-clock' + (BQ.left <= 10 ? ' warn' : '') + '" id="bqClockBox">选装倒计时 <b id="bqClock">' +
+    Math.max(0, BQ.left) + '</b> 秒</div></div>';
+  h += '<div class="bq-scene"><span class="bq-lamp l"></span><span class="bq-lamp r"></span>';
+  h += '<div class="bq-ribbon">' + bq.sub + '</div><div class="bq-cats">';
+  BQ.cats.forEach(function(ci, k){ h += bqCatHTML(ci, k, list[k], true); });
+  h += '</div></div>';
+  const ws = bqWearScore();
+  h += '<div class="bq-stat">' +
+    '<span>同系列 <b>+' + ws.seriesB + '</b>' + (ws.sameN >= 3 ? '（三件）' : (ws.sameN >= 2 ? '（两件）' : '')) + '</span>' +
+    '<span>应景 <b>' + ws.fitN + '/3</b> <b>+' + ws.themeB + '</b></span>' +
+    '<span>服装加成 <b>+' + bqBonus(ws) + '%</b></span></div>';
+  const chips = ['全部','春','夏','秋','冬','日月','四时'];
+  h += '<div class="bq-chips">';
+  chips.forEach(function(s){
+    h += '<button class="bq-chip' + (BQ.filter === s ? ' on' : '') + '" data-act="bqfilter" data-s="' + s + '">' + s + '</button>';
+  });
+  h += '</div>';
+  let own = SKINS.filter(function(k){ return S.owned[k.id]; });
+  if(BQ.filter !== '全部') own = own.filter(function(k){ return k.series === BQ.filter; });
+  own.sort(function(a, b){
+    const sa = SERIES_INFO.findIndex(function(x){ return x.n === a.series; });
+    const sb = SERIES_INFO.findIndex(function(x){ return x.n === b.series; });
+    if(sa !== sb) return sa - sb;
+    return RORDER.indexOf(b.r) - RORDER.indexOf(a.r);
+  });
+  h += '<div class="bq-grid">';
+  if(!own.length){
+    h += '<div class="bq-empty" style="grid-column:1/-1">这个系列还没有抽到衣服，去抽卡页看看。</div>';
+  }
+  own.forEach(function(sk){
+    const fr = frameOf(S.owned[sk.id] || 0, sk.r);
+    const fit = bq.fit.indexOf(sk.series) >= 0;
+    const on = BQ.pick.indexOf(sk.id) >= 0;
+    const cat = CATS[sk.cat] || CATS[0];
+    h += '<div class="bq-card' + (on ? ' pick' : '') + '" data-act="bqpick" data-id="' + sk.id + '">' +
+      '<span class="rr" style="background:' + RARITY[sk.r].c + '">' + RARITY[sk.r].nm + '</span>' +
+      (fit ? '<span class="fit">应景</span>' : '') +
+      '<div class="pic"><img src="' + IMG[cat.img] + '" alt="" draggable="false" style="filter:' + (sk.fx || 'none') + '">' +
+      accSVG(sk.acc, sk.color || RARITY[sk.r].c) + '<span class="ck">✓</span></div>' +
+      '<div class="nm">' + sk.name + '</div>' +
+      '<div class="sr">' + sk.series + ' · ' + fr.name + '</div></div>';
+  });
+  h += '</div>';
+  h += '<div class="bq-foot"><p>点一件衣服给当前选中的猫换上，时间到自动入席</p>' +
+    '<button class="btn" data-act="bqenter">着装赴宴</button></div>';
+  return h;
+}
+function bqCalc(){
+  const list = BQ.pick.map(function(id){ return id ? (SKINS.find(function(k){ return k.id === id; }) || null) : null; });
+  const items = list.map(function(sk){ return { sk:sk, v:bqGarm(sk) }; });
+  items.sort(function(a, b){ return b.v - a.v; });
+  const cloth = Math.round(items[0].v * 0.5 + items[1].v + items[2].v);   /* 最亮的一件占一半 */
+  const cnt = {};
+  list.forEach(function(sk){ if(sk) cnt[sk.series] = (cnt[sk.series] || 0) + 1; });
+  const sameN = Math.max.apply(null, [0].concat(Object.keys(cnt).map(function(k){ return cnt[k]; })));
+  const seriesB = bqSeriesB(sameN);
+  const fitN = list.filter(function(sk){ return sk && BQ.bq.fit.indexOf(sk.series) >= 0; }).length;
+  const themeB = fitN * 3;
+  const mood = rnd(7) - 3;
+  const raw = cloth + seriesB + themeB + mood;
+  const tsk = items[0].sk;
+  const tfr = tsk ? frameOf(S.owned[tsk.id] || 0, tsk.r).cls : 'b0';
+  let dz = 0;
+  if(tsk && tsk.r === 'HID') dz = 36;
+  else if(tsk && tsk.r === 'SSSR') dz = 21;
+  else if(tsk && tsk.r === 'SSR' && (tfr === 'b3' || tfr === 'b4')) dz = 12;
+  if(dz){ dz += fitN * 4; if(sameN >= 3) dz += 10; if(dz > 95) dz = 95; }
+  const hit = dz > 0 && Math.random() * 100 < dz;
+  let total = Math.min(89, raw);
+  if(hit) total = 90 + rnd(8);
+  return { list:list, items:items, cloth:cloth, seriesB:seriesB, themeB:themeB, mood:mood,
+           sameN:sameN, fitN:fitN, raw:raw, dz:dz, hit:hit, total:total };
+}
+function bqEnter(auto){
+  if(!BQ || BQ.phase !== 'dress') return;
+  bqStop();
+  /* 没挑满的用已拥有的衣服补齐，一件都没有就素衣上阵 */
+  const own = SKINS.filter(function(k){ return S.owned[k.id]; });
+  BQ.pick = BQ.pick.map(function(id, i){
+    if(id) return id;
+    const free = own.filter(function(k){ return BQ.pick.indexOf(k.id) < 0; });
+    if(free.length) return free[rnd(free.length)].id;
+    return own.length ? own[i % own.length].id : null;
+  });
+  const ws = bqWearScore();
+  const bonus = bqBonus(ws);
+  S.st.dressMax = Math.max(S.st.dressMax || 0, bonus);
+  const trial = BQ.trial;
+  BQ = null;
+  const el = document.getElementById('bq');
+  if(el){ el.classList.remove('on'); el.innerHTML = ''; }
+  startFeast(trial, bonus);
+  toast('着装分 ' + (ws.cloth + ws.seriesB + ws.themeB) + ' → 服装加成 +' + bonus + '%' + (auto ? '（时间到，自动入席）' : ''));
+}
+function bqBand(v){ return v >= 90 ? 'hot' : (v >= 60 ? 'good' : (v >= 35 ? 'meh' : 'poor')); }
+function bqComment(v){
+  if(v >= 90) return '惊艳全场';
+  if(v >= 75) return '满堂喝彩';
+  if(v >= 55) return '体面过关';
+  if(v >= 35) return '勉强撑住';
+  return '被扇子挡住了';
+}
+function bqResultHTML(){
+  const r = BQ.res, bq = BQ.bq;
+  let h = '<div class="bq-top"><h3>回顾 · ' + bq.name + '</h3>' +
+    '<button class="bq-x" data-act="bqclose">×</button></div>';
+  h += '<div class="bq-scene"><span class="bq-lamp l"></span><span class="bq-lamp r"></span>';
+  h += '<div class="bq-ribbon big"><b>' + r.total + '</b> 分 · ' + (r.hit ? '惊艳全场' : bqComment(r.total)) + '</div>';
+  h += '<div class="bq-cats">';
+  BQ.cats.forEach(function(ci, k){ h += bqCatHTML(ci, k, r.list[k], true); });
+  h += '</div></div>';
+  h += '<div class="bq-pay"><div class="r1"><span class="coin"></span><span class="lab">宴会赏金</span>' +
+    '<span class="why">' + (BQ.trial ? '试玩场 · 不结算金币' : (r.gain > 0 ? '每分 10 枚' : ('未超过 ' + r.prev + ' 分'))) + '</span>' +
+    '<b>+' + r.gain + '</b></div>' +
+    '<div class="r2">旗手鼠颁发的金币 · 本次已结算 ｜ 余额 ' + S.coins + '</div></div>';
+  h += '<div class="bq-who">';
+  BQ.cats.forEach(function(ci, k){
+    const sk = r.list[k];
+    h += '<span>' + (CATS[ci] || CATS[0]).name + ' · ' + (sk ? sk.name : '素衣') + '</span>';
+  });
+  h += '</div>';
+  h += '<div class="bq-talk"><img src="' + IMG.mouse1 + '" alt="">' +
+    '<div class="t"><b>旗手鼠</b><p>' + BQ.line + '</p></div></div>';
+  h += '<div class="bq-detail">衣装 <b>' + r.cloth + '</b> · 系列 <b>+' + r.seriesB + '</b> · 主题 <b>+' + r.themeB +
+    '</b> · 心情 <b>' + (r.mood >= 0 ? '+' : '') + r.mood + '</b><br>' +
+    (r.dz ? ('惊艳判定 <b>' + r.dz + '%</b> · ' + (r.hit ? '<span class="bq-daz">触发</span>' : '未触发')) + ' ｜ ' : '') +
+    '普通上限 89 · 本宴最高 <b>' + r.best + '</b> 分</div>';
+  h += '<div class="bq-foot2"><button class="btn ghostbtn" data-act="bqclose">回宴帖</button>' +
+    '<button class="btn" data-act="bqshow">看小剧场</button></div>';
+  h += '<div style="text-align:center"><button class="bq-link" data-act="bqrule">飞鼠的评分簿</button></div>';
+  h += '<div id="bqRuleBox"></div>';
+  return h;
+}
+function bqShow(){
+  if(!BQ || !BQ.res) return;
+  const r = BQ.res;
+  const n = function(k){ const sk = r.list[k]; return (CATS[BQ.cats[k]] || CATS[0]).name + (sk ? '（' + sk.name + '）' : ''); };
+  let h = '<div class="bq-rule"><h4>' + BQ.bq.name + '</h4>' +
+    '<p>一进厅，' + n(0) + ' 的衣角先扫到门帘，灯笼跟着晃了一下。</p>' +
+    '<p>' + n(1) + ' 落座时袖子压住了碟边，旗手鼠举着旗不知该不该拦。</p>' +
+    '<p>散席时 ' + n(2) + ' 兜里多了两块点心，' +
+    (r.total >= 60 ? '算是今晚最体面的一桌。' : '算是没白来一趟。') + '</p></div>';
+  openSheet('小剧场', '宴上的一点小事', h, 'bq');
+}
+function bqRuleHTML(){
+  return '<div class="bq-rule"><h4>飞鼠的评分簿</h4>' +
+    '<p>三件衣服都算分，最亮眼的一件占一半；稀有度和边框越高，衣装分越高。</p>' +
+    '<p>同系列两件 / 三件<span class="num">+2 / +6</span></p>' +
+    '<p>每件符合宴会主题<span class="num">+3</span></p>' +
+    '<p>旗手鼠的心情<span class="num">−3 ~ +3</span></p>' +
+    '<p>衣装分：R 6 · SR 9 · SSR 13 · SSSR 17 · 隐藏 20，边框再 +1 / +2 / +3 / +5。</p>' +
+    '<p class="fine">只有 SSSR、金框或钻框的 SSR、隐藏款才有机会触发「惊艳」冲上 90 分。基础概率分别是 21%、12%、36%，取最高一项；应景每件 +4 个百分点，三件同系列再 +10 个百分点。未触发时最高 89 分。<br>' +
+    '同场、同衣、同框，得分不变。每分奖励 10 枚，重赴同一场宴只补发超过原最高分的部分。</p></div>';
+}
+function bqToggleRule(){
+  const box = document.getElementById('bqRuleBox');
+  if(!box) return;
+  if(box.innerHTML){ box.innerHTML = ''; return; }
+  box.innerHTML = bqRuleHTML();
+}
+function bqClose(){
+  if(!BQ) return;
+  const trial = BQ.trial;
+  bqStop();
+  BQ = null;
+  const el = document.getElementById('bq');
+  if(el){ el.classList.remove('on'); el.innerHTML = ''; }
+  if(trial){ toast('试玩结束，正式宴会每 30 关一场'); return; }
+  newLevel(S.level + 1);
+  toast('第 ' + S.level + ' 关开始');
 }
 
 /* ===================== 结算 ===================== */
@@ -2097,7 +2901,7 @@ function levelClear(){
   html += '<div class="res2detail2">余额 ' + S.coins + ' 枚 · 可抽 ' + Math.floor(S.coins / PULL_COST) + ' 次' + (newCats.length ? ' · 新伙伴 ' + newCats.join('、') : '') + '</div>';
   html += '<div class="btnrow res2btn">';
   html += '<button class="btn ghostbtn" data-act="gacha">去抽卡</button>';
-  if(S.level % 30 === 0) html += '<button class="btn ghostbtn" data-act="feast">举办宴会</button>';
+  if(S.level % 30 === 0) html += '<button class="btn ghostbtn" data-act="feast">去赴宴</button>';
   html += '<button class="btn" data-act="next">下一关</button>';
   html += '</div>';
   html += '<div class="res2foot"><span data-act="savepg">本地存档 · 备份与找回</span></div>';
@@ -2129,13 +2933,24 @@ function levelFail(){
 /* ===================== 弹层控制 ===================== */
 let rosterTab = 'cat';
 
-function openSheet(title, sub, body){
+let sheetParent = null;
+function openSheet(title, sub, body, parent){
+  sheetParent = parent || null;
   els.sheet.innerHTML = '<button class="close" data-act="close">×</button>' +
     '<h2>' + title + '</h2>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + body;
   els.modalLayer.classList.add('on');
   els.sheet.scrollTop = 0;
 }
-function closeSheet(){ els.modalLayer.classList.remove('on'); }
+function closeSheet(){
+  if(sheetParent){
+    const p = sheetParent; sheetParent = null;
+    if(p === 'bq'){ if(BQ) bqPaint(); else els.modalLayer.classList.remove('on'); return; }
+    try{ meEdit = false; meDraft = null; meScroll = 0; }catch(e){}
+    openPage(p);
+    return;
+  }
+  els.modalLayer.classList.remove('on');
+}
 
 let currentPage = '';
 function openPage(name){
@@ -2214,17 +3029,22 @@ function pageRoster(){
 
 /* ===================== 食谱 ===================== */
 function recipeHTML(){
-  let h = '';
-  CHAINS.forEach(ch=>{
+  const cu = curCuisine(), ci = cuisineIdx(S.level);
+  let h = '<div class="cuhd"><b>' + cu.full + '</b><span>' + cu.area + ' · 第 ' + (ci + 1) + ' / 8 卷</span></div>';
+  CHAINS.forEach((ch, k)=>{
+    const names = cu.dishes[k];
     h += '<div class="recipeline">';
-    h += '<div class="rl-top"><b>' + ch.full + '</b><span>' + ch.names.join(' → ') + '</span></div>';
+    h += '<div class="rl-top"><b>' + names[3] + '</b><span>' + names.join(' → ') + '</span></div>';
     h += '<div class="rsteps">';
-    ch.names.forEach((n, i)=>{
-      h += '<div class="rstep"><img src="' + IMG[ch.art[i]] + '" alt=""><span>' + n + '</span></div>';
+    names.forEach((n, i)=>{
+      h += '<div class="rstep"><img src="' + cartURL(k, i + 1) + '" alt=""><span>' + n + '</span></div>';
       if(i < 3) h += '<div class="rarrow">→</div>';
     });
     h += '</div></div>';
   });
+  h += '<p class="sub" style="text-align:left;letter-spacing:0;line-height:1.7;margin-top:8px">' +
+    '每 100 关换一系：苏 → 鲁 → 川 → 粤 → 闽 → 浙 → 湘 → 徽，八百关轮一圈，十圈八千桌。' +
+    '上面这一卷是当前菜系的 6 道招牌，配方形状不变，菜名和席面跟着菜系走。</p>';
   return h;
 }
 
@@ -2259,7 +3079,8 @@ function pullOne(kind){
     after = S.owned[card.id];
     f0 = frameOf(before, card.r);
     f1 = frameOf(after, card.r);
-    if(card.r === 'SSSR') S.st.gotSSSR = true;
+    if(card.r === 'SSSR'){ S.st.gotSSSR = true; S.st.sssrN = (S.st.sssrN || 0) + 1; }
+    if(card.r === 'HID'){ S.st.gotHID = true; S.st.hidN = (S.st.hidN || 0) + 1; }
     if(card.r === 'HID')  S.st.gotHID = true;
   }
   return { kind, card, rar, before, after, f0, f1, up: f0.cls !== f1.cls };
@@ -2356,9 +3177,9 @@ function pageGacha(){
   h += '</div>';
   h += '<div class="gachawrap">';
   h += '<div class="gacharate">单抽 <b>100</b> ｜ 十连 <b>1000</b> 金币<br>' +
-       'R 60% · SR 20% · SSR 18.9% · SSSR 1%' + (isFurn ? '' : ' · 隐藏 0.1%') + '<br>' +
+       'R 90.49% · SR 6% · SSR 3% · SSSR 0.5%' + (isFurn ? '' : ' · 隐藏 0.01%') + '<br>' +
        (isFurn ? '家具可给不同的猫各摆一份，房间风格每个抽到一次即可。'
-               : '边框：1 张铜 · 10 张银 · 20 张金 · 30 张钻；SSSR 与隐藏款抽到即钻框。') + '</div>';
+               : '边框：同一张 2 张铜 · 4 张银 · 6 张金 · 10 张钻；SSSR 也按张数升框，隐藏款抽到即钻框。') + '</div>';
   h += '<div class="btnrow" style="margin-top:6px">';
   h += '<button class="btn" data-act="pull" data-n="1"' + (S.coins < 100 ? ' disabled' : '') + '>单抽 · 100</button>';
   h += '<button class="btn" data-act="pull" data-n="10"' + (S.coins < 1000 ? ' disabled' : '') + '>十连 · 1000</button>';
@@ -2368,7 +3189,7 @@ function pageGacha(){
   h += '<div class="hr"></div><p class="sub" style="margin-bottom:6px">' + (isFurn ? '家具收藏' : '卡册') + '</p>';
   h += isFurn ? furnGrid() : skinGrid();
   openSheet(isFurn ? '抽卡 · 猫屋' : '抽卡 · 猫咪卡面',
-    isFurn ? '家具和房间风格抽到后去「猫屋」页摆起来' : '点一张已抽到的卡就直接给猫穿上；重复卡片会升级边框，抽满 30 张升钻框', h);
+    isFurn ? '家具和房间风格抽到后去「猫屋」页摆起来' : '点一张已抽到的卡就直接给猫穿上；同一张重复抽到会升级边框，凑满 10 张升钻框', h);
 }
 
 function skinGrid(){
@@ -2646,7 +3467,7 @@ function pageMeEdit(){
   h += '<p class="menote">请用昵称，别填真实姓名。名帖存在这台浏览器里，导出存档不含排行榜身份。</p>';
   h += '<div class="mebtns"><button class="btn alt" data-act="mesave" data-push="0">先存本机</button>' +
     '<button class="btn" data-act="mesave" data-push="1">保存并上榜</button></div>';
-  openSheet('发布名帖', '换个头像和称号，榜上更好认', h);
+  openSheet('发布名帖', '换个头像和称号，榜上更好认', h, (currentPage === 'roster' ? 'roster' : 'rank'));
   const sc = document.querySelector('.sheet');
   if(sc) sc.scrollTop = meScroll || 0;
   meScroll = 0;
@@ -2962,7 +3783,7 @@ function importSaveText(txt){
   h += '<button class="btn" data-act="savedo">确认导入</button>';
   h += '<button class="btn ghostbtn" data-act="saveback">再想想</button>';
   h += '</div>';
-  openSheet('确认导入', '把当前进度换成这份存档', h);
+  openSheet('确认导入', '把当前进度换成这份存档', h, 'save');
 }
 function applyPendingSave(){
   if(!pendingSave){ toast('没有待导入的存档'); return; }
@@ -3050,13 +3871,10 @@ function pageFeedback(){
   h += '</div>';
   h += '<textarea class="fbtext" id="fbText" placeholder="哪里不顺手、想要什么功能、哪张图不好看，都可以写"></textarea>';
   h += '<div class="btnrow" style="margin-top:10px">';
-  h += '<button class="btn" data-act="fbmail">发到我的邮箱</button>';
+  h += '<button class="btn" data-act="fbmail" id="fbSend">发送</button>';
   h += '<button class="btn ghostbtn" data-act="fbcopy">复制内容</button>';
   h += '</div>';
-  h += '<p class="sub" style="text-align:left;letter-spacing:0;line-height:1.7;margin-top:10px" id="fbTip">' +
-    '点「发到我的邮箱」会调起手机上的邮件 App，收件人已经填好 <b>' + FB_MAIL + '</b>，正文也替你写好，点发送就到我这儿。' +
-    '没配邮箱的话点「复制内容」，贴到微信或任意邮箱发我。</p>';
-  openSheet('意见反馈', '你的建议会直接改到下一版', h);
+  openSheet('意见反馈', '你的建议会直接改到下一版', h, 'help');
 }
 function sendFeedback(){
   const el = document.getElementById('fbText');
@@ -3091,23 +3909,27 @@ function saveFeedbackLocal(){
     localStorage.setItem('meow_feedback', JSON.stringify(list.slice(-50)));
   }catch(e){}
 }
-function sendFeedbackMail(){
+async function sendFeedbackMail(){
   const el = document.getElementById('fbText');
   const txt = (el ? el.value : '').trim();
-  if(txt.length < 2){ toast('先写两句，再发给我'); return; }
+  if(txt.length < 2){ toast('写两句再发吧'); return; }
+  const btn = document.getElementById('fbSend');
+  if(btn){ btn.disabled = true; btn.textContent = '发送中…'; }
   saveFeedbackLocal();
-  const subj = '【猫咪小食堂】意见反馈 · ' + fbTag + ' · 第 ' + (S.best || S.level) + ' 关';
-  const body = feedbackText() + feedbackDiag();
-  const url = 'mailto:' + FB_MAIL +
-    '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
-  document.body.dataset.fbmail = url;      // 留个痕迹，方便排查没弹邮箱的情况
-  const tip = document.getElementById('fbTip');
-  if(tip) tip.innerHTML = '邮件已经写好，收件人是 <b>' + FB_MAIL + '</b>，在邮件 App 里点发送就行。';
-  try{ window.location.href = url; }catch(e){}
-  const t0 = Date.now();
-  setTimeout(function(){
-    if(!document.hidden && Date.now() - t0 < 5000) toast('没弹出邮箱的话，点「复制内容」发我');
-  }, 1500);
+  let ok = false;
+  try{
+    const r = await fetch(LB.url.replace('/scores', '/feedback'), {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'apikey':LB.key,
+                'Authorization':'Bearer ' + LB.key, 'Prefer':'return=minimal' },
+      body: JSON.stringify({ pid: lbPid(), star: fbStar, tag: fbTag, txt: txt,
+        lv: (S.best || S.level), ua: (navigator.userAgent || '').slice(0, 200) })
+    });
+    ok = r.ok;
+  }catch(e){ ok = false; }
+  if(btn){ btn.disabled = false; btn.textContent = '发送'; }
+  if(ok){ if(el) el.value = ''; toast('已发送，谢谢你！'); return; }
+  fallbackCopy(feedbackText() + feedbackDiag(), ()=>{ toast('网络不通，内容已复制，发到 ' + FB_MAIL + ' 即可'); });
 }
 
 function feedbackText(){
@@ -3147,8 +3969,9 @@ function pageHelp(){
   h += '<li><b>金币</b>：交货不给金币，按结算时的交货件数 ×10 结算，完美再 +5；另外在线每 2 分钟能领 10 金币，成就也有奖励。100 金币抽一张猫咪卡面。</li>';
   h += '<li><b>解锁</b>：第 3 / 6 / 9 关依次解锁三花、奶牛、狸花，名册里能换人上工。</li>';
   h += '<li><b>服装</b>：抽卡抽到的卡面在名册里点一下就能穿上，名册和主界面会立刻换装。</li>';
-  h += '<li><b>系列</b>：皮肤分春 / 夏 / 秋 / 冬（正好铺满二十四节气）、日月、四时六个系列，一个系列集齐就永久加金币收益；同一张卡面抽到 30 次变钻框，每张钻框再 +2%（最多 +10%）。</li>';
-  h += '<li><b>宴会</b>：每通关 30 关开一场，限时 80 秒按清单交货，每 3 件升一档，档位越高单道积分越高；散场时积分乘收藏加成换成金币。试玩场只算积分，不给金币。</li>';
+  h += '<li><b>系列</b>：皮肤分春 / 夏 / 秋 / 冬（正好铺满二十四节气）、日月、四时六个系列，一个系列集齐就永久加金币收益；同一张卡面抽到 2 / 4 / 6 / 10 张依次是铜、银、金、钻框，每张钻框再 +2%（最多 +10%）。</li>';
+  h += '<li><b>宴会</b>：每通关 30 关送来一张赴宴帖。点开先看帖，再花 60 秒给三只猫选装（可以点系列筛着挑），选完按衣装分、同系列、应景算出服装加成（最高 +60%）；旗手鼠把门，穿得体面才进得去。</li>';
+  h += '<li><b>开席</b>：入席后 80 秒，棋盘上摆的全是四级的满级菜，三只猫各点一条链，交一道算 20 枚；散席时再乘上服装加成和收藏加成。</li>';
   h += '</ul>';
   h += '<div class="hr"></div><p class="sub" style="text-align:left;letter-spacing:0;margin:2px 0 7px">备货图鉴 · 六条线，每条四级</p>';
   h += recipeHTML();
@@ -3157,6 +3980,7 @@ function pageHelp(){
   h += '<li>交货本身不给金币，金币在关卡结算时按交货件数发。</li>';
   h += '</ul>';
   h += '<div class="btnrow"><button class="btn ghostbtn" data-act="feasttrial">试玩一场宴会</button>' +
+       '<button class="btn ghostbtn" data-act="proshow">重看序章</button>' +
        '<button class="btn ghostbtn" data-act="feedback">意见反馈</button></div>';
   openSheet('怎么玩', '一桌一桌，猫猫们都在等你', h);
 }
@@ -3259,8 +4083,19 @@ function handleAct(el){
   if(act === 'fbcopy'){ copyFeedback(); return; }
   if(act === 'fbmail'){ sendFeedbackMail(); return; }
   if(act === 'roomcat'){ roomCat = +el.dataset.cat; pageRoom(); return; }
-  if(act === 'feast'){ startFeast(false); return; }
-  if(act === 'feasttrial'){ startFeast(true); return; }
+  if(act === 'feast'){ openBanquet(false); return; }
+  if(act === 'feasttrial'){ openBanquet(true); return; }
+  if(act === 'bqslot'){ if(BQ){ BQ.slot = +el.dataset.k; bqPaint(); } return; }
+  if(act === 'bqfilter'){ if(BQ){ BQ.filter = el.dataset.s; bqPaint(); } return; }
+  if(act === 'bqpick'){ if(BQ){ BQ.pick[BQ.slot] = el.dataset.id; BQ.slot = (BQ.slot + 1) % 3; bqPaint(); } return; }
+  if(act === 'bqdress'){ bqToDress(); return; }
+  if(act === 'bqenter'){ bqEnter(false); return; }
+  if(act === 'bqclose'){ bqClose(); return; }
+  if(act === 'bqshow'){ bqShow(); return; }
+  if(act === 'bqrule'){ bqToggleRule(); return; }
+  if(act === 'pronext'){ proNext(); return; }
+  if(act === 'proskip'){ proSkip(); return; }
+  if(act === 'proshow'){ closeSheet(); proOpen(); return; }
   if(act === 'feastret'){ closeSheet(); newLevel(S.level); toast('回到第 ' + S.level + ' 关'); return; }
   if(act === 'equip'){
     const idx = +el.dataset.cat;
@@ -3279,13 +4114,21 @@ function handleAct(el){
   if(act === 'savedo'){ applyPendingSave(); return; }
   if(act === 'saveback'){ pendingSave = null; pageSave(); return; }
   if(act === 'reset'){
-    if(confirm('清空全部进度？金币、卡面和关卡都会回到最初。')){
-      localStorage.removeItem(SAVE_KEY);
-      S = defaultState();
-      newLevel(1);
-      closeSheet();
-      toast('进度已清空');
-    }
+    openSheet('清空进度', '这一步退不回来',
+      '<p class="menote">金币、卡面、关卡、服装和猫屋都会回到最初，导出的存档码也救不回来。</p>' +
+      '<div class="mebtns" style="gap:10px">' +
+        '<button class="btn ghostbtn" data-act="close">再想想</button>' +
+        '<button class="btn" data-act="resetok">清空重来</button>' +
+      '</div>', 'save');
+    return;
+  }
+  if(act === 'resetok'){
+    localStorage.removeItem(SAVE_KEY);
+    S = defaultState();
+    newLevel(1);
+    sheetParent = null;
+    els.modalLayer.classList.remove('on');
+    toast('进度已清空，重新开张');
     return;
   }
 }
@@ -3311,7 +4154,7 @@ function initIntro(){
   document.body.appendChild(wrap);
 
   const bgEl = document.getElementById('iBg');
-  if(bgEl && IMG.roombg) bgEl.style.backgroundImage = 'url("' + IMG.roombg + '")';
+  if(bgEl && IMG.ktnight) bgEl.style.backgroundImage = 'url("' + IMG.ktnight + '")';
   ['q1','q2','q3'].forEach((k, i)=>{
     const im = document.getElementById('icat' + i);
     if(im && IMG[k]) im.src = IMG[k];
@@ -3330,7 +4173,8 @@ function initIntro(){
     wrap.appendChild(pet);
   }
 
-  const keys = Object.keys(IMG).filter(k => !!IMG[k]);
+  const keys = Object.keys(IMG).filter(k => !!IMG[k]).map(k => IMG[k]);
+  curCuisineArt().forEach(u => keys.push(u));      /* 当前菜系的菜图一起预载 */
   const total = keys.length || 1;
   let done = 0, ready = false;
   const bar = document.getElementById('iBar');
@@ -3353,12 +4197,12 @@ function initIntro(){
       enable();
     }
   };
-  keys.forEach(k=>{
+  keys.forEach(u=>{
     const im = new Image();
     im.decoding = 'async';
     im.onload = step;
     im.onerror = step;
-    im.src = IMG[k];
+    im.src = u;
   });
   /* 素材必须全部到位才放行；只有网络彻底不动（25 秒）才应急放人 */
   setTimeout(()=>{
@@ -3377,7 +4221,7 @@ function goIntro(){
     wrap.classList.add('out');
     setTimeout(()=>{ if(wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 640);
   }
-  if(!S.seen){ S.seen = true; save(); setTimeout(()=>pageHelp(), 720); }
+  if(!S.seen) setTimeout(proOpen, 380);
 }
 
 
@@ -3396,7 +4240,7 @@ function boot(){
   els.modalLayer.addEventListener('click', e=>{
     if(e.target === els.modalLayer){ closeSheet(); return; }
     const t = e.target.closest('[data-act]');
-    if(t) handleAct(t);
+    if(t && t.isConnected) handleAct(t);
   });
   /* 主界面上的按钮（上货等）也要能点，弹窗内的交给上面那段；
      抽卡结果层自己的按钮已单独绑事件，这里跳过，避免一次点击执行两遍 */
@@ -3405,7 +4249,8 @@ function boot(){
     if(ml.classList.contains('on') && ml.contains(e.target)) return;
     if(e.target.closest && e.target.closest('#pullMask')) return;
     const t = e.target.closest && e.target.closest('[data-act]');
-    if(t) handleAct(t);
+    /* 弹层内容被替换后，旧节点已脱离文档，不再触发第二次动作 */
+    if(t && t.isConnected) handleAct(t);
   });
   /* Esc：先关抽卡结果，再关弹窗 */
   window.addEventListener('keydown', e=>{
