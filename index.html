@@ -108,6 +108,9 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
   background:linear-gradient(180deg,#ffe9b8,#f7cf83);color:#8a4f13;box-shadow:0 3px 0 #d9a94f,0 5px 10px rgba(160,110,40,.18)}
 .stockbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #d9a94f}
 .stockbtn:disabled{filter:grayscale(.6);opacity:.6}
+.stockbtn.stocknext{white-space:nowrap;background:linear-gradient(160deg,#f0b45a,#d9762f);color:#fff;
+  box-shadow:0 4px 0 #b9611f,0 10px 22px rgba(201,98,44,.32);animation:nextpulse 1.5s ease-in-out infinite}
+@keyframes nextpulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .skillrow{display:flex;align-items:center;gap:10px}
 .skillbtn{position:relative;flex:0 0 auto;min-width:118px;border:0;cursor:pointer;font-family:inherit;
   padding:9px 16px;border-radius:16px;color:#fff;background:linear-gradient(160deg,#ea7a4d,#cd4e2c);
@@ -604,7 +607,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 
     <div class="skillrow">
       <div class="skilltip" id="skillTip">拖相同货品合成，拖到猫头顶气泡交货；空位多时可点「上货」补三件。</div>
-      <button class="stockbtn" data-act="stock">上货</button>
+      <button class="stockbtn" id="stockBtn" data-act="stock">上货</button>
     </div>
   </main>
 
@@ -832,7 +835,7 @@ function defaultState(){
   return {
     level:1, best:1, coins:120, perfect:0,
     board:new Array(TOTAL).fill(null), spots:[], orders:[], slots:[],
-    needed:3, done:0, timeLeft:0, timeTotal:0, started:false, ruined:false,
+    needed:3, done:0, timeLeft:0, timeTotal:0, started:false, ruined:false, pending:false,
     merges:0, playSec:0, claimed:0,
     cat:0, cats:[true,true,true,false,false,false],
     team:[0,1,2], wear:{}, feast:null,
@@ -867,6 +870,7 @@ function normalizeState(d){
   if(!out.team.length) out.team = [0];
   if(!out.wear || typeof out.wear !== 'object') out.wear = {};
   if(!out.feast) out.feast = null;
+  if(out.pending !== 'win' && out.pending !== 'lose') out.pending = false;
   out.coins = Math.max(0, Math.round(+out.coins || 0));
   out.level = Math.max(1, Math.round(+out.level || 1));
   out.best = Math.max(1, Math.round(+out.best || out.level));
@@ -1017,6 +1021,7 @@ function placeSpots(L){
   });
 }
 function newLevel(L){
+  S.pending = false;
   S.feast = null;
   S.level = L;
   S.team = S.team.filter(i => S.cats[i]).slice(0, 3);
@@ -1127,6 +1132,16 @@ function renderHud(){
     els.hudTime.innerHTML = sec + '<i>s</i>';
     els.hudTime.classList.toggle('warn', S.timeLeft / S.timeTotal <= 0.2);
   }
+  const sb = document.getElementById('stockBtn');
+  if(sb){
+    if(S.pending){
+      sb.textContent = S.pending === 'win' ? ('进入第 ' + (S.level + 1) + ' 关') : ('重开第 ' + S.level + ' 关');
+      sb.classList.add('stocknext');
+    } else if(sb.textContent !== '上货'){
+      sb.textContent = '上货';
+      sb.classList.remove('stocknext');
+    }
+  }
 }
 function renderCrew(){
   els.crew.innerHTML = '';
@@ -1177,6 +1192,7 @@ function bindInput(){
 
 function onDown(e){
   if(els.modalLayer.classList.contains('on')) return;
+  if(S.pending) return;   /* 本关已结算，先点「进入下一关 / 重开」 */
   const cell = e.target.closest && e.target.closest('.cell');
   if(!cell) return;
   const i = +cell.dataset.i;
@@ -1558,8 +1574,10 @@ function checkUnlockCats(clearedLevel){
   return got;
 }
 function levelClear(){
+  if(S.pending) return;                 /* 已经结算过，等玩家点下一关，不重复发币 */
   if(!S.started && S.done < S.needed) return;
   S.started = false;
+  S.pending = 'win';
   S.st.cleared++;
   const pct = S.timeLeft / S.timeTotal;
   const need = 0.30;
@@ -1614,7 +1632,11 @@ function levelClear(){
 }
 
 function levelFail(){
+  if(S.pending) return;
   S.started = false;
+  S.pending = 'lose';
+  save();
+  renderHud();
   let html = '<div class="result">';
   html += '<div class="rbig" style="color:#8a5a3b">时间到</div>';
   html += '<div class="rsub">还有 ' + (S.needed - S.done) + ' 个订单没送出去</div>';
@@ -2408,7 +2430,16 @@ function handleAct(el){
   if(act === 'claim'){ claimReward(); return; }
   if(act === 'furn'){ placeFurn(roomCat, el.dataset.fid); return; }
   if(act === 'bg'){ useBg(roomCat, el.dataset.bid); return; }
-  if(act === 'stock'){ stock(); return; }
+  if(act === 'stock'){
+    if(S.pending){
+      const p = S.pending;
+      closeSheet();
+      newLevel(p === 'win' ? S.level + 1 : S.level);
+      toast(p === 'win' ? ('第 ' + S.level + ' 关开始') : ('重开第 ' + S.level + ' 关'));
+      return;
+    }
+    stock(); return;
+  }
   if(act === 'feedback'){ pageFeedback(); return; }
   if(act === 'fbstar'){ fbStar = +el.dataset.n; pageFeedback(); return; }
   if(act === 'fbtag'){ fbTag = el.dataset.tag; pageFeedback(); return; }
@@ -2566,7 +2597,7 @@ function boot(){
     if(document.getElementById('pullMask')){ closePull(); pageGacha(); return; }
     if(els.modalLayer.classList.contains('on')) closeSheet();
   });
-  if(S.feast || !S.slots || !S.slots.length || S.done >= S.needed){ S.feast = null; newLevel(S.level); }
+  if(S.feast || !S.slots || !S.slots.length || (S.done >= S.needed && !S.pending)){ S.feast = null; newLevel(S.level); }
   else { render(); }
   initIntro();
   setInterval(tick, 100);
