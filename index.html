@@ -439,6 +439,55 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
   font-family:inherit;font-size:12.5px;color:#5a4330}
 .nickin:focus{outline:none;border-color:#f0a05a;box-shadow:0 0 0 3px rgba(240,160,90,.18)}
 .lbnote{font-size:10.5px;color:#a98a63;letter-spacing:.3px;margin:7px 2px 0;line-height:1.7;text-align:left}
+/* 我的名帖卡 */
+.mecard{margin:0 0 10px;border:2px solid #f0cf9a;border-radius:18px;overflow:hidden;
+  background:linear-gradient(155deg,#ffeacf,#ffdcb6 55%,#ffcea4);box-shadow:0 6px 16px rgba(190,110,50,.16)}
+.mecardtop{display:flex;align-items:center;gap:10px;padding:11px 12px 9px}
+.meava{width:54px;height:54px;flex:0 0 auto;border-radius:15px;background:#fffaf0;border:2px solid #fff;
+  box-shadow:0 3px 8px rgba(170,110,60,.22);overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.meava img{width:100%;height:100%;object-fit:cover;object-position:center 4%;transform:scale(1.12)}
+.meinfo{flex:1;min-width:0}
+.mename{font-family:"Noto Serif SC",serif;font-size:16px;color:#7a3418;letter-spacing:.5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mesub{font-size:10px;color:#a8653a;margin-top:3px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mestat{flex:0 0 auto;text-align:right;line-height:1.3}
+.mestat b{display:block;font-size:15px;color:#b4471f;font-family:"Noto Serif SC",serif;white-space:nowrap}
+.mestat span{font-size:10px;color:#a2603a}
+.mefoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px 9px;
+  border-top:1px dashed rgba(180,110,60,.35)}
+.metag{font-size:10px;color:#9a5b30;letter-spacing:1px}
+.mebtn{border:0;flex:0 0 auto;border-radius:20px;padding:7px 15px;font-family:inherit;font-size:11.5px;color:#fff;
+  background:linear-gradient(160deg,#f0834f,#d1502a);letter-spacing:.5px;cursor:pointer;
+  box-shadow:0 4px 10px rgba(190,80,40,.28);white-space:nowrap}
+.mebtn:active{transform:translateY(1px)}
+.menick{display:flex;gap:8px;padding:8px 12px 10px;border-top:1px dashed rgba(180,110,60,.35);background:rgba(255,255,255,.4)}
+/* 榜单头 */
+.lbhead{display:flex;align-items:center;justify-content:space-between;margin:3px 2px 3px}
+.lbhead b{font-family:"Noto Serif SC",serif;font-size:14px;color:#7a3f22;letter-spacing:.5px}
+.lbhead b span{font-weight:400;font-size:10.5px;color:#a2743f;margin-left:4px;letter-spacing:0}
+.lbref{display:flex;align-items:center;gap:4px;border:1.6px solid #e8c79a;background:#fffdf7;color:#a86b3a;
+  border-radius:20px;padding:4px 11px;font-family:inherit;font-size:10.5px;cursor:pointer}
+.lbref:active{transform:translateY(1px)}
+.lbsort{font-size:10px;color:#a98a63;margin:0 2px 8px;letter-spacing:.2px}
+/* 排行行 */
+.lrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1.5px solid #f2e0c2;border-radius:14px;
+  background:#fffdf6;margin-bottom:6px}
+.lrow.me{background:#fff2da;border-color:#f3c98d}
+.lrow .rk{width:20px;height:20px;flex:0 0 auto;border-radius:50%;background:#f0e0c4;color:#9a7a4e;
+  font-size:10.5px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.lrow .rk.top1{background:linear-gradient(180deg,#ffd764,#e8a92c);color:#7a4a08}
+.lrow .rk.top2{background:linear-gradient(180deg,#e8e8e8,#bfc4c9);color:#5b5b5b}
+.lrow .rk.top3{background:linear-gradient(180deg,#f0c39a,#cf9059);color:#6d3d13}
+.lav{width:34px;height:34px;flex:0 0 auto;border-radius:11px;overflow:hidden;background:#fff6e6;border:2px solid #fff;
+  box-shadow:0 2px 6px rgba(170,110,60,.2);display:flex;align-items:flex-end;justify-content:center}
+.lav img{width:100%;height:100%;object-fit:cover;object-position:center 4%;transform:scale(1.16)}
+.lmain{flex:1;min-width:0}
+.lname{font-size:12px;font-weight:700;color:#6f4526;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lname i{font-style:normal;font-size:9px;background:#f0834f;color:#fff;border-radius:6px;padding:1px 4px;margin-left:3px;vertical-align:1px}
+.lmeta{font-size:9.5px;color:#b08a63;margin-top:2px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lstat{flex:0 0 auto;text-align:right;line-height:1.3}
+.lstat b{display:block;font-size:13px;color:#b4471f;font-family:"Noto Serif SC",serif;white-space:nowrap}
+.lstat span{font-size:9.5px;color:#ab7b52}
 
 /* ===== 反馈 ===== */
 .fbstars{display:flex;gap:4px;justify-content:center;margin:2px 0 10px}
@@ -900,7 +949,7 @@ function defaultState(){
     merges:0, playSec:0, claimed:0,
     cat:0, cats:[true,true,true,false,false,false],
     team:[0,1,2], wear:{}, feast:null,
-    owned:{}, furn:{}, room:{}, achv:{}, seen:false, hist:[], pid:'', nick:'', mute:false,
+    owned:{}, furn:{}, room:{}, achv:{}, seen:false, hist:[], pid:'', nick:'', nickSet:false, mute:false,
     st:{ orders:0, merges:0, cleared:0, pulls:0, gotSSSR:false, gotHID:false }
   };
 }
@@ -2282,6 +2331,11 @@ function lbName(){
   }
   return S.nick;
 }
+function lbNickSet(){
+  if(S.nickSet) return true;
+  const n = S.nick || '';
+  return !!n && !/·\d{4}$/.test(n);
+}
 function lbHeaders(extra){
   const h = { apikey:LB.key, Authorization:'Bearer ' + LB.key, 'Content-Type':'application/json' };
   if(extra) Object.keys(extra).forEach(function(k){ h[k] = extra[k]; });
@@ -2290,8 +2344,9 @@ function lbHeaders(extra){
 function lbRow(){
   return {
     pid: lbPid(),
-    name: lbName().slice(0, 12),
+    name: lbName().slice(0, 8),
     best: Math.max(1, Math.round(S.best || 1)),
+    perfect: Math.max(0, Math.round(S.perfect || 0)),
     collect: Math.round(collectRate() * 10000),
     cleared: Math.max(0, Math.round((S.st && S.st.cleared) || 0))
   };
@@ -2310,13 +2365,28 @@ function lbPush(){
   }catch(e){}
 }
 function lbFetch(sortKey, cb){
-  const url = LB.url + '?select=pid,name,best,collect,cleared&order=' + encodeURIComponent(sortKey) +
-    '.desc&limit=20';
+  const order = sortKey === 'collect'
+    ? 'collect.desc,best.desc,perfect.desc'
+    : 'best.desc,perfect.desc,collect.desc';
+  const url = LB.url + '?select=pid,name,best,perfect,collect,cleared&order=' + order + '&limit=20';
   fetch(url, { headers: lbHeaders() })
     .then(function(r){ return r.ok ? r.json() : Promise.reject('http ' + r.status); })
     .then(function(list){ cb(null, Array.isArray(list) ? list : []); })
     .catch(function(err){ cb(err || 'err'); });
 }
+function lbCount(cb){
+  fetch(LB.url + '?select=pid', { headers: lbHeaders() })
+    .then(function(r){ return r.ok ? r.json() : Promise.reject('http ' + r.status); })
+    .then(function(list){ cb(Array.isArray(list) ? list.length : 0); })
+    .catch(function(){ cb(0); });
+}
+function lbHash(t){
+  let h = 0;
+  t = String(t || '');
+  for(let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0;
+  return h;
+}
+function lbCatOf(pid){ return CATS[lbHash(pid) % CATS.length] || CATS[0]; }
 function lbValueText(r){
   if(rankSort === 'best') return '第 ' + r.best + ' 关';
   return ((r.collect || 0) / 100).toFixed(1) + '%';
@@ -2324,30 +2394,34 @@ function lbValueText(r){
 function lbLoadList(){
   const box = document.getElementById('lbList');
   if(!box) return;
+  box.innerHTML = '<p class="lbnote">正在拉取排行榜…</p>';
+  lbCount(function(n){
+    const c = document.getElementById('lbPeople');
+    if(c && n) c.textContent = '· ' + n + ' 人';
+  });
   lbFetch(rankSort, function(err, list){
     const b = document.getElementById('lbList');
     if(!b) return;
-    const t = document.getElementById('lbTip');
     if(err){
-      if(t) t.textContent = '拉取失败';
-      b.innerHTML = '<p class="lbnote">这次没连上排行榜，过会儿再进来试试；本机榜随时能看。</p>';
+      b.innerHTML = '<p class="lbnote">这次没连上排行榜，点「刷新」再试；本机榜随时能看。</p>';
       return;
     }
     if(!list.length){
-      if(t) t.textContent = '还没有人上传';
       b.innerHTML = '<p class="lbnote">还没有人上榜，你就是第一个。</p>';
       return;
     }
-    if(t) t.textContent = '前 ' + list.length + ' 名';
     const me = lbPid();
     let h = '';
     list.forEach(function(r, i){
       const cls = i === 0 ? ' top1' : (i === 1 ? ' top2' : (i === 2 ? ' top3' : ''));
       const mine = r.pid === me;
-      h += '<div class="rankrow' + (mine ? ' me' : '') + '">' +
+      const cat = lbCatOf(r.pid);
+      h += '<div class="lrow' + (mine ? ' me' : '') + '">' +
         '<span class="rk' + cls + '">' + (i + 1) + '</span>' +
-        '<span class="rn">' + lbEsc(r.name) + (mine ? '（我）' : '') + '</span>' +
-        '<b class="rv">' + lbValueText(r) + '</b></div>';
+        '<span class="lav"><img src="' + IMG[cat.img] + '" alt="" draggable="false"></span>' +
+        '<div class="lmain"><div class="lname">' + lbEsc(r.name || '匿名猫') + (mine ? '<i>我</i>' : '') + '</div>' +
+        '<div class="lmeta">通关 ' + (r.cleared || 0) + ' 次 · 收集 ' + ((r.collect || 0) / 100).toFixed(1) + '%</div></div>' +
+        '<div class="lstat"><b>' + (r.best || 1) + ' 关</b><span>完美 ' + (r.perfect || 0) + '</span></div></div>';
     });
     b.innerHTML = h;
   });
@@ -2357,7 +2431,7 @@ function rankLine(a, b, me){
   return '<div class="rankrow' + (me ? ' me' : '') + '"><span class="rn">' + a + '</span>' +
     '<b class="rv">' + b + '</b></div>';
 }
-let rankTab = 'global', rankSort = 'best';
+let rankTab = 'global', rankSort = 'best', nicking = false;
 function pageRank(){
   const cb = coinBonus();
   const st = cb.st;
@@ -2372,19 +2446,30 @@ function pageRank(){
     '</div>';
 
   if(rankTab === 'global'){
-    h += '<div class="rankbox" style="margin-top:10px">';
-    h += '<div class="rankhead">我的名字<span>改名即重新上传</span></div>';
-    h += '<div class="nickrow"><input class="nickin" id="lbNick" maxlength="12" value="' + lbEsc(lbName()) + '">' +
-      '<button class="btn" data-act="lbname" style="padding:6px 13px;font-size:11.5px">改名</button></div>';
-    h += '<div class="rankhead" style="margin-top:9px">看哪个榜</div>';
-    h += '<div class="rtabs" style="margin-top:6px">' +
-      '<button class="rtab ' + (rankSort === 'best' ? 'on' : '') + '" data-act="ranksort" data-sort="best">关卡数量</button>' +
-      '<button class="rtab ' + (rankSort === 'collect' ? 'on' : '') + '" data-act="ranksort" data-sort="collect">收集度</button>' +
-      '</div>';
+    const mcat = CATS[S.cat || 0] || CATS[0];
+    const nickSet = lbNickSet();
+    h += '<div class="mecard">';
+    h += '<div class="mecardtop"><div class="meava"><img src="' + IMG[mcat.img] + '" alt="" draggable="false"></div>';
+    h += '<div class="meinfo"><div class="mename">' + (nickSet ? lbEsc(lbName()) : '来取个名字吧') + '</div>';
+    h += '<div class="mesub">' + (nickSet ? '榜上就用这个名字，随时能换' : '现在叫「' + lbEsc(lbName()) + '」') + '</div></div>';
+    h += '<div class="mestat"><b>第 ' + (S.best || 1) + ' 关</b><span>完美 ' + S.perfect + '</span></div></div>';
+    if(nicking){
+      h += '<div class="menick"><input class="nickin" id="lbNick" maxlength="8" value="' + lbEsc(nickSet ? lbName() : '') + '" placeholder="起个名字，最多 8 个字">' +
+        '<button class="mebtn" data-act="lbname">保存</button></div>';
+    } else {
+      h += '<div class="mefoot"><span class="metag">我的进度</span>' +
+        '<button class="mebtn" data-act="lbname-open">' + (nickSet ? '换个名字 >' : '取个名字 >') + '</button></div>';
+    }
     h += '</div>';
-    h += '<div class="rankbox" style="margin-top:10px"><div class="rankhead">全服前 20<span id="lbTip">拉取中…</span></div>';
-    h += '<div id="lbList"><p class="lbnote">正在拉取排行榜…</p></div></div>';
-    h += '<p class="lbnote">全体玩家的真实数据，只公开关卡数和收集度。名字是随机生成的，点「改名」可以换。</p>';
+    h += '<div class="rtabs" style="margin:10px 0 8px">' +
+      '<button class="rtab ' + (rankSort === 'best' ? 'on' : '') + '" data-act="ranksort" data-sort="best">进度榜</button>' +
+      '<button class="rtab ' + (rankSort === 'collect' ? 'on' : '') + '" data-act="ranksort" data-sort="collect">收藏榜</button>' +
+      '</div>';
+    h += '<div class="lbhead"><b>全服排行<span id="lbPeople"></span></b>' +
+      '<button class="lbref" data-act="lbrefresh">⟳ 刷新</button></div>';
+    h += '<p class="lbsort">' + (rankSort === 'best' ? '按最高关卡排名，同关比完美次数。' : '按收集度排名，同分比最高关卡。') + '</p>';
+    h += '<div id="lbList"><p class="lbnote">正在拉取排行榜…</p></div>';
+    h += '<p class="lbnote">全是真实玩家的数据，只公开关卡、完美次数和收集度。</p>';
     openSheet('排行榜', '全服 · 真实玩家', h);
     lbLoadList();
     return;
@@ -2836,16 +2921,22 @@ function handleAct(el){
   const act = el.dataset.act;
   if(act && act !== 'tap') sfx('tap');
   if(act === 'close'){ closeSheet(); return; }
-  if(act === 'ranktab'){ rankTab = el.dataset.tab === 'local' ? 'local' : 'global'; pageRank(); return; }
+  if(act === 'ranktab'){ rankTab = el.dataset.tab === 'local' ? 'local' : 'global'; nicking = false; pageRank(); return; }
   if(act === 'ranksort'){ rankSort = el.dataset.sort === 'collect' ? 'collect' : 'best'; pageRank(); return; }
-  if(act === 'lbname'){
-    const inp = document.getElementById('lbNick');
-    const v = inp ? String(inp.value || '').trim().slice(0, 12) : '';
-    if(!v){ toast('名字不能空着'); return; }
-    S.nick = v; save(); lbPushing = 0; lbPush();
-    pageRank(); toast('名字换成「' + v + '」');
+  if(act === 'lbname-open'){
+    nicking = true; pageRank();
+    setTimeout(function(){ const i = document.getElementById('lbNick'); if(i){ i.focus(); if(i.select) i.select(); } }, 80);
     return;
   }
+  if(act === 'lbname'){
+    const inp = document.getElementById('lbNick');
+    const v = inp ? String(inp.value || '').trim().slice(0, 8) : '';
+    if(!v){ toast('名字不能空着'); return; }
+    S.nick = v; S.nickSet = true; nicking = false; save(); lbPushing = 0; lbPush();
+    pageRank(); toast('名字定下了：' + v);
+    return;
+  }
+  if(act === 'lbrefresh'){ lbLoadList(); toast('正在刷新'); return; }
   if(act === 'next'){ closeSheet(); newLevel(S.level + 1); toast('第 ' + S.level + ' 关开始'); return; }
   if(act === 'retry'){ closeSheet(); newLevel(S.level); toast('重开第 ' + S.level + ' 关'); return; }
   if(act === 'roster'){ openPage('roster'); return; }
