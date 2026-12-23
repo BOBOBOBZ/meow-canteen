@@ -2434,6 +2434,8 @@ function furnGrid(){
 }
 
 /* ===================== 成就 ===================== */
+/* 隐藏款：四时·招财 hd1 / 四时·雪灵 hd2，拿到任意一张就算 */
+function hasHidden(){ return !!(S.owned && (S.owned.hd1 || S.owned.hd2)); }
 function collectRate(){
   const skins = SKINS.filter(k => S.owned[k.id]).length;
   const furns = FURN.filter(f => S.furn[f.id]).length;
@@ -2484,7 +2486,8 @@ function lbRow(){
     collect: Math.round(collectRate() * 10000),
     cleared: Math.max(0, Math.round((S.st && S.st.cleared) || 0)),
     avatar: S.lbSkin || null,
-    title: S.lbAch || null
+    title: S.lbAch || null,
+    hid: hasHidden()
   };
 }
 let lbPushing = 0;
@@ -2504,7 +2507,8 @@ function lbFetch(sortKey, cb){
   const order = sortKey === 'collect'
     ? 'collect.desc,best.desc,perfect.desc'
     : 'best.desc,perfect.desc,collect.desc';
-  const url = LB.url + '?select=pid,name,best,perfect,collect,cleared,avatar,title&order=' + order + '&limit=20';
+  const url = LB.url + '?select=pid,name,best,perfect,collect,cleared,avatar,title,hid&order=' + order +
+    (sortKey === 'collect' ? '&hid=eq.true' : '') + '&limit=20';
   fetch(url, { headers: lbHeaders() })
     .then(function(r){ return r.ok ? r.json() : Promise.reject('http ' + r.status); })
     .then(function(list){ cb(null, Array.isArray(list) ? list : []); })
@@ -2555,7 +2559,9 @@ function lbLoadList(){
       return;
     }
     if(!list.length){
-      b.innerHTML = '<p class="lbnote">还没有人上榜，你就是第一个。</p>';
+      b.innerHTML = '<p class="lbnote">' + (rankSort === 'collect'
+        ? '还没有人拿到隐藏款，第一张「四时」在等你。'
+        : '还没有人上榜，你就是第一个。') + '</p>';
       return;
     }
     const me = lbPid();
@@ -2689,7 +2695,12 @@ function pageRank(){
       '</div>';
     h += '<div class="lbhead"><b>全服排行<span id="lbPeople"></span></b>' +
       '<button class="lbref" data-act="lbrefresh">⟳ 刷新</button></div>';
-    h += '<p class="lbsort">' + (rankSort === 'best' ? '按最高关卡排名，同关比完美次数。' : '按收集度排名，同分比最高关卡。') + '</p>';
+    h += '<p class="lbsort">' + (rankSort === 'best'
+      ? '按最高关卡排名，同关比完美次数。'
+      : '只列拿到隐藏款的玩家，按收集度排名。') + '</p>';
+    if(rankSort === 'collect' && !hasHidden()){
+      h += '<p class="lbnote">收藏榜只收拿到隐藏款的玩家。抽到「四时·招财」或「四时·雪灵」中的任意一张，你就会出现在这里。</p>';
+    }
     h += '<div id="lbList"><p class="lbnote">正在拉取排行榜…</p></div>';
     h += '<p class="lbnote">全是真实玩家的数据，只公开关卡、完美次数和收集度。</p>';
     openSheet('排行榜', '全服 · 真实玩家', h);
