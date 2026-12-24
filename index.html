@@ -1127,6 +1127,7 @@ const IMG = {
   w2:'img/w2.webp', w3:'img/w3.webp', w4:'img/w4.webp',
   q1:'img/q1.webp', q2:'img/q2.webp', q3:'img/q3.webp',
   q4:'img/q4.webp', q5:'img/q5.webp', q6:'img/q6.webp',
+  q7:'img/q7.webp', q8:'img/q8.webp', q9:'img/q9.webp',
   cat1:'img/cat1.webp', cat2:'img/cat2.webp', cat3:'img/cat3.webp',
   cat4:'img/cat4.webp', cat5:'img/cat5.webp', cat6:'img/cat6.webp',
   mouse1:'img/mouse1.webp', mouse2:'img/mouse2.webp', ktnight:'img/ktnight.webp',
@@ -1401,7 +1402,22 @@ const CATS = [
     desc:'狸花猫，眼里揉不得沙子，也藏不住馋。',
     rel:'师傅在徽州救下的旧交',
     need:'通关第 30 关', ok:s=>s.st.cleared >= 30,
-    story:'师傅当年在徽州把它从灶灰里抱出来。它左眼看不见，却闻得出菜里少了一味什么。它说，你父亲做菜也这样。' }
+    story:'师傅当年在徽州把它从灶灰里抱出来。它左眼看不见，却闻得出菜里少了一味什么。它说，你父亲做菜也这样。' },
+  { id:'rag', name:'布偶', title:'待客', img:'q7',
+    desc:'奶油身、烟灰脸，蓝眼睛温吞吞的，招呼生客最拿手。',
+    rel:'三花的表妹 · 逃难时被三花领进店门',
+    need:'赴宴 3 次', ok:s=>(s.st.feastServed || 0) >= 3,
+    story:'它从南边一路讨食过来，脖子上原挂着半块木牌，牌上刻着一个「席」字。三花看了一眼就把自己的碗推过去，从那以后它再没走过。它说那年南边的席面上，见过一对做菜极稳的年轻夫妻。' },
+  { id:'silver', name:'银渐', title:'采买', img:'q8',
+    desc:'银白毛尖带灰，算价压价又快又准，天没亮就去码头。',
+    rel:'奶牛跑腿时捡回来的搭档',
+    need:'完美通关 20 次', ok:s=>(s.st.feastBest || 0) + (s.perfect || 0) >= 20,
+    story:'它记性极好，哪家的干货好、哪家的鱼次，全在肚子里。它说码头的老账房提过，有一年冬天，有人拿着半部菜谱来换船票，去的是北边。' },
+  { id:'blue', name:'蓝宝', title:'看灶', img:'q9',
+    desc:'一身灰蓝短毛，圆得像块石头，蹲在灶边一整天都不动。',
+    rel:'狸花的旧识 · 从徽州跟着来的',
+    need:'通关第 90 关', ok:s=>s.st.cleared >= 90,
+    story:'它不叫，也不抢食，只守着灶。狸花说它原先是徽州会馆的看灶猫，会馆散了那年，它抱着一只空砂锅坐了整宿。锅底刻着两个字，被人磨掉了大半，只剩一个「归」。' }
 ];
 
 /* ===================== 卡面皮肤 ===================== */
@@ -1420,7 +1436,10 @@ const LOOK_NAMES = [
   ['惊蛰','芒种','白露','大雪','满月'],
   ['春分','夏至','秋分','冬至','新月'],
   ['清明','小暑','寒露','小寒','星河'],
-  ['谷雨','大暑','霜降','大寒','长明']
+  ['谷雨','大暑','霜降','大寒','长明'],
+  ['初春','初夏','初秋','初冬','启明'],
+  ['早春','仲夏','深秋','隆冬','长庚'],
+  ['残春','暮夏','晚秋','岁寒','北辰']
 ];
 const LOOK_FX = [
   'saturate(1.06) hue-rotate(-14deg) brightness(1.07)',   // 春：偏粉嫩
@@ -1646,7 +1665,7 @@ function defaultState(){
     needed:3, done:0, timeLeft:0, timeTotal:0, started:false, ruined:false, pending:false,
     merges:0, playSec:0, claimed:0, dogCd:0, stockMiss:false,
     dog:false, dogEats:0, dogFull:false,
-    cat:0, cats:[true,true,true,false,false,false],
+    cat:0, cats:CATS.map(function(_, i){ return i < 3; }),
     team:[0,1,2], wear:{}, feast:null,
     owned:{}, furn:{}, room:{}, achv:{}, bbest:{}, seen:false, hist:[], pid:'', nick:'', nickSet:false, lbSkin:'', lbAch:'', mute:false,
     st:{ orders:0, merges:0, cleared:0, pulls:0, gotSSSR:false, gotHID:false,
@@ -1672,7 +1691,9 @@ function normalizeState(d){
   if(!Array.isArray(out.slots)) out.slots = [];
   if(!Array.isArray(out.hist)) out.hist = [];
   if(out.slots.length && !out.slots.every(x => x && typeof x.need === 'number')) out.slots = [];
-  if(!Array.isArray(out.cats) || out.cats.length !== 6) out.cats = [true,true,true,false,false,false];
+  if(!Array.isArray(out.cats) || out.cats.length !== CATS.length){
+    out.cats = CATS.map(function(_, i){ return i < 3 || !!out.cats[i]; });
+  }
   if(!out.owned || typeof out.owned !== 'object') out.owned = {};
   if(!out.furn || typeof out.furn !== 'object') out.furn = {};
   if(!out.room || typeof out.room !== 'object') out.room = {};
@@ -3655,7 +3676,7 @@ function bqClose(){
 
 /* ===================== 结算 ===================== */
 // 猫的解锁关：前 3 只开局就有，后 3 只在一卷内陆续进池（轮换时会随机上不同的猫）
-const CAT_UNLOCK = [1, 1, 1, 6, 14, 24];
+const CAT_UNLOCK = [1, 1, 1, 6, 14, 24, 40, 55, 75];
 function checkUnlockCats(clearedLevel){
   const got = [];
   CAT_UNLOCK.forEach((lv, idx)=>{
