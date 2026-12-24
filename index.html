@@ -764,6 +764,16 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 .rules li{margin-bottom:4px}
 .rules b{color:#c9622c}
 
+/* 版本更新提示条 */
+.verbar{position:fixed;left:0;right:0;top:0;z-index:120;display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#e2643c;color:#fff8ee;font-size:12.5px;letter-spacing:.4px;
+  box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.verbar[hidden]{display:none}
+.verbar span{flex:1}
+.verbar button{border:none;border-radius:10px;padding:5px 11px;font-size:12.5px;font-weight:700;
+  background:#fff8ee;color:#b8481f;font-family:inherit}
+.verbar .vclose{background:transparent;color:#fff8ee;font-size:17px;font-weight:400;padding:0 4px}
+
 /* toast */
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);z-index:90;
   background:rgba(90,60,34,.92);color:#fff8ee;font-size:12.5px;padding:9px 16px;border-radius:14px;
@@ -1109,6 +1119,8 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
     </div>
   </header>
 
+  <div class="verbar" id="verBar" hidden></div>
+
   <main class="stage">
     <section class="crewbar">
       <div class="crew" id="crew"></div>
@@ -1148,6 +1160,8 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 <div class="toast" id="toast"></div>
 
 <script>
+/* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
+const BUILD = '2026-12-24.1';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -5123,9 +5137,8 @@ function pageHelp(){
   h += '<li><b>每一卷有自己的规矩</b>：第 2 卷鲁菜是大件席（四成订单点 3 级大件，件数少 1 件、单价 +15%）；第 3 卷川菜是急火单（每张单自带火光窗口，1 级 20 秒、4 级 50 秒，窗口内交货结算每单 +5；过火不换单，但这关拿不到完美，而且每超 1 秒扣 1 金币）；第 4 卷粤菜是双拼（一单要两道不同的菜各一件，两道上齐才算交单，等级压在 3 级以内）；第 5 卷闽菜是汤水（汤料出得更多，一半订单是汤）；第 6 卷浙菜是精细（完美门槛抬到 55%，完美奖励 +12）；第 7 卷湘菜是辣手（鼠客出现概率 ×1.5，这一卷金币 +10%）；第 8 卷徽菜是重器（开场上 3 件大器压住随机 3 格，每交齐一单挪开一件，最多解到全开）。</li>';
   h += '<li><b>没有步数限制</b>，也没有洗牌；手慢了只会超时，不会卡死。</li>';
   h += '<li><b>老鼠</b>：监工鼠限时内凑够 3 次合成会补 10 秒；馋嘴鼠会吃掉相邻货品，被吃过的这关不算完美，它连着两趟没吃到会自己走。</li>';
-  h += '<li><b>金币</b>：交货不给金币，按结算时的交货件数 ×10 结算，完美再 +5；另外在线每 2 分钟能领 10 金币，成就也有奖励。100 金币抽一张猫咪卡面。</li>';
+  h += '<li><b>金币</b>：交货不给金币，按结算时的交货件数 ×10 结算，完美再 +5，各卷还有自己的加成；右上角「时」按当日累计在线时长发奖，5 / 10 / 30 / 60 分钟四档，分别 200 / 400 / 600 / 800 金币，每天最多 2000。成就也有奖励；100 金币抽一次卡面。</li>';
   h += '<li><b>名册</b>：九只猫开局就能上阵，随时换人；它们各自的来历要等你做出成绩才肯讲。</li>';
-  h += '<li><b>服装</b>：抽卡抽到的卡面在名册里点一下就能穿上，名册和主界面会立刻换装。</li>';
   h += '<li><b>服装</b>：衣服和猫是两层，抽到一件衣服，九只猫都能穿（同一件同一时间只在一只猫身上，换给别的猫前一只会自动脱下来）。六季（春 / 夏 / 秋 / 冬 / 日 / 月）各 1 件，加生肖 3 件、星座 3 件，共 12 件；同一件抽到 2 / 4 / 6 / 10 次依次是铜、银、金、钻框，钻框再 +2%（最多 +10%）。</li>';
   h += '<li><b>宴会</b>：每卷末（第 30 桌）送来一张赴宴帖。点开先看帖，再花 60 秒给三只猫选装（可以点系列筛着挑），选完按衣装分、同系列、应景算出服装加成（最高 +60%）；旗手鼠把门，穿得体面才进得去。</li>';
   h += '<li><b>开席</b>：入席后 80 秒，棋盘上摆的全是四级的满级菜，三只猫各点一条链，交一道算 20 枚；散席时再乘上服装加成和收藏加成。</li>';
@@ -5140,6 +5153,8 @@ function pageHelp(){
        '<button class="btn ghostbtn" data-act="endless">无尽席面</button>' +
        '<button class="btn ghostbtn" data-act="chapreplay">过场回放</button>' +
        '<button class="btn ghostbtn" data-act="feedback">意见反馈</button></div>';
+  h += '<p class="sub" style="text-align:center;letter-spacing:0;margin:10px 0 0;opacity:.72">版本 ' + BUILD +
+       ' · 如果这里显示的版本和最新通报的不一样，说明页面还停在旧版，刷新一下</p>';
   openSheet('怎么玩', '一桌一桌，猫猫们都在等你', h);
 }
 
@@ -5478,7 +5493,45 @@ function boot(){
   setTimeout(function(){ lbPush(); }, 1600);
   setInterval(tick, 100);
   refreshRewardDot();
+  setTimeout(checkBuild, 2500);
+  /* 页面从后台切回来时再查一次：挂着玩几小时也要能发现自己落后了 */
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'visible') checkBuild();
+  });
   ['pointerdown','keydown'].forEach(ev=>window.addEventListener(ev, ()=>{}, {passive:true}));
+}
+/* 版本自检：服务器上 version.txt 与本地 BUILD 不一致时，顶部提示刷新。
+   老页面挂着玩几个小时、拿到的还是旧配置旧菜名，全靠这一步兜住。 */
+let _verBusy = false, _verOff = false;
+function checkBuild(){
+  if(_verBusy || _verOff) return;
+  _verBusy = true;
+  const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const tm = setTimeout(function(){ if(ctl) ctl.abort(); _verBusy = false; }, 6000);
+  const opt = { cache:'no-store' };
+  if(ctl) opt.signal = ctl.signal;
+  fetch('version.txt?cb=' + Date.now(), opt).then(function(r){
+    return r.ok ? r.text() : '';
+  }).then(function(txt){
+    clearTimeout(tm); _verBusy = false;
+    const v = (txt || '').trim();
+    if(!v || v === BUILD || v === 'dev') return;
+    showVerBar(v);
+  }).catch(function(){ clearTimeout(tm); _verBusy = false; });
+}
+function showVerBar(v){
+  const bar = document.getElementById('verBar');
+  if(!bar || !bar.hidden) return;
+  bar.innerHTML = '<span>游戏已更新到 ' + v + '，你正在玩 ' + BUILD + '（旧配置、旧菜名可能对不上）</span>' +
+    '<button type="button" id="verGo">立即刷新</button>' +
+    '<button type="button" class="vclose" id="verX" aria-label="稍后再说">×</button>';
+  bar.hidden = false;
+  document.getElementById('verGo').onclick = function(){
+    location.href = location.pathname + '?r=' + Date.now();
+  };
+  document.getElementById('verX').onclick = function(){
+    bar.hidden = true; _verOff = true;
+  };
 }
 /* 离线/缺图兜底：任何图片加载失败都换成占位小碟，不留破图、不阻塞玩法 */
 (function(){
