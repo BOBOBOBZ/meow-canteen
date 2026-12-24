@@ -1207,7 +1207,7 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-24.9';
+const BUILD = '2026-12-24.10';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -5599,10 +5599,15 @@ function initIntro(){
     wrap.appendChild(pet);
   }
 
+  /* 这些图只在二级页面才出现：卷首序幕背景、狗门剧情、猫屋房间与家具。
+     首屏不等它们，开门之后再闲时慢慢补，首屏体积能少一半。 */
+  const LATE_KEYS = ['chap1','chap2','chap3','chap4','chap5','chap6','chap7','chap8',
+                     'dogdoor','roombg','rb_forest','rb_night',
+                     'fb1','fb2','fb3','fb4','fb5','fb6'];
   const keySet = {};
   const keys = [];
   const addKey = function(u){ if(u && !keySet[u]){ keySet[u] = 1; keys.push(u); } };
-  Object.keys(IMG).filter(k => !!IMG[k]).forEach(k => addKey(IMG[k]));
+  Object.keys(IMG).filter(k => !!IMG[k] && LATE_KEYS.indexOf(k) < 0).forEach(k => addKey(IMG[k]));
   CLOTHES.forEach(c => addKey(c.img));            /* 12 件衣服的图层也要就位，才能合成穿装图 */
   curCuisineArt().forEach(addKey);                /* 当前菜系的菜图一起预载 */
   const total = keys.length || 1;
@@ -5618,6 +5623,21 @@ function initIntro(){
     if(go) go.classList.add('on');
     try{ render(); }catch(e){}      /* 图都到齐了，重绘一次让穿装合成图生效 */
     setTimeout(()=>{ try{ fitBoard(); }catch(e){} }, 80);   /* 图到齐后猫咪栏高度才定型，重新量一次棋盘 */
+    /* 开门之后闲时补拉二级页面的图：一条一条来，不跟第一关抢带宽 */
+    setTimeout(function(){
+      const rest = LATE_KEYS.map(k => IMG[k]).filter(Boolean);
+      let li = 0;
+      const pull = function(){
+        while(li < rest.length && preImg[rest[li]]) li++;
+        if(li >= rest.length) return;
+        const u = rest[li++];
+        const im = new Image();
+        im.decoding = 'async';
+        im.onload = im.onerror = function(){ preImg[u] = im; setTimeout(pull, 60); };
+        im.src = u;
+      };
+      pull();
+    }, 1600);
   };
   const step = ()=>{
     done++;
