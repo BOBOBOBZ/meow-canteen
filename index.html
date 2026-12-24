@@ -69,7 +69,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .tr span{font-size:8.5px;color:#a4886a;letter-spacing:.5px}
 
 /* 棋盘 */
-.boardwrap{max-width:min(740px,calc((100vh - 468px)*1.5),96vw);margin:0 auto;width:100%;background:linear-gradient(180deg,rgba(255,248,233,.94),rgba(249,228,195,.94));
+.boardwrap{max-width:min(740px,calc((100vh - 468px) * var(--bratio,1.5)),96vw);margin:0 auto;width:100%;background:linear-gradient(180deg,rgba(255,248,233,.94),rgba(249,228,195,.94));
   border:2px solid #e9cda0;border-radius:22px;padding:10px;box-shadow:var(--shadow)}
 .board{display:grid;grid-template-columns:repeat(var(--bcols,6),1fr);gap:7px;touch-action:none}
 .cell.lock{background:rgba(120,90,60,.13);border:1.5px dashed rgba(122,63,34,.26)}
@@ -1317,10 +1317,25 @@ const MAXT = 4;
 let BCOLS = 6, BROWS = 4, BCELLS = 24;
 function setGrid(lv){
   const f = Math.max(1, lv || 1) > FUSE_LV;
-  BCOLS = f ? 8 : 6; BROWS = 4; BCELLS = BCOLS * BROWS;
+  BCOLS = 6; BROWS = f ? 5 : 4; BCELLS = BCOLS * BROWS;   // 普通卷 6×4=24，融汇段 6×5=30
   const b = document.querySelector('.board');
   if(b) b.style.setProperty('--bcols', BCOLS);
+  const w = document.querySelector('.boardwrap');
+  if(w) w.style.setProperty('--bratio', (BCOLS / BROWS).toFixed(3));
+  fitBoard();
 }
+/* 融合段多一行，按"还剩多少高度"反推棋盘外框宽度：手机竖屏、平板、电脑都压进一屏不滚动 */
+function fitBoard(){
+  const w = document.querySelector('.boardwrap');
+  if(!w) return;
+  if(BROWS <= 4){ w.style.maxWidth = ''; return; }        // 普通卷沿用原样式，手感不动
+  const vh = document.documentElement.clientHeight || window.innerHeight;
+  const vw = document.documentElement.clientWidth || window.innerWidth;
+  const byH = (vh - 380) / BROWS * BCOLS;                 // 380 = 除棋盘外的高度（页头/订单/提示/导航）
+  const byW = Math.min(740, vw * 0.94);
+  w.style.maxWidth = Math.round(Math.min(byW, Math.max(300, byH))) + 'px';
+}
+window.addEventListener('resize', function(){ fitBoard(); });
 const REWARD_STEP = 120;                         // 在线奖励：每 120 秒一档
 const REWARD_COIN = 10;                          // 每档金币
 
