@@ -1207,7 +1207,7 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-24.8';
+const BUILD = '2026-12-24.9';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -4209,7 +4209,7 @@ function pageSound(keepScroll){
       (ok ? ' data-act="bgm" data-k="' + k + '"' : '') + '>' +
       '<span class="bmi">' + bgmName(k).slice(0, 1) + '</span>' +
       '<span class="bmt">' + bgmName(k) +
-        '<i>' + (ok ? (on ? '已锁定，正在播放' : '已解锁，点一下锁定') : ('通到第 ' + (no + 1) + ' 关解锁')) + '</i>' +
+        '<i>' + (ok ? (on ? '已锁定，正在播放' : '已解锁，点一下锁定') : ('通到第 ' + no + ' 关解锁')) + '</i>' +
       '</span>' +
       '<span class="bmk">' + (ok ? (on ? '●' : '') : '锁') + '</span></div>';
   });
