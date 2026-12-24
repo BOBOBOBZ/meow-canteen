@@ -1161,7 +1161,7 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-24.1';
+const BUILD = '2026-12-24.2';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -1176,9 +1176,9 @@ const IMG = {
   n4:'img/n4.webp', t1:'img/t1.webp', t2:'img/t2.webp',
   t3:'img/t3.webp', t4:'img/t4.webp', w1:'img/w1.webp',
   w2:'img/w2.webp', w3:'img/w3.webp', w4:'img/w4.webp',
-  q1:'img/q1.webp', q2:'img/q2.webp?v=2', q3:'img/q3.webp?v=2',
-  q4:'img/q4.webp?v=2', q5:'img/q5.webp?v=2', q6:'img/q6.webp?v=2',
-  q7:'img/q7.webp?v=2', q8:'img/q8.webp?v=2', q9:'img/q9.webp?v=2',
+  q1:'img/q1.webp', q2:'img/q2.webp?v=3', q3:'img/q3.webp?v=3',
+  q4:'img/q4.webp?v=3', q5:'img/q5.webp?v=3', q6:'img/q6.webp?v=3',
+  q7:'img/q7.webp?v=3', q8:'img/q8.webp?v=3', q9:'img/q9.webp?v=3',
   cat1:'img/cat1.webp', cat2:'img/cat2.webp', cat3:'img/cat3.webp',
   cat4:'img/cat4.webp', cat5:'img/cat5.webp', cat6:'img/cat6.webp',
   mouse1:'img/mouse1.webp', mouse2:'img/mouse2.webp', ktnight:'img/ktnight.webp',
@@ -1480,32 +1480,34 @@ const CATS = [
 /* ===================== 卡面皮肤 ===================== */
 /* ===== 12 件服装：猫的本体不动，衣服是一张独立透明图层盖上去 =====
    一件衣服九只猫都能穿，不重复出图；衣服图都按 384×384 画布烘焙好，
-   渲染时按每只猫的体型系数缩放对齐（见 CAT_FIT）。 */
+   衣服按猫体穿着状态烘焙，与猫底稿同一坐标，直接 1:1 叠加（见 CAT_FIT）。 */
 const CLOTHES = [
-  { id:'cl_spring', name:'春·踏青', series:'春', r:'R',    img:'cloth/spring.webp?v=1' },
-  { id:'cl_summer', name:'夏·荷风', series:'夏', r:'R',    img:'cloth/summer.webp?v=1' },
-  { id:'cl_autumn', name:'秋·晒秋', series:'秋', r:'SR',   img:'cloth/autumn.webp?v=1' },
-  { id:'cl_winter', name:'冬·围炉', series:'冬', r:'SR',   img:'cloth/winter.webp?v=1' },
-  { id:'cl_sun',    name:'日·晨炊', series:'日', r:'SSR',  img:'cloth/sun.webp?v=1' },
-  { id:'cl_moon',   name:'月·守夜', series:'月', r:'SSR',  img:'cloth/moon.webp?v=1' },
-  { id:'cl_tiger',  name:'生肖·金虎', series:'生肖', r:'SSSR', img:'cloth/tiger.webp?v=1' },
-  { id:'cl_dragon', name:'生肖·青龙', series:'生肖', r:'SSSR', img:'cloth/dragon.webp?v=1' },
-  { id:'cl_rabbit', name:'生肖·玉兔', series:'生肖', r:'SSSR', img:'cloth/rabbit.webp?v=1' },
-  { id:'cl_gemini', name:'星座·双子', series:'星座', r:'HID',  img:'cloth/gemini.webp?v=1' },
-  { id:'cl_libra',  name:'星座·天秤', series:'星座', r:'HID',  img:'cloth/libra.webp?v=1' },
-  { id:'cl_water',  name:'星座·水瓶', series:'星座', r:'HID',  img:'cloth/aquarius.webp?v=1' }
+  { id:'cl_spring', name:'春·踏青', series:'春', r:'R',    img:'cloth/spring.webp?v=2' },
+  { id:'cl_summer', name:'夏·荷风', series:'夏', r:'R',    img:'cloth/summer.webp?v=2' },
+  { id:'cl_autumn', name:'秋·晒秋', series:'秋', r:'SR',   img:'cloth/autumn.webp?v=2' },
+  { id:'cl_winter', name:'冬·围炉', series:'冬', r:'SR',   img:'cloth/winter.webp?v=2' },
+  { id:'cl_sun',    name:'日·晨炊', series:'日', r:'SSR',  img:'cloth/sun.webp?v=2' },
+  { id:'cl_moon',   name:'月·守夜', series:'月', r:'SSR',  img:'cloth/moon.webp?v=2' },
+  { id:'cl_tiger',  name:'生肖·金虎', series:'生肖', r:'SSSR', img:'cloth/tiger.webp?v=2' },
+  { id:'cl_dragon', name:'生肖·青龙', series:'生肖', r:'SSSR', img:'cloth/dragon.webp?v=2' },
+  { id:'cl_rabbit', name:'生肖·玉兔', series:'生肖', r:'SSSR', img:'cloth/rabbit.webp?v=2' },
+  { id:'cl_gemini', name:'星座·双子', series:'星座', r:'HID',  img:'cloth/gemini.webp?v=2' },
+  { id:'cl_libra',  name:'星座·天秤', series:'星座', r:'HID',  img:'cloth/libra.webp?v=2' },
+  { id:'cl_water',  name:'星座·水瓶', series:'星座', r:'HID',  img:'cloth/aquarius.webp?v=2' }
 ];
 const SKINS = CLOTHES;                       /* 旧名兼容：抽卡、图鉴、边框都按“件”算 */
 const CLOTH_BY_ID = {};
 CLOTHES.forEach(function(c){ CLOTH_BY_ID[c.id] = c; });
 /* 每只猫的体型系数：k = 相对标准猫（橘团子）的主体高度比，b = 脚底 y。
    衣服烘焙时底边在 y=376，贴图时按 b - 376*k 定位。 */
+/* 九只猫底稿已归一到同一坐标（内容框 45,31 - 354,358），衣服也按这套坐标烘焙：
+   衣脚落在 y≈358、领口在脖子下，所以 1:1 直接叠上去就合身，不需要缩放和位移。 */
 const CAT_FIT = [
-  { k:1, b:396 }, { k:1, b:408 }, { k:1, b:408 },
-  { k:1, b:396 }, { k:1, b:410 }, { k:1, b:410 },
-  { k:1, b:406 }, { k:1, b:406 }, { k:1, b:408 }
-];   /* 九只猫底稿已统一姿势与画幅，k 全为 1；b 只用来把衣领对到各自脖子上 */
-const CLOTH_KX = 1.06;   /* 成衣横向放宽一点，肩两侧才不会露出大块猫毛 */
+  { k:1, b:376 }, { k:1, b:376 }, { k:1, b:376 },
+  { k:1, b:376 }, { k:1, b:376 }, { k:1, b:376 },
+  { k:1, b:376 }, { k:1, b:376 }, { k:1, b:376 }
+];
+const CLOTH_KX = 1;      /* 衣服本身就是按猫体画的，横向不再放宽 */
 /* 预载好的图片对象 + 合成结果缓存 */
 const preImg = {};
 const _compCache = {};
