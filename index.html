@@ -77,6 +77,12 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .bico2{width:26px!important;height:26px!important;margin-left:-6px}
 .bico.done1{opacity:.32;filter:grayscale(.5)}
 .pairtip{display:block;font-style:normal;font-size:8.5px;color:#8c8378;letter-spacing:.3px;margin-top:1px}
+.cutabs{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.cutab{font-family:"Noto Serif SC",serif;font-size:13px;line-height:1;padding:7px 11px;border-radius:11px;
+  border:1.5px solid #e9d4b4;background:#fffdf8;color:#8a6a4a;cursor:pointer}
+.cutab.on{background:#e8874a;border-color:#e8874a;color:#fff;box-shadow:0 3px 8px rgba(214,120,60,.25)}
+.cutab.lock{opacity:.5;filter:grayscale(.55);cursor:default;background:#f6eee2}
+.cutab i{font-style:normal;font-size:9px;margin-left:2px;opacity:.7;letter-spacing:0}
 .crel{margin-top:4px;font-size:10.5px;color:#b08a5c;letter-spacing:.5px}
 .cstory{margin-top:6px;font-size:11.5px;line-height:1.65;color:#7d6650;background:rgba(255,248,236,.75);border-radius:8px;padding:7px 9px}
 .cstory.off{color:#b9a891;background:rgba(246,238,226,.7);letter-spacing:.5px}
@@ -3703,7 +3709,7 @@ function openPage(name){
   if(name === 'gacha') return pageGacha();
   if(name === 'achv') return pageAchv();
   if(name === 'save') return pageSave();
-  if(name === 'help') return pageHelp();
+  if(name === 'help'){ recipeTab = null; return pageHelp(); }
   if(name === 'reward') return pageReward();
   if(name === 'room') return pageRoom();
 }
@@ -3777,26 +3783,59 @@ function pageRoster(){
 }
 
 /* ===================== 食谱 ===================== */
+let recipeTab = null;                 // null = 跟着当前关卡走；-1 = 融汇贯通；0-7 = 苏鲁川粤闽浙湘徽
+
+function recipeMaxLv(){ return Math.max(S.best || 0, S.level || 1); }
+function cuUnlocked(i){ return recipeMaxLv() >= i * SEC_LV + 1; }   // 走到这一卷才看得到它的菜谱
+function fuseUnlocked(){ return recipeMaxLv() > FUSE_LV; }
+
 function recipeHTML(){
-  const cu = curCuisine(), fu = isFuse(S.level), ci = cuisineIdx(S.level);
-  let h = '<div class="cuhd"><b>' + cu.full + '</b><span>' +
-    (fu ? '八系合流 · 第 ' + (S.level - FUSE_LV) + ' / ' + (LAST_LV - FUSE_LV) + ' 桌' : cu.area + ' · 第 ' + (ci + 1) + ' / 8 卷') + '</span></div>';
-  CHAINS.forEach((ch, k)=>{
-    const names = [1, 2, 3, 4].map(t => cname(k, t));
+  const cur = cuisineIdx(S.level);
+  if(recipeTab === null) recipeTab = cur;
+  if(recipeTab !== -1 && !cuUnlocked(recipeTab)) recipeTab = cur;
+  if(recipeTab === -1 && !fuseUnlocked()) recipeTab = cur;
+
+  const fus = recipeTab === -1;
+  const L = fus ? Math.max(FUSE_LV + 1, Math.min(LAST_LV, recipeMaxLv())) : (recipeTab * SEC_LV + 1);
+  const cu = fus ? null : CUISINES[recipeTab];
+
+  let h = '<div class="cutabs">';
+  CUISINES.forEach(function(c, i){
+    const ok = cuUnlocked(i), on = (i === recipeTab);
+    h += '<button class="cutab ' + (on ? 'on ' : '') + (ok ? '' : 'lock') +
+      '" data-act="rectab" data-cu="' + i + '">' + c.name + (ok ? '' : '<i>·锁</i>') + '</button>';
+  });
+  h += '<button class="cutab ' + (fus ? 'on ' : '') + (fuseUnlocked() ? '' : 'lock') +
+    '" data-act="rectab" data-cu="-1">合<i>' + (fuseUnlocked() ? '' : '锁') + '</i></button>';
+  h += '</div>';
+
+  const head = fus
+    ? { full:'融汇贯通', sub:'八系合流 · 第 ' + Math.max(1, L - FUSE_LV) + ' / ' + (LAST_LV - FUSE_LV) + ' 桌' }
+    : { full: cu.full, sub: cu.area + ' · 第 ' + (recipeTab + 1) + ' / 8 卷' };
+  h += '<div class="cuhd"><b>' + head.full + '</b><span>' + head.sub + '</span></div>';
+
+  if(!fus && !cuUnlocked(recipeTab)){
+    h += '<p class="sub" style="text-align:left;letter-spacing:0;line-height:1.8">这份菜谱还没到。</p>';
+    return h;
+  }
+
+  CHAINS.forEach(function(ch, k){
+    const names = [1, 2, 3, 4].map(function(t){ return cname(k, t, L); });
     h += '<div class="recipeline">';
     h += '<div class="rl-top"><b>' + names[3] + '</b><span>' + names.join(' → ') + '</span></div>';
     h += '<div class="rsteps">';
-    names.forEach((n, i)=>{
-      h += '<div class="rstep"><img src="' + cartURL(k, i + 1) + '" alt=""><span>' + n + '</span></div>';
+    names.forEach(function(n, i){
+      h += '<div class="rstep"><img src="' + cartURL(k, i + 1, L) + '" alt=""><span>' + n + '</span></div>';
       if(i < 3) h += '<div class="rarrow">→</div>';
     });
     h += '</div></div>';
   });
+
   h += '<p class="sub" style="text-align:left;letter-spacing:0;line-height:1.7;margin-top:8px">' +
-    (fu
-      ? '八系走完，开始融汇贯通：六条链各取自一家，每五桌换一遍组合，共六十桌。'
-      : '每 30 桌换一卷：苏 → 鲁 → 川 → 粤 → 闽 → 浙 → 湘 → 徽，八系二百四十桌，再融汇贯通六十桌，满三百桌师傅回来验收。') +
-    '上面这一卷是当前菜系的 6 道招牌，配方形状不变，菜名和席面跟着菜系走。</p>';
+    (fus
+      ? '八系走完，开始融汇贯通：六条链各取自一家，每五桌换一遍组合，共六十桌。上面是当前这一桌的组合。'
+      : '点上面的字可以翻菜谱：走过的菜系随时回看，还没走到的那几卷得先做够桌数才开得了。') +
+    '</p>';
   return h;
 }
 
@@ -4742,7 +4781,7 @@ function pageHelp(){
   h += '<li><b>宴会</b>：每卷末（第 30 桌）送来一张赴宴帖。点开先看帖，再花 60 秒给三只猫选装（可以点系列筛着挑），选完按衣装分、同系列、应景算出服装加成（最高 +60%）；旗手鼠把门，穿得体面才进得去。</li>';
   h += '<li><b>开席</b>：入席后 80 秒，棋盘上摆的全是四级的满级菜，三只猫各点一条链，交一道算 20 枚；散席时再乘上服装加成和收藏加成。</li>';
   h += '</ul>';
-  h += '<div class="hr"></div><p class="sub" style="text-align:left;letter-spacing:0;margin:2px 0 7px">备货图鉴 · 六条线，每条四级</p>';
+  h += '<div class="hr"></div><p class="sub" style="text-align:left;letter-spacing:0;margin:2px 0 7px">备货图鉴 · 挑一卷翻菜谱</p>';
   h += recipeHTML();
   h += '<ul class="rules" style="margin-top:8px">';
   h += '<li>同一关里每只猫只要它头顶气泡上的菜，交满它自己的份额就换下一张单。</li>';
@@ -4847,6 +4886,15 @@ function handleAct(el){
       return;
     }
     stock(); return;
+  }
+  if(act === 'rectab'){
+    const i = +el.dataset.cu;
+    if(i === -1 && !fuseUnlocked()){ toast('八系都走完，才看得到融汇的菜谱'); return; }
+    if(i >= 0 && !cuUnlocked(i)){ toast('第 ' + (i * SEC_LV + 1) + ' 桌之后，才看得到这份菜谱'); return; }
+    recipeTab = i; pageHelp();
+    const tb = els.sheet.querySelector('.cutabs');
+    if(tb) els.sheet.scrollTop = Math.max(0, tb.offsetTop - 70);   // 翻完停在菜谱上，别弹回顶部
+    return;
   }
   if(act === 'feedback'){ pageFeedback(); return; }
   if(act === 'fbstar'){ fbStar = +el.dataset.n; pageFeedback(); return; }
