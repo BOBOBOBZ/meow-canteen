@@ -20,7 +20,7 @@ body{
   color:var(--ink); background:#f3e3c9; overflow-x:hidden;
 }
 body::before{content:"";position:fixed;inset:0;z-index:-2;
-  background:url("https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EIGnbFuqio8AdAxfKlWcNLGnnVh") center/cover no-repeat;}
+  background:url("img/splash.webp") center/cover no-repeat;}
 body::after{content:"";position:fixed;inset:0;z-index:-1;
   background:radial-gradient(125% 95% at 50% 0%,rgba(255,246,224,.44),rgba(252,230,192,.86) 60%,rgba(247,220,179,.95));}
 
@@ -1013,11 +1013,6 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 .dogsheet .btn{margin-top:4px;width:100%}
 
 </style>
-<link rel="preconnect" href="https://media.doubao.com" crossorigin>
-<link rel="preload" as="image" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QVQ5bW78CoOtu0xaHtIc9Hh1ngd">
-<link rel="preload" as="image" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EEdabv17voutUsxRv6AcSbLTnSb">
-<link rel="preload" as="image" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/W8BRbAvxMoaHkGxJvcUcqIYanEf">
-<link rel="preload" as="image" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EIGnbFuqio8AdAxfKlWcNLGnnVh">
 </head>
 <body>
 <div class="app">
@@ -1079,41 +1074,28 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 
 <script>
 /* ===================== 素材 ===================== */
-const CDN = 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/';
+/* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
-  fb1: CDN + 'MaNDbLJ6loFtTjxsEGFcK1D7nYd', fb2: CDN + 'TdYDbL1ODoDZWixCyrcc3GTMn0f',
-  fb3: CDN + 'H71BbTwnWouZG2xCptechSfsnFc', fb4: CDN + 'Z9ZRbFjbro3OEKxFwlgckLm9nJc',
-  fb5: CDN + 'Is3fbJe1nomfwixXeEOcOe4dn3g', fb6: CDN + 'TBgubWt4QoJ3QfxaJhOcFmc4nOd',
-  roombg: CDN + 'GT0ZbL7OxoxtPzxt95cc8qvnnkc',
-  rb_night: CDN + 'KvXGb9D0Yo0EbNx69s0chbQQnVr',
-  ktnight: 'https://aka.doubaocdn.com/s/0xVhD4CkVT',
-  dogdoor: 'https://aka.doubaocdn.com/s/YV0sfxLoGb',
-  chap1: 'https://aka.doubaocdn.com/s/o7xWMrjnVU',
-  chap2: 'https://aka.doubaocdn.com/s/inVh89zvme',
-  chap3: 'https://aka.doubaocdn.com/s/1KgWFcMCTD',
-  chap4: 'https://aka.doubaocdn.com/s/vNIVu4lyn2',
-  chap5: 'https://aka.doubaocdn.com/s/GAeM2VY6Qq',
-  chap6: 'https://aka.doubaocdn.com/s/daTjvYQvHg',
-  chap7: 'https://aka.doubaocdn.com/s/ek9oGSkKpR',
-  chap8: 'https://aka.doubaocdn.com/s/aWyCIFUCyC',
-  rb_forest: CDN + 'SwGqbOlUfoHqbIxYUXKcabFonM9',
-  f1: CDN + 'JrCibeaZsoTVH0xTcRWceGI0nqf', f2: CDN + 'YsOhbPcL5oL7Aixm9YvcxLpUnpc',
-  f3: CDN + 'DAYXbLaRioTiYmxEgcLcbxIZnqe', f4: CDN + 'WNnGbcagloBrGJxqzu7czChznXu',
-  m1: CDN + 'JzUqbeAlgoQqhYxSsFTc6jjBn1f', m2: CDN + 'TPXub7iWJoGlrzxg17vcYLGcngc',
-  m3: CDN + 'RQiGbM8dXoT9YFx3CzjcLHkSnFc', m4: CDN + 'OeLCbowr9oIyWIxR9X7cDgMDnzg',
-  k1: CDN + 'W9CbbzfbQoBXHdxrb8VcbEQanec', k2: CDN + 'Sttwb8h92orbJExSUwecvbC3nAh',
-  k3: CDN + 'RVbZbiXypoQMA3xviQNcJSRynHe', k4: CDN + 'UN86bYWjmoavw5xCBhVckLPpnHh',
-  n1: CDN + 'KmFpblHmmodGYAxgdKzcpUxon7S', n2: CDN + 'DJFEbAlm2o6CapxCYPEcYiiNnTh',
-  n3: CDN + 'G7T2brQqEofuhBxjlO7cSRoonqg', n4: CDN + 'QxYGb4yZBofWXix076Mc90ZinCd',
-  t1: CDN + 'E5Y2b2l7Io3RwzxcRKRc410Lnkh', t2: CDN + 'NCJhbouOioLIFQx3nqSc3Q8nnEb',
-  t3: CDN + 'SoAfbwmfdo2HmixSImpcIy6snld', t4: CDN + 'AYXrbfYqnoSwK6xVlvOckzLsnyh',
-  w1: CDN + 'PCYibuR9ioEVuAxcyp5cs8hNnSg', w2: CDN + 'Ol81bCYsdo9fKDxZ5Wwc6erondg',
-  w3: CDN + 'UwcIbhltGoQyJ3x6crPc2JxXnmc', w4: CDN + 'J7zdbUns1o0We4xaZxhc2pCFnab',
-  q1: CDN + 'Uw5wbR0wOopLiPxdeeTce9Zcnmb', q2: CDN + 'IxfebP232omlcwxDj7rco1dRnec',
-  q3: CDN + 'HaGfbyE2co2YcZxtPLhcvLnHnEe', q4: CDN + 'BxXCblZ2Yo3fwWxmFsoc2cezn6g',
-  q5: CDN + 'YNyAbrll0oHrWcxE7DLcm1fanLc', q6: CDN + 'TdjbbrcNdoep7pxCGEecDlhVngo',
-  cat1: CDN + 'RaIBbsC8DoueFoxecz9cRn7CnKd', cat2: CDN + 'GL3ubZtBBo35s4x6yJCcrEhPnee', cat3: CDN + 'ZQusb9ukvokh0OxVWQ7cbTq5nfh', cat4: CDN + 'B6OwbiU98o1QZKxDFaLcZl7Dn2c', cat5: CDN + 'GYzSbxD1voUzIQxr4yucFlISn4d', cat6: CDN + 'MBN0blQxeoT3VZxvLVfc3ExAnhb', mouse1: CDN + 'HJdlblUHDo6AvJxGD1ncwsFrnHg', mouse2: CDN + 'MpoAb3RjboCm0sx9kiWca9BgnZe',
-  dog1: 'https://aka.doubaocdn.com/s/Or5GfgjaSN', dog2: 'https://aka.doubaocdn.com/s/USfMDtVcB5'
+  fb1:'img/fb1.webp', fb2:'img/fb2.webp', fb3:'img/fb3.webp',
+  fb4:'img/fb4.webp', fb5:'img/fb5.webp', fb6:'img/fb6.webp',
+  roombg:'img/roombg.webp', rb_night:'img/rb_night.webp', rb_forest:'img/rb_forest.webp',
+  f1:'img/f1.webp', f2:'img/f2.webp', f3:'img/f3.webp',
+  f4:'img/f4.webp', m1:'img/m1.webp', m2:'img/m2.webp',
+  m3:'img/m3.webp', m4:'img/m4.webp', k1:'img/k1.webp',
+  k2:'img/k2.webp', k3:'img/k3.webp', k4:'img/k4.webp',
+  n1:'img/n1.webp', n2:'img/n2.webp', n3:'img/n3.webp',
+  n4:'img/n4.webp', t1:'img/t1.webp', t2:'img/t2.webp',
+  t3:'img/t3.webp', t4:'img/t4.webp', w1:'img/w1.webp',
+  w2:'img/w2.webp', w3:'img/w3.webp', w4:'img/w4.webp',
+  q1:'img/q1.webp', q2:'img/q2.webp', q3:'img/q3.webp',
+  q4:'img/q4.webp', q5:'img/q5.webp', q6:'img/q6.webp',
+  cat1:'img/cat1.webp', cat2:'img/cat2.webp', cat3:'img/cat3.webp',
+  cat4:'img/cat4.webp', cat5:'img/cat5.webp', cat6:'img/cat6.webp',
+  mouse1:'img/mouse1.webp', mouse2:'img/mouse2.webp', ktnight:'img/ktnight.webp',
+  dogdoor:'img/dogdoor.webp', chap1:'img/chap1.webp', chap2:'img/chap2.webp',
+  chap3:'img/chap3.webp', chap4:'img/chap4.webp', chap5:'img/chap5.webp',
+  chap6:'img/chap6.webp', chap7:'img/chap7.webp', chap8:'img/chap8.webp',
+  dog1:'img/dog1.webp', dog2:'img/dog2.webp'
 };
 
 /* ===================== 食物链：6 链 × 4 级 ===================== */
@@ -1189,71 +1171,71 @@ const CUISINES = [
 ];
 /* 各菜系专属食材图（按 6 条链 × 4 级）。
    没配图的菜系自动回落到原来的 24 张占位图。 */
-const CU_CDN = 'https://aka.doubaocdn.com/s/';
+const CU_CDN = 'img/dish/';
 const CU_ART = {
   su: [
-    ['yzKXMu2Bnq','T7qjyMLc2R','xVr0W2ixyI','CyHxf3Oh6X'],   /* 活鳜鱼 → 拆骨鳜鱼 → 松鼠鳜鱼 → 松鼠鳜鱼大拼 */
-    ['wobaxpRdyz','N1cOvBzHYv','8cPhySUl8h','YxZaJwgspD'],   /* 嫩鸭 → 盐水鸭 → 金陵烤鸭 → 八宝葫芦鸭 */
-    ['2QgyVgGY3y','xO85uryg85','dOd9UifCC8','qV09mVgXYX'],   /* 小鲫鱼 → 奶白鲫鱼汤 → 莼菜银鱼羹 → 莼鲈之思 */
-    ['FO8sUVAVhN','hisO46dVkn','iWdpty4in4','IehFGTkdXG'],   /* 嫩水芹 → 清炒水芹 → 开洋干丝 → 大煮干丝 */
-    ['GJIbmNqU8p','raehNocVz9','teLURJyKSI','DFeoV2VTSo'],   /* 面粉 → 油酥面团 → 苏式鲜肉月饼 → 苏式月饼礼盒 */
-    ['47Jo9tBBdb','hED0feeKHJ','Wz1Vdgl9V6','1f2sJAUN7V']    /* 干细面 → 头汤面 → 枫镇大肉面 → 苏式汤面大碗 */
+    ['su_0_1.webp','su_0_2.webp','su_0_3.webp','su_0_4.webp'],   /* 活鳜鱼 → 拆骨鳜鱼 → 松鼠鳜鱼 → 松鼠鳜鱼大拼 */
+    ['su_1_1.webp','su_1_2.webp','su_1_3.webp','su_1_4.webp'],   /* 嫩鸭 → 盐水鸭 → 金陵烤鸭 → 八宝葫芦鸭 */
+    ['su_2_1.webp','su_2_2.webp','su_2_3.webp','su_2_4.webp'],   /* 小鲫鱼 → 奶白鲫鱼汤 → 莼菜银鱼羹 → 莼鲈之思 */
+    ['su_3_1.webp','su_3_2.webp','su_3_3.webp','su_3_4.webp'],   /* 嫩水芹 → 清炒水芹 → 开洋干丝 → 大煮干丝 */
+    ['su_4_1.webp','su_4_2.webp','su_4_3.webp','su_4_4.webp'],   /* 面粉 → 油酥面团 → 苏式鲜肉月饼 → 苏式月饼礼盒 */
+    ['su_5_1.webp','su_5_2.webp','su_5_3.webp','su_5_4.webp']    /* 干细面 → 头汤面 → 枫镇大肉面 → 苏式汤面大碗 */
   ],
   lu: [
-    ['8UVBY6N0bl','pK8kwcKxCF','dgW8ALIXn7','KvpQFjtqO9'],   /* 活海参 → 泡发海参 → 海参下锅 → 葱烧海参 */
-    ['7gMzgO7KY8','VPoNSYAUTT','8eiq3DgVfQ','kbTK4KCLQP'],   /* 猪大肠 → 焯洗大肠 → 糖色大肠 → 九转大肠 */
-    ['JUotFVklom','fSIgVJMzZH','Ft6iY4iXK6','ukucE0qdXL'],   /* 活鲤鱼 → 改刀鲤鱼 → 挂糊鲤鱼 → 糖醋鲤鱼 */
-    ['utJT2fH5ZX','qRsl555Oen','iyQ0o9d62Q','RTDS5VW0eI'],   /* 青虾 → 剪须开背 → 煎虾 → 油焖大虾 */
-    ['cjtqPnfLd2','odU2IOig5j','IhZ27rKfOj','UOj0VwdUzB'],   /* 整鸡 → 抹蜜整鸡 → 老汤卤鸡 → 德州扒鸡 */
-    ['hYt9cEyRw7','3odDEJojp1','lMfWsoyJmW','ub6hBn8V5c'],   /* 面粉 → 戗面面团 → 捏出花样 → 花饽饽 */
+    ['lu_0_1.webp','lu_0_2.webp','lu_0_3.webp','lu_0_4.webp'],   /* 活海参 → 泡发海参 → 海参下锅 → 葱烧海参 */
+    ['lu_1_1.webp','lu_1_2.webp','lu_1_3.webp','lu_1_4.webp'],   /* 猪大肠 → 焯洗大肠 → 糖色大肠 → 九转大肠 */
+    ['lu_2_1.webp','lu_2_2.webp','lu_2_3.webp','lu_2_4.webp'],   /* 活鲤鱼 → 改刀鲤鱼 → 挂糊鲤鱼 → 糖醋鲤鱼 */
+    ['lu_3_1.webp','lu_3_2.webp','lu_3_3.webp','lu_3_4.webp'],   /* 青虾 → 剪须开背 → 煎虾 → 油焖大虾 */
+    ['lu_4_1.webp','lu_4_2.webp','lu_4_3.webp','lu_4_4.webp'],   /* 整鸡 → 抹蜜整鸡 → 老汤卤鸡 → 德州扒鸡 */
+    ['lu_5_1.webp','lu_5_2.webp','lu_5_3.webp','lu_5_4.webp'],   /* 面粉 → 戗面面团 → 捏出花样 → 花饽饽 */
   ],
   chuan: [
-    ['ewlGDlSOr1','GlgRcbZ8md','jDv6JRazOC','TInKvQPIVN'],   /* 黄豆 → 磨好的豆浆 → 嫩豆腐 → 麻婆豆腐 */
-    ['g6amgjfUVx','Oh3lEfbbU6','I8SbgzLaKs','U0OYZoLpEo'],   /* 五花肉 → 煮好的白肉 → 切薄片 → 回锅肉 */
-    ['condPDz8Uv','0ZFkEhxcWN','96FSbDsKJ4','GiGRvJMk4R'],   /* 鸡腿肉 → 切丁上浆 → 炸好的鸡丁 → 宫保鸡丁 */
-    ['BP7383p0V3','CQXXdXn4Dc','IAeRBY7yAD','hAMMrDvUJV'],   /* 草鱼 → 片好的鱼片 → 上浆鱼片 → 水煮鱼 */
-    ['xyoURyZUKb','sYATpmZU5e','Id65Fc8pn6','7RZ9iRHf3t'],   /* 牛腱子 → 卤好的牛肉 → 牛肉薄片 → 夫妻肺片 */
-    ['gMU3I3urYA','GHwNIH6NwR','GUhc3lnp3d','tcvRSZckR7'],   /* 鸭血 → 鸭血毛肚 → 红汤锅底 → 毛血旺 */
+    ['chuan_0_1.webp','chuan_0_2.webp','chuan_0_3.webp','chuan_0_4.webp'],   /* 黄豆 → 磨好的豆浆 → 嫩豆腐 → 麻婆豆腐 */
+    ['chuan_1_1.webp','chuan_1_2.webp','chuan_1_3.webp','chuan_1_4.webp'],   /* 五花肉 → 煮好的白肉 → 切薄片 → 回锅肉 */
+    ['chuan_2_1.webp','chuan_2_2.webp','chuan_2_3.webp','chuan_2_4.webp'],   /* 鸡腿肉 → 切丁上浆 → 炸好的鸡丁 → 宫保鸡丁 */
+    ['chuan_3_1.webp','chuan_3_2.webp','chuan_3_3.webp','chuan_3_4.webp'],   /* 草鱼 → 片好的鱼片 → 上浆鱼片 → 水煮鱼 */
+    ['chuan_4_1.webp','chuan_4_2.webp','chuan_4_3.webp','chuan_4_4.webp'],   /* 牛腱子 → 卤好的牛肉 → 牛肉薄片 → 夫妻肺片 */
+    ['chuan_5_1.webp','chuan_5_2.webp','chuan_5_3.webp','chuan_5_4.webp'],   /* 鸭血 → 鸭血毛肚 → 红汤锅底 → 毛血旺 */
   ],
   yue: [
-    ['7jnvayehdf','DzfvxRsZec','ytYWSj8THe','mbsC2FV3AP'],   /* 三黄鸡 → 浸熟的鸡 → 斩件摆盘 → 白切鸡 */
-    ['tcH4vXtQh5','iSdV9GSOnG','Z4rVUCxfEy','wKVXwCm16g'],   /* 光鹅 → 上皮水 → 挂炉烧鹅 → 深井烧鹅 */
-    ['FwOx77ViZM','MXSRfauDDV','MYMFPQb3Rm','UB4vGmGzhO'],   /* 鲜虾 → 虾仁 → 虾馅 → 水晶虾饺 */
-    ['IgptyDU213','oTWhZLvsV8','AUxpS3A67S','Edbx3KGsVV'],   /* 石斑鱼 → 改刀石斑 → 铺姜葱 → 清蒸石斑 */
-    ['voVOn2u0oM','W4qTWHfsvg','Mv5ULB9PLR','UUKpAQDW4L'],   /* 梅头肉 → 腌好的叉烧 → 烤好的叉烧 → 蜜汁叉烧 */
-    ['5R8hY70W8J','sTJ8ljvtMN','zmNVmlWON0','3GUXjSlrIE'],   /* 煲汤料 → 焯水汤料 → 砂锅慢煲 → 老火靓汤 */
+    ['yue_0_1.webp','yue_0_2.webp','yue_0_3.webp','yue_0_4.webp'],   /* 三黄鸡 → 浸熟的鸡 → 斩件摆盘 → 白切鸡 */
+    ['yue_1_1.webp','yue_1_2.webp','yue_1_3.webp','yue_1_4.webp'],   /* 光鹅 → 上皮水 → 挂炉烧鹅 → 深井烧鹅 */
+    ['yue_2_1.webp','yue_2_2.webp','yue_2_3.webp','yue_2_4.webp'],   /* 鲜虾 → 虾仁 → 虾馅 → 水晶虾饺 */
+    ['yue_3_1.webp','yue_3_2.webp','yue_3_3.webp','yue_3_4.webp'],   /* 石斑鱼 → 改刀石斑 → 铺姜葱 → 清蒸石斑 */
+    ['yue_4_1.webp','yue_4_2.webp','yue_4_3.webp','yue_4_4.webp'],   /* 梅头肉 → 腌好的叉烧 → 烤好的叉烧 → 蜜汁叉烧 */
+    ['yue_5_1.webp','yue_5_2.webp','yue_5_3.webp','yue_5_4.webp'],   /* 煲汤料 → 焯水汤料 → 砂锅慢煲 → 老火靓汤 */
   ],
   min: [
-    ['RUXWP4Db4s','A718FYtm9s','8WgdSiuGns','iqgRJLJFXp'],   /* 高汤 → 发好的海味 → 入坛分层 → 佛跳墙 */
-    ['zx42pQvK8A','CsVSOZCcT6','awUv8O8aUI','yWxmrTZU5U'],   /* 鲜海蛎 → 海蛎糊 → 下锅摊开 → 海蛎煎 */
-    ['m8oBaKJcDf','CCVMwMVkBU','bEzH3TlKLs','ZEh6Db4II2'],   /* 鲜鱼肉 → 打成鱼蓉 → 包入肉馅 → 福州鱼丸汤 */
-    ['hg7eyLBOqo','pIQsoCYYTV','6hdzUNY5RQ','WwrTTKDuIt'],   /* 猪里脊 → 切花刀 → 裹粉炸块 → 荔枝肉 */
-    ['FHSpcqoTQi','VNw5sH1UIR','RZWCTkcs7P','e2Fagtbtl4'],   /* 精肉 → 捶成肉泥 → 擀成燕皮 → 太平燕 */
-    ['0zgwzPLSnr','z6bIFHpwBU','8CEz2V3jnn','RWmY6dctRn'],   /* 碱水面 → 沙茶酱 → 熬沙茶汤 → 沙茶面 */
+    ['min_0_1.webp','min_0_2.webp','min_0_3.webp','min_0_4.webp'],   /* 高汤 → 发好的海味 → 入坛分层 → 佛跳墙 */
+    ['min_1_1.webp','min_1_2.webp','min_1_3.webp','min_1_4.webp'],   /* 鲜海蛎 → 海蛎糊 → 下锅摊开 → 海蛎煎 */
+    ['min_2_1.webp','min_2_2.webp','min_2_3.webp','min_2_4.webp'],   /* 鲜鱼肉 → 打成鱼蓉 → 包入肉馅 → 福州鱼丸汤 */
+    ['min_3_1.webp','min_3_2.webp','min_3_3.webp','min_3_4.webp'],   /* 猪里脊 → 切花刀 → 裹粉炸块 → 荔枝肉 */
+    ['min_4_1.webp','min_4_2.webp','min_4_3.webp','min_4_4.webp'],   /* 精肉 → 捶成肉泥 → 擀成燕皮 → 太平燕 */
+    ['min_5_1.webp','min_5_2.webp','min_5_3.webp','min_5_4.webp'],   /* 碱水面 → 沙茶酱 → 熬沙茶汤 → 沙茶面 */
   ],
   zhe: [
-    ['XKwAeYmmbx','SZ4TA1tjEc','TU7BUCsVyB','99BXafwCxt'],   /* 活草鱼 → 剖好的鱼 → 汆熟的鱼 → 西湖醋鱼 */
-    ['0jcrFutCUk','A3PGJRw09X','ZithW6OEOi','CuFCr9X8qY'],   /* 带皮五花肉 → 焯好的方块 → 黄酒慢炖 → 东坡肉 */
-    ['679yT8b8e1','FhnTd4du2R','XrvOikXuIu','hyRVgPFd1h'],   /* 河虾 → 虾仁 → 泡上龙井 → 龙井虾仁 */
-    ['s2qjpdjsjp','vQz6qYfLBq','hpn8xoVMtN','mJgRdJMNvO'],   /* 鲈鱼 → 蒸熟拆肉 → 鱼羹汤底 → 宋嫂鱼羹 */
-    ['8sk56eMXfU','3tAWYaV4FU','n9ZFvdV6fl','l0naMIafWQ'],   /* 嫩鸡 → 荷叶包裹 → 泥壳封好 → 叫花鸡 */
-    ['lhvCPPbEf1','ftgOZuIt8V','hTSipV2YFJ','3enA7WtWcO'],   /* 豆腐皮 → 卷成筒状 → 切段下锅 → 干炸响铃 */
+    ['zhe_0_1.webp','zhe_0_2.webp','zhe_0_3.webp','zhe_0_4.webp'],   /* 活草鱼 → 剖好的鱼 → 汆熟的鱼 → 西湖醋鱼 */
+    ['zhe_1_1.webp','zhe_1_2.webp','zhe_1_3.webp','zhe_1_4.webp'],   /* 带皮五花肉 → 焯好的方块 → 黄酒慢炖 → 东坡肉 */
+    ['zhe_2_1.webp','zhe_2_2.webp','zhe_2_3.webp','zhe_2_4.webp'],   /* 河虾 → 虾仁 → 泡上龙井 → 龙井虾仁 */
+    ['zhe_3_1.webp','zhe_3_2.webp','zhe_3_3.webp','zhe_3_4.webp'],   /* 鲈鱼 → 蒸熟拆肉 → 鱼羹汤底 → 宋嫂鱼羹 */
+    ['zhe_4_1.webp','zhe_4_2.webp','zhe_4_3.webp','zhe_4_4.webp'],   /* 嫩鸡 → 荷叶包裹 → 泥壳封好 → 叫花鸡 */
+    ['zhe_5_1.webp','zhe_5_2.webp','zhe_5_3.webp','zhe_5_4.webp'],   /* 豆腐皮 → 卷成筒状 → 切段下锅 → 干炸响铃 */
   ],
   xiang: [
-    ['Z72DQZGarW','F3wzBVM3Hc','L7l89PUufz','BWxcPcRHCR'],   /* 胖头鱼头 → 抹盐腌好 → 铺满剁椒 → 剁椒鱼头 */
-    ['uH5akAj6MZ','Sea7HLGhqz','lgKIDEmP3I','yUUDjKUaVW'],   /* 黄牛肉 → 切薄片 → 配小米辣 → 小炒黄牛肉 */
-    ['2ZB2EUOU3C','b2DzUeL3cH','EOrbsUIH2i','LbcGq6dzLE'],   /* 五花肉块 → 炒糖色 → 慢火烧透 → 毛氏红烧肉 */
-    ['huqdKLILOf','Ztjk3Qcb4K','vmP4Ud2Y48','ce1d6VUMqs'],   /* 小龙虾 → 剪头刷洗 → 爆炒红油 → 口味虾 */
-    ['fG2Ar6uOam','s9gKont0Wn','GViB23aYve','QUBmhJW0Xc'],   /* 白豆腐 → 泡进卤水 → 炸到起泡 → 长沙臭豆腐 */
-    ['DCHOtoGJjy','GtLD7NBFFX','uP0mhvAU73','5FX2hv8iTO'],   /* 腊肉 → 切片腊味 → 码碗上笼 → 腊味合蒸 */
+    ['xiang_0_1.webp','xiang_0_2.webp','xiang_0_3.webp','xiang_0_4.webp'],   /* 胖头鱼头 → 抹盐腌好 → 铺满剁椒 → 剁椒鱼头 */
+    ['xiang_1_1.webp','xiang_1_2.webp','xiang_1_3.webp','xiang_1_4.webp'],   /* 黄牛肉 → 切薄片 → 配小米辣 → 小炒黄牛肉 */
+    ['xiang_2_1.webp','xiang_2_2.webp','xiang_2_3.webp','xiang_2_4.webp'],   /* 五花肉块 → 炒糖色 → 慢火烧透 → 毛氏红烧肉 */
+    ['xiang_3_1.webp','xiang_3_2.webp','xiang_3_3.webp','xiang_3_4.webp'],   /* 小龙虾 → 剪头刷洗 → 爆炒红油 → 口味虾 */
+    ['xiang_4_1.webp','xiang_4_2.webp','xiang_4_3.webp','xiang_4_4.webp'],   /* 白豆腐 → 泡进卤水 → 炸到起泡 → 长沙臭豆腐 */
+    ['xiang_5_1.webp','xiang_5_2.webp','xiang_5_3.webp','xiang_5_4.webp'],   /* 腊肉 → 切片腊味 → 码碗上笼 → 腊味合蒸 */
   ],
   hui: [
-    ['sRbPnvTHOG','qPAM2V7LIe','UUe874k6EF','avu95QdrNq'],   /* 鳜鱼 → 抹盐入桶 → 腌出味道 → 臭鳜鱼 */
-    ['bVtA7ba4Ln','lN2lwtfvPO','x0qMDfXdQG','DvxaHV5KZU'],   /* 五花肉条 → 盐腌风干 → 上板蒸透 → 徽州刀板香 */
-    ['KqNzZDVSGT','feilbCq6H8','eyrgiZFbBZ','M3CmBsnC5a'],   /* 山笋 → 剥壳切段 → 火腿同炖 → 问政山笋 */
-    ['qy672VaHiH','UV18EXEybn','QELHGSvGXX','dRysHqBzUw'],   /* 干笋 → 铺锅分层 → 码上腊味 → 一品锅 */
-    ['BBpoHenocr','97sZj29lMi','PzscJmNwaJ','iLENViLXVh'],   /* 面粉 → 揉成面团 → 包入油酥 → 徽州烧饼 */
-    ['spCXdKG7Z9','AInnaVqWUa','Jh93racOGx','Tx1tbBl4hW']    /* 甲鱼 → 焯水去膜 → 配火腿块 → 火腿炖甲鱼 */
+    ['hui_0_1.webp','hui_0_2.webp','hui_0_3.webp','hui_0_4.webp'],   /* 鳜鱼 → 抹盐入桶 → 腌出味道 → 臭鳜鱼 */
+    ['hui_1_1.webp','hui_1_2.webp','hui_1_3.webp','hui_1_4.webp'],   /* 五花肉条 → 盐腌风干 → 上板蒸透 → 徽州刀板香 */
+    ['hui_2_1.webp','hui_2_2.webp','hui_2_3.webp','hui_2_4.webp'],   /* 山笋 → 剥壳切段 → 火腿同炖 → 问政山笋 */
+    ['hui_3_1.webp','hui_3_2.webp','hui_3_3.webp','hui_3_4.webp'],   /* 干笋 → 铺锅分层 → 码上腊味 → 一品锅 */
+    ['hui_4_1.webp','hui_4_2.webp','hui_4_3.webp','hui_4_4.webp'],   /* 面粉 → 揉成面团 → 包入油酥 → 徽州烧饼 */
+    ['hui_5_1.webp','hui_5_2.webp','hui_5_3.webp','hui_5_4.webp']    /* 甲鱼 → 焯水去膜 → 配火腿块 → 火腿炖甲鱼 */
   ]
 };
 /** 每系 30 关；300 关封顶（8 系 240 + 融汇贯通 60） */
@@ -4689,13 +4671,13 @@ function initIntro(){
     im.onerror = step;
     im.src = u;
   });
-  /* 素材必须全部到位才放行；只有网络彻底不动（25 秒）才应急放人 */
+  /* 素材都在本地，正常一两秒就绪；万一有文件缺失，10 秒应急放人，不让玩家卡在开门页 */
   setTimeout(()=>{
     if(!ready){
       if(tip) tip.textContent = '有几样食材没取到，先开门吧';
       enable();
     }
-  }, 25000);
+  }, 10000);
 
   if(go) go.addEventListener('click', goIntro);
 }
@@ -4753,6 +4735,17 @@ function boot(){
   refreshRewardDot();
   ['pointerdown','keydown'].forEach(ev=>window.addEventListener(ev, ()=>{}, {passive:true}));
 }
+/* 离线/缺图兜底：任何图片加载失败都换成占位小碟，不留破图、不阻塞玩法 */
+(function(){
+  var PH = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="16" fill="#f4e6cf"/><circle cx="40" cy="40" r="20" fill="#e6cba4"/><circle cx="40" cy="40" r="13" fill="#fdf6ea"/></svg>');
+  document.addEventListener('error', function(e){
+    var t = e.target;
+    if(!t || t.tagName !== 'IMG' || t.dataset.fb) return;
+    t.dataset.fb = '1';
+    t.src = PH;
+  }, true);
+})();
+
 boot();
 </script>
 </body>
