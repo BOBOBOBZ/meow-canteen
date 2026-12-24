@@ -459,6 +459,21 @@ body.fuse .stage{gap:6px}
 .gachawrap{display:flex;flex-direction:column;align-items:center;gap:10px}
 .gacharate{font-size:10.5px;color:#96795a;text-align:center;line-height:1.7;background:#fdf1d9;border-radius:12px;padding:6px 10px}
 .pity{font-size:11px;color:#8c7358}
+/* 每日时长奖励 */
+.dailybox{display:flex;flex-direction:column;gap:8px;width:100%;max-width:360px;margin:4px auto 0}
+.drow{display:flex;align-items:center;gap:10px;background:#fffdf8;border:1.5px solid #efe0c6;border-radius:14px;padding:8px 10px}
+.drow.done{background:#f6f2e6;border-color:#e6dbc4;opacity:.78}
+.dmi{flex:0 0 auto;width:40px;text-align:center;font-size:17px;font-weight:800;color:#b4632c;line-height:1.05}
+.dmi i{display:block;font-size:9px;font-style:normal;font-weight:600;color:#b08b62;margin-top:2px}
+.dmain{flex:1;min-width:0}
+.dtrack{position:relative;height:7px;border-radius:6px;background:#efe1c7;overflow:hidden}
+.dtrack i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#f0b45e,#e07a3c);transition:width .3s}
+.dtip{font-size:9.5px;color:#a08668;margin-top:4px;line-height:1.3}
+.dbtn{flex:0 0 auto;min-width:56px;height:30px;padding:0 8px;border-radius:10px;border:0;
+  background:linear-gradient(180deg,#f4a63f,#e0752c);color:#fff;font-size:11.5px;font-weight:800;
+  box-shadow:0 2px 0 #b8591b;cursor:pointer}
+.dbtn:disabled{background:#e7dbc6;color:#a8977d;box-shadow:none;cursor:default}
+.drow.done .dbtn{background:#dfd2bb;box-shadow:none}
 .reveal{perspective:800px;margin:6px 0}
 .rcard-big{width:190px;border-radius:22px;padding:8px;background:#fffdf8;border:3px solid #d9c6a8;text-align:center;animation:flip .55s ease}
 @keyframes flip{0%{transform:rotateY(90deg) scale(.8);opacity:0}100%{transform:rotateY(0) scale(1);opacity:1}}
@@ -1088,7 +1103,7 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
       <div class="chip"><span>关卡</span><b id="hudLevel">1</b></div>
       <div class="chip gold"><span>金币</span><b id="hudCoin">0</b></div>
       <div class="chip"><span>完美</span><b id="hudPerfect">0</b></div>
-      <button class="giftbtn" id="giftBtn" title="在线奖励"><span>礼</span><i class="gdot" id="giftDot" style="display:none"></i></button>
+      <button class="giftbtn" id="giftBtn" title="每日时长奖励"><span>时</span><i class="gdot" id="giftDot" style="display:none"></i></button>
       <button class="giftbtn" id="muteBtn" title="声音开关">音</button>
     </div>
   </header>
@@ -1389,8 +1404,14 @@ function fitBoard(){
   }
 }
 window.addEventListener('resize', function(){ fitBoard(); });
-const REWARD_STEP = 120;                         // 在线奖励：每 120 秒一档
-const REWARD_COIN = 10;                          // 每档金币
+/* 每日时长奖励：累计在线满档即可领，四档合计 2000 金币，次日零点重置 */
+const DAILY_TIERS = [
+  { min: 5,  coin: 200 },
+  { min: 10, coin: 400 },
+  { min: 30, coin: 600 },
+  { min: 60, coin: 800 }
+];
+const DAILY_TOTAL = DAILY_TIERS.reduce(function(a, b){ return a + b.coin; }, 0);
 
 /* ===================== 猫咪 ===================== */
 const CATS = [
@@ -1689,6 +1710,7 @@ function defaultState(){
     board:new Array(BCELLS).fill(null), spots:[], orders:[], slots:[],
     needed:3, done:0, timeLeft:0, timeTotal:0, started:false, ruined:false, pending:false,
     merges:0, playSec:0, claimed:0, dogCd:0, stockMiss:false,
+    daily:{ d:'', sec:0, got:[0,0,0,0] },
     dog:false, dogEats:0, dogFull:false, endless:false,
     cat:0, cats:CATS.map(function(){ return true; }),
     team:[0,1,2], wear:{}, feast:null,
@@ -1777,6 +1799,11 @@ function normalizeState(d){
   if(typeof out.pid !== 'string') out.pid = '';
   if(typeof out.nick !== 'string') out.nick = '';
   if(typeof out.mute !== 'boolean') out.mute = false;
+  /* 每日时长奖励：字段缺失或跨天，一律重建 */
+  if(!out.daily || typeof out.daily !== 'object') out.daily = { d:'', sec:0, got:[0,0,0,0] };
+  if(!Array.isArray(out.daily.got) || out.daily.got.length !== DAILY_TIERS.length) out.daily.got = DAILY_TIERS.map(function(){ return 0; });
+  out.daily.sec = Math.max(0, +out.daily.sec || 0);
+  out.daily.got = out.daily.got.map(function(v){ return v ? 1 : 0; });
   return out;
 }
 function load(){
@@ -2945,6 +2972,7 @@ function tick(){
   auDuck(els.modalLayer.classList.contains('on') || !!S.pending);
   if(isPaused()) return;
   S.playSec = (S.playSec || 0) + 0.1;
+  dailyTick(0.1);
   if(Math.random() < 0.06) refreshRewardDot();
   // 旺财的冷却不看有没有开局，一直往前走
   if((S.dogCd || 0) > 0){
@@ -4719,43 +4747,84 @@ function pageRoom(){
   openSheet('猫屋', '给自己的猫布置一间小屋', h);
 }
 
-/* ===================== 在线奖励 ===================== */
-function rewardReady(){
-  const got = Math.floor((S.playSec || 0) / REWARD_STEP);
-  return Math.max(0, got - (S.claimed || 0));
+/* ===================== 每日时长奖励 ===================== */
+let dayKeyCache = '', dayKeyAt = 0;
+function todayKey(){
+  const now = Date.now();
+  if(now - dayKeyAt < 5000) return dayKeyCache;
+  dayKeyAt = now;
+  const d = new Date(), p = function(n){ return String(n).padStart(2, '0'); };
+  dayKeyCache = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  return dayKeyCache;
+}
+/* 跨天就清零：时长、档位状态一起重置 */
+function dailyRoll(){
+  const k = todayKey();
+  if(!S.daily || typeof S.daily !== 'object' || S.daily.d !== k){
+    S.daily = { d:k, sec:0, got:DAILY_TIERS.map(function(){ return 0; }) };
+  }
+  if(!Array.isArray(S.daily.got) || S.daily.got.length !== DAILY_TIERS.length){
+    S.daily.got = DAILY_TIERS.map(function(){ return 0; });
+  }
+  return S.daily;
+}
+function dailyTick(dt){
+  const d = dailyRoll();
+  d.sec = (d.sec || 0) + dt;
+}
+function dailyReadyIdx(){
+  const d = dailyRoll(), sec = d.sec || 0, out = [];
+  DAILY_TIERS.forEach(function(t, i){ if(!d.got[i] && sec >= t.min * 60) out.push(i); });
+  return out;
+}
+function dailyClaimedCoin(){
+  const d = dailyRoll();
+  return DAILY_TIERS.reduce(function(a, t, i){ return a + (d.got[i] ? t.coin : 0); }, 0);
 }
 function refreshRewardDot(){
   const dot = document.getElementById('giftDot');
   if(!dot) return;
-  dot.style.display = rewardReady() > 0 ? '' : 'none';
+  dot.style.display = dailyReadyIdx().length ? '' : 'none';
 }
 function pageReward(){
-  const ready = rewardReady();
-  const sec = Math.floor(S.playSec || 0);
+  const d = dailyRoll();
+  const sec = Math.floor(d.sec || 0);
   const mm = Math.floor(sec / 60), ss = sec % 60;
-  const prog = (S.playSec || 0) % REWARD_STEP;
+  const got = dailyClaimedCoin();
   let h = '<div class="gachawrap">';
-  h += '<div class="gacharate">陪你坐着也算数：每在线 <b>2 分钟</b> 就能领 <b>' + REWARD_COIN + '</b> 金币，离线不计时。</div>';
-  h += '<div class="pity">本次在线：<b>' + mm + ' 分 ' + (ss < 10 ? '0' : '') + ss + ' 秒</b> ｜ 累计可领 ' + Math.floor((S.playSec||0)/REWARD_STEP) + ' 档 ｜ 已领 ' + (S.claimed||0) + ' 档</div>';
-  h += '<div style="margin:14px auto;max-width:320px">';
-  h += '<div class="track" style="height:10px"><i style="width:' + Math.round(prog / REWARD_STEP * 100) + '%"></i></div>';
-  h += '<div class="pity" style="margin-top:6px">下一档还需 ' + Math.ceil(REWARD_STEP - prog) + ' 秒</div>';
+  h += '<div class="gacharate">今天玩了多久就领多少：满 <b>5 / 10 / 30 / 60 分钟</b>各开一档，一天合计 <b>' + DAILY_TOTAL + '</b> 金币，零点重置。切后台或开着窗口不算。</div>';
+  h += '<div class="pity">今日已玩 <b>' + mm + ' 分 ' + (ss < 10 ? '0' : '') + ss + ' 秒</b> ｜ 已领 <b>' + got + '</b> / ' + DAILY_TOTAL + ' 金币</div>';
+  h += '<div class="dailybox">';
+  DAILY_TIERS.forEach(function(t, i){
+    const need = t.min * 60;
+    const ok = sec >= need, done = !!d.got[i];
+    const pct = done ? 100 : Math.min(100, Math.round(sec / need * 100));
+    const tip = done ? '已领取' : ok ? '可以领了' : '还差 ' + Math.ceil((need - sec) / 60) + ' 分钟';
+    h += '<div class="drow' + (done ? ' done' : '') + '">' +
+         '<div class="dmi">' + t.min + '<i>分钟</i></div>' +
+         '<div class="dmain"><div class="dtrack"><i style="width:' + pct + '%"></i></div>' +
+         '<div class="dtip">' + tip + '</div></div>' +
+         '<button class="dbtn" data-act="daily" data-i="' + i + '"' + (done || !ok ? ' disabled' : '') + '>' +
+         (done ? '已领' : t.coin + ' 币') + '</button></div>';
+  });
   h += '</div>';
-  h += '<div class="btnrow">';
-  if(ready > 0) h += '<button class="btn" data-act="claim">领取 ' + (ready * REWARD_COIN) + ' 金币</button>';
-  else h += '<button class="btn" disabled>再等一会儿</button>';
-  h += '<button class="btn ghostbtn" data-act="close">收下</button>';
-  h += '</div></div>';
-  openSheet('在线奖励', '挂着就有的那份小心意', h);
+  h += '<div class="btnrow" style="margin-top:6px"><button class="btn ghostbtn" data-act="close">收下</button></div>';
+  h += '</div>';
+  openSheet('每日时长', '陪你坐着也算数，一天 ' + DAILY_TOTAL + ' 金币', h);
 }
-function claimReward(){
-  const ready = rewardReady();
-  if(ready <= 0){ toast('还没有可以领的档位'); return; }
-  const gain = ready * REWARD_COIN;
-  S.claimed = (S.claimed || 0) + ready;
-  S.coins += gain;
+function claimDaily(i){
+  const d = dailyRoll();
+  const t = DAILY_TIERS[i];
+  if(!t){ return; }
+  if(d.got[i]){ toast('这一档已经领过了'); return; }
+  if((d.sec || 0) < t.min * 60){
+    toast('还差 ' + Math.ceil((t.min * 60 - (d.sec || 0)) / 60) + ' 分钟');
+    return;
+  }
+  d.got[i] = 1;
+  S.coins += t.coin;
   save(); renderHud(); refreshRewardDot();
-  toast('领到 ' + gain + ' 金币');
+  toast('领到 ' + t.coin + ' 金币');
   pageReward();
 }
 
@@ -5128,7 +5197,7 @@ function handleAct(el){
     if(els.modalLayer.classList.contains('on')) pageGacha();
     return;
   }
-  if(act === 'claim'){ claimReward(); return; }
+  if(act === 'daily'){ claimDaily(+el.dataset.i || 0); return; }
   if(act === 'furn'){ placeFurn(roomCat, el.dataset.fid); return; }
   if(act === 'bg'){ useBg(roomCat, el.dataset.bid); return; }
   if(act === 'savepg'){ openPage('save'); return; }
