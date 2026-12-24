@@ -77,6 +77,9 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .bico2{width:26px!important;height:26px!important;margin-left:-6px}
 .bico.done1{opacity:.32;filter:grayscale(.5)}
 .pairtip{display:block;font-style:normal;font-size:8.5px;color:#8c8378;letter-spacing:.3px;margin-top:1px}
+.crel{margin-top:4px;font-size:10.5px;color:#b08a5c;letter-spacing:.5px}
+.cstory{margin-top:6px;font-size:11.5px;line-height:1.65;color:#7d6650;background:rgba(255,248,236,.75);border-radius:8px;padding:7px 9px}
+.cstory.off{color:#b9a891;background:rgba(246,238,226,.7);letter-spacing:.5px}
 .crewcat.leave{animation:catLeave .7s forwards}
 .crewcat.enter{animation:catEnter .5s}
 @keyframes catLeave{to{opacity:0;transform:translateY(26px) scale(.82)}}
@@ -1301,17 +1304,35 @@ const REWARD_COIN = 10;                          // 每档金币
 /* ===================== 猫咪 ===================== */
 const CATS = [
   { id:'mikan', name:'橘团子', title:'掌勺', img:'q1',
-    desc:'圆脸橘猫，灶台前的定海神针，脾气有点倔但手稳。', unlock:'初始伙伴' },
+    desc:'圆脸橘猫，灶台前的定海神针，脾气有点倔但手稳。',
+    rel:'三花的丈夫 · 师傅最早喂的一只',
+    need:'通关第 1 关', ok:s=>s.st.cleared >= 1,
+    story:'师傅走的那年冬天，它在灶门口蹲了三天不肯走。它记得师傅吊高汤的手法，也记得师傅提起你父母时，把火关小了才开口。' },
   { id:'sock', name:'白袜', title:'跑堂', img:'q2',
-    desc:'全身乌黑、四只爪子雪白，走路一点声音都没有。', unlock:'初始伙伴' },
+    desc:'全身乌黑、四只爪子雪白，走路一点声音都没有。',
+    rel:'一线的同窝兄弟',
+    need:'累计上菜 30 单', ok:s=>s.st.orders >= 30,
+    story:'它跑堂的本事跟一个穿青布衫的女人学的。那女人只来过一次，点了两碗面，一碗没动就匆匆走了。它一直记得那碗面凉透的样子。' },
   { id:'line', name:'一线', title:'记账', img:'q3',
-    desc:'雪白身子、纯黑尾巴，眉心一道竖线，记性好得吓人。', unlock:'初始伙伴' },
+    desc:'雪白身子、纯黑尾巴，眉心一道竖线，记性好得吓人。',
+    rel:'白袜的同窝兄弟',
+    need:'通关第 10 关', ok:s=>s.st.cleared >= 10,
+    story:'账本第一页不是账，是师傅写的八个字：八系不散，人自会归。它每天都要翻到那一页，看一眼才安心。' },
   { id:'mike', name:'三花', title:'巧手', img:'q4',
-    desc:'三花小掌柜，拆箱理货都比别人快半拍。', unlock:'通关第 3 关' },
+    desc:'三花小掌柜，拆箱理货都比别人快半拍。',
+    rel:'橘团子的妻子 · 奶牛的二姐',
+    need:'赴宴 1 次', ok:s=>(s.st.feastServed || 0) >= 1,
+    story:'它管着店里所有的箱子。最底下一只木箱从不上锁，也从不打开。它说那是留给「该回来的人」的。' },
   { id:'milk', name:'奶牛', title:'腿脚', img:'q5',
-    desc:'黑白花的小跑腿，能在人群里钻来钻去。', unlock:'通关第 6 关' },
+    desc:'黑白花的小跑腿，能在人群里钻来钻去。',
+    rel:'三花的弟弟 · 橘团子的小舅子',
+    need:'累计上菜 200 单', ok:s=>s.st.orders >= 200,
+    story:'它跑得最快，十里八乡的传闻都是它带回来的。最近它听说，邻县有个会使双刀、做菜不带一丝烟火气的厨子。' },
   { id:'tabby', name:'狸花', title:'眼疾', img:'q6',
-    desc:'狸花猫，眼里揉不得沙子，也藏不住馋。', unlock:'通关第 9 关' }
+    desc:'狸花猫，眼里揉不得沙子，也藏不住馋。',
+    rel:'师傅在徽州救下的旧交',
+    need:'通关第 30 关', ok:s=>s.st.cleared >= 30,
+    story:'师傅当年在徽州把它从灶灰里抱出来。它左眼看不见，却闻得出菜里少了一味什么。它说，你父亲做菜也这样。' }
 ];
 
 /* ===================== 卡面皮肤 ===================== */
@@ -2902,7 +2923,19 @@ const PRO = [
           '<img src="' + IMG.q1 + '" alt=""><img src="' + IMG.q2 + '" alt=""><img src="' + IMG.q3 + '" alt="">' +
         '</div>';
     },
-    cap:['师傅把掌勺的勺子，交到三只猫手里。','这间镇尾小食堂快撑不住了——','能救它的，只有从师傅那儿学来的八大菜系。'],
+    cap:['师傅把掌勺的勺子塞进你手里：「店归你了。」','灶台边还蹲着他留下的三只猫——八系一样都别丢。'],
+    btn:'下一幕'
+  },
+  {
+    t:'序章 · 猫客',
+    stage:function(){
+      return '<div class="pbg" style="background-image:url(' + IMG.ktnight + ')"></div><div class="pvig"></div>' +
+        '<div class="pcats four">' +
+          '<img src="' + IMG.q1 + '" alt=""><img src="' + IMG.q2 + '" alt="">' +
+          '<img src="' + IMG.q3 + '" alt=""><img src="' + IMG.mouse1 + '" alt="">' +
+        '</div>';
+    },
+    cap:['你做的菜，人闻着平常，猫却排到了巷口。','街坊叫你「猫食厨子」——你也就认了。'],
     btn:'下一幕'
   },
   {
@@ -2910,9 +2943,9 @@ const PRO = [
     stage:function(){
       return '<div class="pbg" style="background-image:url(' + IMG.ktnight + ')"></div><div class="pvig"></div>' +
         '<div class="pnote">一系三十桌，八系二百四十桌。<br>再把八系合一，六十桌。<br>' +
-        '凑满三百桌，<br>我就回来验收你们的厨艺。<div class="sg">—— 老厨子</div></div>';
+        '凑满三百桌，我就回来。<br>你父母的事，我一并说给你听。<div class="sg">—— 老厨子</div></div>';
     },
-    cap:['老厨子天没亮就走了，灶台边压着这张字条。'],
+    cap:['老厨子天没亮就走了，灶台边压着这张字条。','字条最后一行，写的是你父母。'],
     btn:'下一幕'
   },
   {
@@ -2927,7 +2960,7 @@ const PRO = [
       h += '</div><div class="pratio">一系三十桌 · 八系二百四十桌 · 融汇贯通六十桌</div>';
       return h;
     },
-    cap:['苏鲁川粤闽浙湘徽，一系三十桌。','八系走完二百四十桌，再把八系合一，六十桌。','凑满三百桌，师傅回来验收。'],
+    cap:['苏鲁川粤闽浙湘徽，是你父母和师傅一起走过的八条路。','一系三十桌，八系二百四十桌，再把八系合一，六十桌。','三百桌一到，该回来的人就回来了。'],
     btn:'下一幕'
   },
   {
@@ -3014,7 +3047,7 @@ const DOGPRO = [
         '<div class="pdogbox gate"><img src="' + IMG.dog1 + '" alt=""></div>' +
         '<div class="pname">灶边 · 一条瘦小土狗</div>';
     },
-    cap:['最后一桌客人走了，门帘被拱开一条缝。','灯一照才看清——是条瘦得发抖的小土狗。'],
+    cap:['最后一桌猫客走了，门帘被拱开一条缝。','灯一照才看清——是条瘦得发抖的小土狗，一路闻着味来的。'],
     btn:'下一幕'
   },
   {
@@ -3039,7 +3072,7 @@ const DOGPRO = [
       return '<div class="pbg" style="background-image:url(' + IMG.dogdoor + ')"></div><div class="pvig"></div>' +
         '<div class="pplates">' + plates + '</div>';
     },
-    cap:['橘团子把当天没卖完的菜全端了出来。','反正搁到明天也是倒掉。'],
+    cap:['橘团子把当天没卖完的菜全端了出来。','「猫吃不掉的，狗总吃得掉。」'],
     btn:'下一幕'
   },
   {
@@ -3049,7 +3082,7 @@ const DOGPRO = [
         '<div class="pdogbox flat"><img src="' + IMG.dog2 + '" alt=""></div>' +
         '<div class="pstamp">旺 财</div>';
     },
-    cap:['它把最后一盘都舔干净了，翻着肚皮睡在灶边。','从此店里多一条尾巴，名叫旺财。'],
+    cap:['它把最后一盘都舔干净了，翻着肚皮睡在灶边。','从此店里多一条尾巴，名叫旺财——猫吃不完的，归它。'],
     btn:'让它看店'
   }
 ];
@@ -3103,28 +3136,28 @@ function adoptDog(){
 const CHAPS = [
   { title:'第二卷 · 鲁菜', name:'鲁菜 · 山东', k:'lu', store:'镇 尾 小 馆', bg:'chap1',
     cap1:['苏帮三十桌摆完，翻新的灶房挂上了新牌子。','从今天起，这儿叫「镇尾小馆」。'],
-    cap2:['鲁菜的火候比刀工更狠，高汤要吊足六个钟头。','一勺清汤，是一整天的耐心。'] },
+    cap2:['鲁菜讲火候，高汤要吊足六个钟头。','一线在账本边上添了一行：这手法，师傅教过两个人。'] },
   { title:'第三卷 · 川菜', name:'川菜 · 四川', k:'chuan', store:'镇 尾 饭 庄', bg:'chap2',
-    cap1:['小馆的桌子摆到了街上，等位的人排到巷口。','二层也支了起来，招牌换成「镇尾饭庄」。'],
-    cap2:['川菜的辣一进门就往鼻子里钻。','一勺红油下锅，整条街都知道你开张了。'] },
+    cap1:['桌子摆到了街上，等位的猫排到巷口。','二层也支了起来，招牌换成「镇尾饭庄」。'],
+    cap2:['川菜的辣一进门就往鼻子里钻。','有老客说，十年前也有个做川菜的，一勺红油能香半条街。'] },
   { title:'第四卷 · 粤菜', name:'粤菜 · 广东', k:'yue', store:'镇 尾 楼', bg:'chap3',
     cap1:['攒下的钱全砸在这座三层木楼上。','楼上楼下一起开火，「镇尾楼」立住了。'],
-    cap2:['粤菜只讲一个「鲜」字。','汤要吊足四个钟头，火不能大，也不能小。'] },
+    cap2:['粤菜只讲一个「鲜」字，汤要吊足四个钟头。','奶牛从邻县回来：有个厨子做菜不带一丝烟火气。'] },
   { title:'第五卷 · 闽菜', name:'闽菜 · 福建', k:'min', store:'镇 尾 雅 座', bg:'chap4',
-    cap1:['楼后隔出三间雅座，院里种了竹。','客人开始提前三天订位子。'],
-    cap2:['闽菜一坛佛跳墙，光备料就要三天。','慢，是这间院子里的规矩。'] },
+    cap1:['楼后隔出三间雅座，院里种了竹。','猫客开始提前三天订位子。'],
+    cap2:['闽菜一坛佛跳墙，光备料就要三天。','三花把最底下那只木箱擦了一遍，还是没打开。'] },
   { title:'第六卷 · 浙菜', name:'浙菜 · 浙江', k:'zhe', store:'镇 尾 河 房', bg:'chap5',
-    cap1:['馆子挪到了河边上，灯笼的影子落在水里。','乌篷船靠岸，客人踩着石阶就进来了。'],
-    cap2:['浙菜清清爽爽，一条鱼、一勺醋。','难的不是味道重，是分寸。'] },
+    cap1:['馆子挪到了河边上，灯笼的影子落在水里。','乌篷船靠岸，猫客踩着石阶就进来了。'],
+    cap2:['浙菜清清爽爽，一条鱼、一勺醋。','船家说，前些年有对夫妻在这住过一宿，走得急。'] },
   { title:'第七卷 · 湘菜', name:'湘菜 · 湖南', k:'xiang', store:'镇 尾 大 馆', bg:'chap6',
     cap1:['灶眼从三个加到七个，伙计请了四个。','门口四口大锅一起冒气，「镇尾大馆」满座。'],
-    cap2:['湘菜火气最盛。','辣椒下锅那一响，客人就开始咽口水。'] },
+    cap2:['湘菜火气最盛，辣椒下锅那一响，客人就开始咽口水。','狸花在门口站了一夜：有人来打听过这间店。'] },
   { title:'第八卷 · 徽菜', name:'徽菜 · 安徽', k:'hui', store:'镇 尾 会 馆', bg:'chap7',
     cap1:['镇上红白事都来订席，门前的石鼓都磨亮了。','「镇尾会馆」四个字，压得住场面。'],
-    cap2:['徽菜重油重色，一锅炖上半天。','味道沉，人也得沉得住气。'] },
+    cap2:['徽菜重油重色，一锅炖上半天。','狸花说，师傅当年就是在徽州把它从灶灰里抱出来的。'] },
   { title:'第九卷 · 融汇贯通', name:'八系合流 · 六十桌', k:null, store:'镇尾八仙楼', bg:'chap8',
-    cap1:['八系菜摆上同一张桌，八大菜系全学会了。','招牌换成「镇尾八仙楼」，就等师傅来验收。'],
-    cap2:['接下来六十桌不分菜系。','客人点什么，我们就得端得出什么。'] }
+    cap1:['八系菜摆上同一张桌，八大菜系全学会了。','招牌换成「镇尾八仙楼」，就等师傅来。'],
+    cap2:['接下来六十桌不分菜系，猫点什么就端什么。','三百桌一到，该说的都会说。'] }
 ];
 function chapScenes(ch){
   return [
@@ -3176,9 +3209,9 @@ const FINALE = [
     t:'三百桌 · 验收',
     stage:function(){
       return '<div class="pbg" style="background-image:url(' + IMG.chap8 + ')"></div><div class="pvig"></div>' +
-        '<div class="pnote">三百桌齐了。<br>苏鲁川粤闽浙湘徽，<br>八系菜我都尝过了。<br>火候、分寸、心气——都在。<div class="sg">—— 师傅</div></div>';
+        '<div class="pnote">三百桌齐了。<br>苏鲁川粤闽浙湘徽，<br>八系菜我都尝过了。<br>火候、分寸、心气——都在。<br>可还差一味。<div class="sg">—— 师傅</div></div>';
     },
-    cap:['师傅没说别的，只把灶上的火挑旺了一点。'],
+    cap:['你问差哪一味。','师傅把火挑旺了一点：差你自己那一味。'],
     btn:'下一幕'
   },
   {
@@ -3189,7 +3222,7 @@ const FINALE = [
           '<img src="' + IMG.q1 + '" alt=""><img src="' + IMG.q2 + '" alt=""><img src="' + IMG.q3 + '" alt="">' +
           '<img src="' + IMG.dog2 + '" alt=""></div>';
     },
-    cap:['灶上的火不灭，客人就还会来。','从一间小食堂起家，路还长。—— 镇尾小馆 · 未完待续'],
+    cap:['师傅终于说了：你父母没走远，他们还在追一本被人拆散的菜谱。','当年的「厨界风波」，到这会儿也没结。','「店先开着，剩下的路你自己走。」','—— 镇尾八仙楼 · 未完待续'],
     btn:'收工'
   }
 ];
@@ -3632,40 +3665,11 @@ function levelFail(){
   html += '<button class="btn ghostbtn" data-act="roster">换个猫上工</button>';
   html += '<button class="btn ghostbtn" data-act="retry">再试一次</button>';
   html += '</div>';
-  /* 差几件就砸在手里最气人：给一次花钱买 30 秒的机会（每关一次） */
-  if(!S.revive){
-    const fee = reviveFee(S.level);
-    const can = S.coins >= fee;
-    html += '<div class="btnrow res2btn" style="margin-top:8px">';
-    html += '<button class="btn' + (can ? '' : ' off') + '" data-act="revive"' + (can ? '' : ' disabled') + '>' +
-      (can ? ('再来 30 秒 · -' + fee + ' 金币') : ('还差 ' + (fee - S.coins) + ' 金币才能续时')) + '</button>';
-    html += '</div>';
-  }
   html += '<div class="res2foot"><span data-act="savepg">本地存档 · 备份与找回</span></div>';
   html += '</div>';
   openSheet('', '', html);
 }
 
-/* 续时费用：60 起，每 10 关 +20，封顶 300 */
-function reviveFee(L){ return Math.min(300, 60 + Math.floor((Math.max(1, L)) / 10) * 20); }
-function reviveLevel(){
-  if(S.pending !== 'lose') return;
-  if(S.revive){ toast('这一关已经续过一次了'); return; }
-  const fee = reviveFee(S.level);
-  if(S.coins < fee){ toast('金币不够，还差 ' + (fee - S.coins)); return; }
-  S.coins -= fee;
-  S.revive = true;
-  S.pending = false;
-  S.started = true;
-  S.ruined = true;                 /* 续过时的一关不给完美，别让它变成刷分工具 */
-  S.timeTotal = Math.max(30, S.timeTotal || 30);
-  S.timeLeft = 30;
-  save();
-  closeSheet();
-  renderHud();
-  sfx('ready');
-  toast('再给 30 秒，抓紧上菜');
-}
 
 /* ===================== 弹层控制 ===================== */
 let rosterTab = 'cat';
@@ -3717,16 +3721,22 @@ function pageRoster(){
       const unlocked = !!S.cats[idx];
       const on = inTeam(idx);
       const sk = skinOf(idx);
-      h += '<div class="rcard ' + (unlocked ? '' : 'locked') + '">';
-      h += '<div class="av"><img src="' + IMG[c.img] + '" alt="" style="' +
-        (unlocked ? ('filter:' + (sk ? (sk.fx || 'none') : 'none'))
-                  : 'filter:grayscale(.8);opacity:.65') + '">' +
-        (unlocked && sk ? accSVG(sk.acc, RARITY[sk.r].c) : '') + '</div>';
-      h += '<div class="meta"><b>' + c.name + '</b>';
+      const storyOpen = c.ok ? c.ok(S) : true;
+      h += '<div class="rcard">';
+      h += '<div class="av"><img src="' + IMG[c.img] + '" alt="" style="filter:' +
+        (sk ? (sk.fx || 'none') : 'none') + '">' +
+        (sk ? accSVG(sk.acc, RARITY[sk.r].c) : '') + '</div>';
+      h += '<div class="meta"><b>' + c.name + '</b><span class="tt">' + c.title + '</span>';
       h += '<p>' + c.desc + '</p>';
+      if(c.rel) h += '<div class="crel">' + c.rel + '</div>';
+      if(storyOpen){
+        h += '<div class="cstory">' + c.story + '</div>';
+      } else {
+        h += '<div class="cstory off">经历还没解锁 · ' + c.need + '</div>';
+      }
 
       if(!unlocked){
-        h += '<div style="margin-top:7px"><span class="unlocknote">' + c.unlock + '</span></div>';
+        h += '<div style="margin-top:7px"><span class="unlocknote">第 ' + (CAT_UNLOCK[idx] || 1) + ' 关后可上阵</span></div>';
       } else {
         h += '<div style="margin-top:7px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">';
         h += '<button class="btn ' + (on ? 'ghostbtn' : '') + '" data-act="team" data-cat="' + idx +
@@ -3748,7 +3758,7 @@ function pageRoster(){
       h += '</div></div>';
     });
     h += '</div>';
-    h += '<div class="hr"></div><p class="sub" style="text-align:left;letter-spacing:0;color:#96795a;line-height:1.7">备货台最多站三只猫；抽到的服装点一下就换上，猫头上的配饰会跟着变。</p>';
+    h += '<div class="hr"></div><p class="sub" style="text-align:left;letter-spacing:0;color:#96795a;line-height:1.7">备货台最多站三只猫；抽到的服装点一下就换上，猫头上的配饰会跟着变。每只猫的来历，要等你把店做出个样子，它才肯说。</p>';
   } else {
     h += '<div class="roster">';
     MICE.forEach(m=>{
@@ -4329,7 +4339,7 @@ function pageAchv(){
     h += '<div class="st">' + (ok ? '已达成' : '+' + a.coin + ' 金币') + '</div>';
     h += '</div>';
   });
-  h += '<div class="hr"></div><p class="sub" style="text-align:left;letter-spacing:0;line-height:1.7">通关第 3 / 6 / 9 关会依次解锁三花、奶牛、狸花，去名册点一下就能换上场。</p>';
+  h += '<div class="hr"></div><p class="sub" style="text-align:left;letter-spacing:0;line-height:1.7">三花、奶牛、狸花要等店有点名气才肯来，第 6 / 14 / 24 关依次到岗，去名册点一下就能换上场。</p>';
   openSheet('成就册', '慢慢来，一桌一桌攒', h);
 }
 function checkAchv(){
@@ -4711,22 +4721,22 @@ function fallbackCopy(t, done){
 
 function pageHelp(){
   let h = '<ul class="rules">';
+  h += '<li><b>缘起</b>：师傅留下一间镇尾小食堂就走了，灶台边压着张字条——八系各三十桌，八系合一六十桌，凑满三百桌他回来，那时候才肯说你父母的事。你手艺怪，做的菜只招猫，街坊叫你「猫食厨子」，连老鼠也闻着味来。</li>';
   h += '<li><b>合成</b>：把两件相同的货品拖到一起，就升一级；也可以点一下再点另一格。</li>';
   h += '<li><b>交货</b>：把做好的货直接拖到猫头顶的订单气泡上，气泡里显示还差几件。</li>';
   h += '<li><b>上货</b>：点「上货」按空位补 3 件，只补 1-2 级原料，3-4 级得自己合；一轮里没出订单要的类目，下一轮必给 1 件该类的 1-2 级。</li>';
   h += '<li><b>旺财</b>：棋盘下面那只小土狗。通到第 15 关后就能收养——第 30 关前 200 金币，之后 600 金币。收养后把不想要的货拖到它身上就吃掉一件，帮你腾格子。开局 40 秒才开饭，吃完一口歇 15 秒，一关最多吃三口——吃完第三口就翻肚皮，这关不再吃了。</li>';
   h += '<li><b>换位</b>：拖到空格是移动；拖到不同的货品上是交换位置。</li>';
   h += '<li><b>计时</b>：第一次动手才开始倒数；打开名册、玩法、抽卡、在线奖励都会暂停。</li>';
-  h += '<li><b>本关要交几件</b>：每卷前 3 桌 3 件（1-2 级），4-9 桌 4 件（2-3 级），10-18 桌 5 件，19-27 桌 6 件，28-30 桌 7 件（2-4 级）；融汇贯通段再加 1 件，最多 9 件。</li>';
-  h += '<li><b>关卡时间</b>：第 1 关 45 秒，每过一关 +1 秒，175 秒封顶；第 130 桌之后每 10 桌扣 6 秒，最低 120 秒。后期每过一卷金币产出 +5%，最多 +40%。</li>';
+  h += '<li><b>本关要交几件</b>：第 1 关 3 件，每过 5 关 +1 件，不封顶。每只猫最多接 3 单，交满了它就走，新猫（可能是同一个品种）顶上接着接；来多少件都能排完。</li>';
+  h += '<li><b>关卡时间</b>：45 秒起，每多一件 +5 秒。件数越多，每件能用的时间越少，菜品等级会自动往下压——一件不到 8 秒只出 2 级，不到 5.5 秒只出 1 级，靠手速堆量。</li>';
   h += '<li><b>完美</b>：交完时剩余时间还在三成以上、且没被老鼠偷吃过，就是完美，多拿 5 金币。</li>';
-  h += '<li><b>续时</b>：时间到的时候可以花钱再买 30 秒——60 金币起，每 10 关 +20，封顶 300，每关只有一次；续过时的这关不算完美。</li>';
-  h += '<li><b>关卡节奏</b>：第 1 关 3 件 45 秒，每过 5 关多 1 件、多 10 秒，10 件 115 秒封顶，开新卷不回退。菜品等级 1-10 关是 1-2 级，11-20 关 2-3 级，21-30 关 2-4 级（2/3 为主），31 关往后 3/4 级为主，每卷开卷前 5 关缓一档。</li>';
+  h += '<li><b>关卡节奏</b>：件数只增不减，开新卷也不回退。菜品等级 1-10 关是 1-2 级，11-20 关 2-3 级，21-30 关 2-4 级（2/3 为主），31 关往后按「每件可用秒数」自动降档，每卷开卷前 5 关缓一档。</li>';
   h += '<li><b>每一卷有自己的规矩</b>：第 2 卷鲁菜是大件席（四成订单点 3 级大件，件数少 1 件、单价 +15%）；第 3 卷川菜是急火单（每张单自带火光窗口，1 级 20 秒、4 级 50 秒，窗口内交货结算每单 +5；过火不换单，但这关拿不到完美，而且每超 1 秒扣 1 金币）；第 4 卷粤菜是双拼（一单要两道不同的菜各一件，两道上齐才算交单，等级压在 3 级以内）；第 5 卷闽菜是汤水（汤料出得更多，一半订单是汤）；第 6 卷浙菜是精细（完美门槛抬到 55%，完美奖励 +12）；第 7 卷湘菜是辣手（鼠客出现概率 ×1.5，这一卷金币 +10%）；第 8 卷徽菜是重器（开场上 3 件大器压住随机 3 格，每交齐一单挪开一件，最多解到全开）。</li>';
   h += '<li><b>没有步数限制</b>，也没有洗牌；手慢了只会超时，不会卡死。</li>';
   h += '<li><b>老鼠</b>：监工鼠限时内凑够 3 次合成会补 10 秒；馋嘴鼠会吃掉相邻货品，被吃过的这关不算完美，它连着两趟没吃到会自己走。</li>';
   h += '<li><b>金币</b>：交货不给金币，按结算时的交货件数 ×10 结算，完美再 +5；另外在线每 2 分钟能领 10 金币，成就也有奖励。100 金币抽一张猫咪卡面。</li>';
-  h += '<li><b>解锁</b>：第 3 / 6 / 9 关依次解锁三花、奶牛、狸花，名册里能换人上工。</li>';
+  h += '<li><b>解锁</b>：名册里的猫一开始都看得到；三花、奶牛、狸花第 6 / 14 / 24 关才肯来上工，它们各自的来历要等你做出成绩才肯说。</li>';
   h += '<li><b>服装</b>：抽卡抽到的卡面在名册里点一下就能穿上，名册和主界面会立刻换装。</li>';
   h += '<li><b>系列</b>：皮肤分春 / 夏 / 秋 / 冬（正好铺满二十四节气）、日月、四时六个系列，一个系列集齐就永久加金币收益；同一张卡面抽到 2 / 4 / 6 / 10 张依次是铜、银、金、钻框，每张钻框再 +2%（最多 +10%）。</li>';
   h += '<li><b>宴会</b>：每卷末（第 30 桌）送来一张赴宴帖。点开先看帖，再花 60 秒给三只猫选装（可以点系列筛着挑），选完按衣装分、同系列、应景算出服装加成（最高 +60%）；旗手鼠把门，穿得体面才进得去。</li>';
@@ -4805,7 +4815,6 @@ function handleAct(el){
   if(act === 'lbrefresh'){ lbLoadList(); toast('正在刷新'); return; }
   if(act === 'next'){ closeSheet(); newLevel(S.level + 1); toast('第 ' + S.level + ' 关开始'); return; }
   if(act === 'retry'){ closeSheet(); newLevel(S.level); toast('重开第 ' + S.level + ' 关'); return; }
-  if(act === 'revive'){ reviveLevel(); return; }
   if(act === 'roster'){ openPage('roster'); return; }
   if(act === 'gacha'){ openPage('gacha'); return; }
   if(act === 'pull'){ doPull(+(el.dataset.n || 1)); return; }
