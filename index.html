@@ -72,6 +72,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .boardwrap{max-width:min(740px,calc((100vh - 468px)*1.5),96vw);margin:0 auto;width:100%;background:linear-gradient(180deg,rgba(255,248,233,.94),rgba(249,228,195,.94));
   border:2px solid #e9cda0;border-radius:22px;padding:10px;box-shadow:var(--shadow)}
 .board{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;touch-action:none}
+.cell.lock{background:rgba(120,90,60,.13);border:1.5px dashed rgba(122,63,34,.26)}
+.cell.lock .locki{font-family:"Noto Serif SC",serif;font-size:15px;color:rgba(122,63,34,.40);letter-spacing:1px}
+.binfo .ttl{font-style:normal;font-size:9.5px;color:#c2691f;margin-left:5px;letter-spacing:.5px}
+.binfo .ttl.out{color:#a09080}
 .cell{position:relative;aspect-ratio:1/1;border-radius:15px;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(180deg,#fff8e6,#f8e5c2);border:2px solid #ebd0a0;
   box-shadow:inset 0 2px 0 #fff,0 2px 4px rgba(150,110,60,.09);transition:transform .12s,box-shadow .12s,border-color .12s}
@@ -1388,7 +1392,7 @@ const RORDER = ['R','SR','SSR','SSSR','HID'];
 
 /* 重复卡：先用来升边框（2 铜 / 4 银 / 6 金 / 10 钻，隐藏款天生钻框），
    边框已经满了还抽到同一张，就折不回来也不亏：按稀有度退回金币（约等于单抽价的一半起） */
-const DUP_BACK = { R:25, SR:50, SSR:100, SSSR:200, HID:400 };
+const DUP_BACK = 50;   /* 抽一次 100，退回一半：不管什么稀有度，重复溢出都退 50 */
 function ownedMaxed(card){
   const n = S.owned[card.id] || 0;
   return card.r === 'HID' ? n >= 1 : n >= 10;
@@ -1655,7 +1659,8 @@ const rnd = n => Math.floor(Math.random() * n);
 const pick = a => a[rnd(a.length)];
 function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
-function isEmpty(i){ return !S.board[i] && !S.spots.some(s=>s.i===i); }
+function isLocked(i){ return volOf(S.level || 1) === 8 && i >= TOTAL - 6; }
+function isEmpty(i){ return !isLocked(i) && !S.board[i] && !S.spots.some(s=>s.i===i); }
 function freeCells(){ const r=[]; for(let i=0;i<TOTAL;i++) if(isEmpty(i)) r.push(i); return r; }
 function neighbors(i){
   const r=[], row=Math.floor(i/COLS), col=i%COLS;
@@ -1902,12 +1907,13 @@ const SOUP_CHAIN = 2;        // 第 3 条链是汤羹线（小鲫鱼 → 鲫鱼�
 function volOf(L){ return Math.min(9, Math.floor((Math.max(1, L) - 1) / SEC_LV) + 1); }
 const VOL_RULE = {
   1: { name:'基本功', tip:'' },
-  2: { name:'大件席', tip:'鲁菜讲大件：订单一律要 3 级菜，件数少一件' },
+  2: { name:'大件席', tip:'鲁菜讲大件：订单一律要 3 级菜，件数少、单价高（+15%）' },
+  3: { name:'急火单', tip:'川菜讲急火：每张单自带火光窗口，窗口内交货每单 +5 金币，过火不罚' },
   4: { name:'双拼',   tip:'' },
   5: { name:'汤水',   tip:'闽菜一汤十变：汤料出得更多，一半订单是汤' },
   6: { name:'精细',   tip:'浙菜讲精细：完美门槛抬到 55%，完美奖励翻倍到 +12' },
   7: { name:'辣手',   tip:'湘菜重油重辣：鼠客更凶，但这一卷金币 +10%' },
-  8: { name:'重器',   tip:'' }
+  8: { name:'重器',   tip:'徽菜讲重器：灶台少 6 格，只剩 18 格能用' }
 };
 function volRule(L){ return VOL_RULE[volOf(L)] || { name:'', tip:'' }; }
 /* 出货选链：第 5 卷汤链概率抬高 */
@@ -1916,7 +1922,11 @@ function pickChain(){
   return rnd(CHAINS.length);
 }
 /* 后期金币补偿：每往后一卷 +5%，封顶 +40%，让越难越赚 */
-function volPay(L){ return Math.min(40, Math.max(0, volOf(L) - 1) * 5); }
+function volPay(L){
+  let p = Math.min(40, Math.max(0, volOf(L) - 1) * 5);
+  if(volOf(L) === 2) p += 15;      /* 鲁卷件数压得低，单件价顶上去 */
+  return p;
+}
 
 function levelSpec(L, cats){
   const n = Math.max(1, Math.min(3, cats || 3));
@@ -1940,7 +1950,7 @@ function levelSpec(L, cats){
   else if(seg > 9){ tMin = 2; tMax = 4; }
   else if(seg > 3){ tMin = 2; tMax = 3; }
   // 第 2 卷（鲁）：大件席 —— 订单一律要 3 级菜，件数少一件（4 级太费时间，不进订单）
-  if(volOf(L) === 2){ tMin = 3; tMax = 3; total = Math.max(3, total - 1); }
+  if(volOf(L) === 2){ tMin = 3; tMax = 3; total = Math.max(3, Math.min(5, total - 2)); }
   return { total, time, tMin, tMax, timeLimit: time };
 }
 // 把 total 件平均分给几只猫，余数从第一只开始补
@@ -1950,6 +1960,7 @@ function distribute(total, n){
   for(let i=0;i<n;i++) out.push(each + (i < rest ? 1 : 0));
   return out;
 }
+function fireTtl(t){ return 20 + (Math.max(1, t) - 1) * 10; }   /* 川卷急火：1级20s 4级50s */
 function makeOrder(L, spec){
   const sp = spec || levelSpec(L, 3);
   const t = sp.tMin + rnd(sp.tMax - sp.tMin + 1);
@@ -1969,7 +1980,7 @@ function seedBoard(L, ords){
     items.push({ c, t:1 }, { c, t:1 });
   }
   { const c = pickChain(); items.push({ c, t:2 }, { c, t:2 }); }  // 再 1 对 2 级
-  const cells = shuffle([...Array(TOTAL).keys()]).slice(0, items.length);
+  const cells = shuffle([...Array(TOTAL).keys()].filter(i=>!isLocked(i))).slice(0, items.length);
   cells.forEach((idx, k) => S.board[idx] = items[k]);
 }
 function mouseOdds(L){
@@ -1999,10 +2010,15 @@ function placeSpots(L){
 }
 function newLevel(L){
   S.pending = false;
+  S.fireGot = 0;
   sfx('ready');
   S.feast = null;
   const prevCu = cuisineIdx(S.level), nextCu = cuisineIdx(L);
   S.level = L;
+  if(volOf(L) === 8){
+    for(let i=TOTAL-6;i<TOTAL;i++) S.board[i] = null;
+    S.spots = S.spots.filter(sp=>sp.i < TOTAL-6);
+  }
   if(L > 1 && nextCu !== prevCu){
     if(nextCu >= 0){
       const cu = CUISINES[nextCu];
@@ -2055,6 +2071,13 @@ function renderBoard(){
     const cell = document.createElement('div');
     cell.className = 'cell';
     cell.dataset.i = i;
+    if(isLocked(i)){
+      cell.classList.add('lock');
+      cell.innerHTML = '<span class="locki">器</span>';
+      if(S.board[i]) S.board[i] = null;
+      frag.appendChild(cell);
+      continue;
+    }
     const spot = S.spots.find(s => s.i === i);
     if(spot){
       cell.classList.add('spot');
@@ -2237,6 +2260,8 @@ function renderCrew(){
     d.dataset.slot = pos;
 
     const need = sl.need || 1;
+    const isFire = volOf(S.level) === 3 && !S.feast;
+    const fireLeft = isFire && o ? (sl.ttl == null ? fireTtl(o.t) : sl.ttl) : 0;
     const canServe = !done && S.board.some(x => x && x.c === o.c && x.t === o.t);
     let bubble = '<div class="bubble' + (done ? ' done' : '') + (canServe ? ' serve' : '') + '">';
     if(done){
@@ -2245,7 +2270,9 @@ function renderCrew(){
       const ch = CHAINS[o.c];
       bubble += '<img class="bico" src="' + cartURL(o.c, o.t) + '" alt="" draggable="false">' +
         '<div class="binfo"><b>' + cname(o.c, o.t) + '</b><span' + (canServe ? ' class="ok"' : '') + '>' +
-          (canServe ? '可以上菜 ↑' : '还要 ' + (need - (sl.got || 0)) + ' 件') + '</span></div>' +
+          (canServe ? '可以上菜 ↑' : '还要 ' + (need - (sl.got || 0)) + ' 件') + '</span>' +
+          (isFire ? '<i class="ttl' + (fireLeft > 0 ? '' : ' out') + '" data-slot="' + pos + '">' +
+            (fireLeft > 0 ? ('⚡ ' + Math.ceil(fireLeft) + 's') : '火过了') + '</i>' : '') + '</div>' +
         '<div class="hearts">' + heartsHTML(sl.got || 0, need) + '</div>';
     }
     bubble += '</div>';
@@ -2411,6 +2438,7 @@ function highlight(x, y){
 function act(a, b){
   if(a === b) return;
   if(!S.board[a]) return;
+  if(isLocked(b)){ toast('这一格摆着大器，动不了'); return; }
   if(S.spots.some(s => s.i === b)){ toast('这一格被老鼠占着'); return; }
   const it = S.board[a], tg = S.board[b];
   if(!tg){
@@ -2498,14 +2526,21 @@ function submit(slotIdx, cellIdx){
   }
 
   S.done++; S.st.orders++;
+  if(volOf(S.level) === 3 && (sl.ttl == null ? fireTtl(o.t) : sl.ttl) > 0){
+    S.fireGot = (S.fireGot || 0) + 1;
+    const cc2 = els.crew.children[slotIdx];
+    if(cc2){ const p2 = centerOf(cc2); floatText(p2.x, p2.y - 16, '抢火 +5', '#d2601f'); }
+  }
   sl.got = (sl.got || 0) + 1;
   if(sl.got >= need){
     sl.order = null;
+    sl.ttl = null;
     toast((CATS[sl.ci] ? CATS[sl.ci].name : '猫猫') + ' 的任务交满了，收到 ' + '❤'.repeat(need));
     const cc = els.crew.children[slotIdx];
     if(cc){ cc.classList.add('bump'); setTimeout(()=>cc.classList.remove('bump'), 450); }
   } else {
     sl.order = nextOrder(S.level);
+    sl.ttl = volOf(S.level) === 3 ? fireTtl(sl.order.t) : null;
   }
   render();
   save();
@@ -2603,6 +2638,25 @@ function tick(){
   }
   S.timeLeft -= 0.1;
   S.spots.forEach(sp => sp.left -= 0.1);
+
+  /* 第 3 卷（川）：急火单。每张单自带火光窗口，窗口内交货结算每单 +5，过火不罚、不换单 */
+  if(volOf(S.level) === 3 && !S.feast){
+    slotsOf().forEach(sl=>{
+      if(!sl.order){ sl.ttl = null; return; }
+      if(sl.ttl == null) sl.ttl = fireTtl(sl.order.t);
+      if(sl.ttl > 0) sl.ttl = Math.max(0, sl.ttl - 0.1);
+    });
+    S.ttlAcc = (S.ttlAcc || 0) + 0.1;
+    if(S.ttlAcc >= 0.5){
+      S.ttlAcc = 0;
+      els.crew.querySelectorAll('.ttl').forEach(el=>{
+        const sl = slotsOf()[+el.dataset.slot];
+        if(!sl) return;
+        el.textContent = (sl.ttl == null || sl.ttl <= 0) ? '火过了' : ('⚡ ' + Math.ceil(sl.ttl) + 's');
+        el.classList.toggle('out', !(sl.ttl > 0));
+      });
+    }
+  }
 
   // 馋嘴鼠吃东西 / 旗手鼠催活
   let ate = false, left = false, moved = false, thiefLeft = false;
@@ -3410,7 +3464,8 @@ function levelClear(){
   const cb = coinBonus();
   let extra = 0;
   if(perfect){ extra = vol === 6 ? 12 : 5; S.perfect++; }   // 浙卷完美奖励翻倍
-  let base = bonus + extra + timeCoin;
+  const fireCoin = vol === 3 ? (S.fireGot || 0) * 5 : 0;   /* 川卷：抢火每单 +5 */
+  let base = bonus + extra + timeCoin + fireCoin;
   if(vol === 7) base = Math.round(base * 1.1);               // 湘卷：鼠客更凶，菜更值钱
   const pay = volPay(S.level);                               // 后期卷次补偿，最多 +40%
   if(pay > 0) base = Math.round(base * (1 + pay / 100));
@@ -3432,7 +3487,7 @@ function levelClear(){
   html += '<div class="res2meta">第 ' + S.level + ' 关 · 用时 ' + Math.max(0, S.timeTotal - S.timeLeft).toFixed(1) + ' 秒' + (S.ruined ? ' · 被偷吃过' : '') + '</div>';
   html += '<div class="res2pile"><span class="coin"></span>本关进账<b>+' + (base + addBonus) + '</b></div>';
   html += '<div class="res2detail">交货 ' + S.done + '×' + per + '=' + bonus + ' · 完美+' + extra + ' · 剩余 ' + Math.round(S.timeLeft) + 's=+' + timeCoin +
-    (cb.total > 0 ? ' · 收藏+' + cb.total + '%' : '') + (pay > 0 ? ' · 卷次+' + pay + '%' : (vol === 7 ? ' · 辣手+' + 10 + '%' : '')) + '</div>';
+    (fireCoin > 0 ? ' · 抢火+' + fireCoin : '') + (cb.total > 0 ? ' · 收藏+' + cb.total + '%' : '') + (pay > 0 ? ' · 卷次+' + pay + '%' : (vol === 7 ? ' · 辣手+' + 10 + '%' : '')) + '</div>';
   html += '<div class="res2detail2">余额 ' + S.coins + ' 枚 · 可抽 ' + Math.floor(S.coins / PULL_COST) + ' 次' + (newCats.length ? ' · 新伙伴 ' + newCats.join('、') : '') + '</div>';
   html += '<div class="btnrow res2btn">';
   html += '<button class="btn ghostbtn" data-act="gacha">去抽卡</button>';
@@ -3653,7 +3708,7 @@ function pullOne(kind){
     f0 = frameOf(before, card.r);
     if(ownedMaxed(card)){
       /* 边框已满：这张不再进收藏，直接折成金币退给玩家 */
-      const back = DUP_BACK[card.r] || 25;
+      const back = DUP_BACK;
       S.coins += back;
       return { kind, card, rar, before, after:before, f0, f1:f0, up:false, dup:true, back };
     }
@@ -3761,7 +3816,7 @@ function pageGacha(){
   h += '<div class="gachawrap">';
   h += '<div class="gacharate">单抽 <b>100</b> ｜ 十连 <b>1000</b> 金币<br>' +
        'R 90.49% · SR 6% · SSR 3% · SSSR 0.5%' + (isFurn ? '' : ' · 隐藏 0.01%') + '<br>' +
-       (isFurn ? '' : '重复卡先把边框升满（10 张钻框），满了以后再抽到同一张就折金币退回：R 25 · SR 50 · SSR 100 · SSSR 200 · 隐藏 400。<br>') +
+       (isFurn ? '' : '重复卡先把边框升满（10 张钻框），满了以后再抽到同一张就退你一半抽卡钱：50 金币。<br>') +
        (isFurn ? '家具可给不同的猫各摆一份，房间风格每个抽到一次即可。'
                : '边框：同一张 2 张铜 · 4 张银 · 6 张金 · 10 张钻；SSSR 也按张数升框，隐藏款抽到即钻框。框满了再抽到同一张，就退你金币。') + '</div>';
   h += '<div class="btnrow" style="margin-top:6px">';
@@ -4554,7 +4609,7 @@ function pageHelp(){
   h += '<li><b>关卡时间</b>：第 1 关 45 秒，每过一关 +1 秒，175 秒封顶；第 130 桌之后每 10 桌扣 6 秒，最低 120 秒。后期每过一卷金币产出 +5%，最多 +40%。</li>';
   h += '<li><b>完美</b>：交完时剩余时间还在三成以上、且没被老鼠偷吃过，就是完美，多拿 5 金币。</li>';
   h += '<li><b>续时</b>：时间到的时候可以花钱再买 30 秒——60 金币起，每 10 关 +20，封顶 300，每关只有一次；续过时的这关不算完美。</li>';
-  h += '<li><b>每一卷有自己的规矩</b>：第 2 卷鲁菜是大件席（订单只要 3 级菜，件数少一件）；第 5 卷闽菜是汤水（汤料出得更多，一半订单是汤）；第 6 卷浙菜是精细（完美门槛抬到 55%，完美奖励 +12）；第 7 卷湘菜是辣手（鼠客出现概率 ×1.5，这一卷金币 +10%）。</li>';
+  h += '<li><b>每一卷有自己的规矩</b>：第 2 卷鲁菜是大件席（订单只要 3 级菜，件数少 2 件但单价 +15%）；第 3 卷川菜是急火单（每张单自带火光窗口，1 级 20 秒、4 级 50 秒，窗口内交货结算每单 +5，过火不罚）；第 5 卷闽菜是汤水（汤料出得更多，一半订单是汤）；第 6 卷浙菜是精细（完美门槛抬到 55%，完美奖励 +12）；第 7 卷湘菜是辣手（鼠客出现概率 ×1.5，这一卷金币 +10%）；第 8 卷徽菜是重器（灶台少 6 格，只剩 18 格能用）。</li>';
   h += '<li><b>没有步数限制</b>，也没有洗牌；手慢了只会超时，不会卡死。</li>';
   h += '<li><b>老鼠</b>：监工鼠限时内凑够 3 次合成会补 10 秒；馋嘴鼠会吃掉相邻货品，被吃过的这关不算完美，它连着两趟没吃到会自己走。</li>';
   h += '<li><b>金币</b>：交货不给金币，按结算时的交货件数 ×10 结算，完美再 +5；另外在线每 2 分钟能领 10 金币，成就也有奖励。100 金币抽一张猫咪卡面。</li>';
