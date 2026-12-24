@@ -1188,7 +1188,7 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-24.4';
+const BUILD = '2026-12-24.5';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -3981,6 +3981,13 @@ function checkUnlockCats(clearedLevel){
   });
   return got;
 }
+/* 结算弹窗里露脸的那只猫：从已经收下的伙伴里随机挑一只，别每关都是橘团子 */
+function pickShowCat(){
+  const pool = [];
+  for(let i = 0; i < CATS.length; i++) if(S.cats[i]) pool.push(i);
+  if(!pool.length) return (S.team && S.team[0] != null) ? S.team[0] : (S.cat || 0);
+  return pool[rnd(pool.length)];
+}
 function levelClear(){
   if(S.pending) return;                 /* 已经结算过，等玩家点下一关，不重复发币 */
   if(!S.started && S.done < S.needed) return;
@@ -4024,7 +4031,7 @@ function levelClear(){
   renderHud();
   lbPush();
 
-  const ci = (S.team && S.team[0] != null) ? S.team[0] : (S.cat || 0);
+  const ci = pickShowCat();
   let html = '<div class="res2">';
   html += '<div class="res2title">' + (perfect ? '完美通关' : '通关') + '</div>';
   html += '<div class="res2stars">' + (perfect ? '★★★' : '★★☆') + '</div>';
@@ -4061,7 +4068,7 @@ function levelFail(){
   }
   save();
   renderHud();
-  const ci = (S.team && S.team[0] != null) ? S.team[0] : (S.cat || 0);
+  const ci = pickShowCat();
   let html = '<div class="res2">';
   html += '<div class="res2title lose">时间到</div>';
   html += '<div class="res2art small"><div class="res2glow dim"></div><img class="res2cat" src="' + IMG[(CATS[ci] || CATS[0]).img] + '" alt="" draggable="false"></div>';
