@@ -77,6 +77,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .bico2{width:26px!important;height:26px!important;margin-left:-6px}
 .bico.done1{opacity:.32;filter:grayscale(.5)}
 .pairtip{display:block;font-style:normal;font-size:8.5px;color:#8c8378;letter-spacing:.3px;margin-top:1px}
+.crewcat.leave{animation:catLeave .7s forwards}
+.crewcat.enter{animation:catEnter .5s}
+@keyframes catLeave{to{opacity:0;transform:translateY(26px) scale(.82)}}
+@keyframes catEnter{from{opacity:0;transform:translateY(26px) scale(.82)}to{opacity:1;transform:none}}
 .binfo .ttl{font-style:normal;font-size:9.5px;color:#c2691f;margin-left:5px;letter-spacing:.5px}
 .binfo .ttl.out{color:#a09080}
 .cell{position:relative;aspect-ratio:1/1;border-radius:15px;display:flex;align-items:center;justify-content:center;
@@ -1590,6 +1594,8 @@ function normalizeState(d){
   if(!out.wear || typeof out.wear !== 'object') out.wear = {};
   if(!out.feast) out.feast = null;
   if(out.pending !== 'win' && out.pending !== 'lose') out.pending = false;
+  if(typeof out.owed !== 'number' || out.owed < 0) out.owed = 0;
+  if(!Array.isArray(out.lockCells)) out.lockCells = [];
   out.coins = Math.max(0, Math.round(+out.coins || 0));
   out.saveVer = Math.min(SAVE_VER, Math.max(1, Math.round(+out.saveVer || SAVE_VER)));
   if(!out.pity || typeof out.pity !== 'object') out.pity = { sr:0, sssr:0 };
@@ -1934,8 +1940,8 @@ function volPay(L){
 function levelSpec(L, cats){
   const n = Math.max(1, Math.min(3, cats || 3));
   const seg = ((Math.max(1, L) - 1) % SEC_LV) + 1;   // 卷内第几关，只给"卷规则"用
-  // 订单件数：全局累计，第 1 关 3 件，每过 5 关 +1 件，10 件封顶；开新卷不回退
-  let total = Math.min(10, 3 + Math.floor((Math.max(1, L) - 1) / 5));
+  // 订单件数：全局累计，第 1 关 3 件，每过 5 关 +1 件，不封顶；开新卷不回退
+  let total = 3 + Math.floor((Math.max(1, L) - 1) / 5);
   // 菜品等级区间只作展示/兜底，实际抽等级走 tierPick() 的权重表
   let tMin = 1, tMax = 2;
   if(total >= 5){ tMin = 2; tMax = 3; }
@@ -1943,8 +1949,8 @@ function levelSpec(L, cats){
   // 第 2 卷（鲁）：大件席 —— 订单往 3 级大件上压（tierPick 里 2 级并到 3 级），件数少一件
   if(volOf(L) === 2){ tMin = 3; tMax = 4; total = Math.max(3, total - 1); }
   if(volOf(L) === 4){ tMax = Math.min(3, tMax); }   // 第 4 卷（粤）双拼，等级压在 3 级以内
-  // 时长：45 秒起，每多一件 +10 秒；10 件就是 115 秒封顶
-  const time = 45 + 10 * (total - 3);
+  // 时长：45 秒起，每多一件 +5 秒（件数不封顶，时间跟着涨）
+  const time = 45 + 5 * (total - 3);
   return { total, time, tMin, tMax, timeLimit: time };
 }
 // 把 total 件平均分给几只猫，余数从第一只开始补
@@ -1972,10 +1978,12 @@ function tierPick(L){
   else             w = [[2,2],[3,4],[4,4]];    // 31 关往后：2-4 级，3/4 为主、2 为辅
   if(volOf(L) === 4) w = w.map(x => x[0] === 4 ? null : x).filter(Boolean);   // 粤卷双拼：不出 4 级
   if(volOf(L) === 2) w = w.map(x => x[0] === 2 ? [3, x[1]] : x);              // 鲁卷大件席：2 级并到 3 级
-  // 件数太多时 4 级原料顶不住（10 件 4 级要 80 件 1 级），把 4 级的份额降级
-  const total = Math.min(10, 3 + Math.floor((Math.max(1, L) - 1) / 5));
-  if(total >= 9) w = w.map(x => x[0] === 4 ? [3, x[1]] : x);
-  if(total >= 10) w = w.map(x => x[0] === 4 ? [2, x[1]] : x);
+  // 件数太多、每件可用秒数太少时，4/3 级原料顶不住，按"每件可用秒"降档
+  const total = 3 + Math.floor((Math.max(1, L) - 1) / 5);
+  const per = (45 + 5 * (total - 3)) / total;      // 每件平均能用多少秒
+  if(per < 11) w = w.map(x => x[0] === 4 ? [3, x[1]] : x);
+  if(per < 8)  w = w.map(x => x[0] === 4 ? [2, x[1]] : (x[0] === 3 ? [2, x[1]] : x));
+  if(per < 5.5) w = [[1, 8]];  // 每件不到 5.5 秒，只出 1 级：靠手速堆量，不然交不完
   const map = {};
   w.forEach(x => { map[x[0]] = (map[x[0]] || 0) + x[1]; });
   const arr = Object.keys(map).map(k => [+k, map[k]]).sort((a,b)=>a[0]-b[0]);
@@ -2071,8 +2079,16 @@ function newLevel(L){
   if(!S.team.length) S.team = [0];
   const spec = levelSpec(L, S.team.length);
   const quotas = distribute(spec.total, S.team.length);
-  S.slots = S.team.map((ci, k) => ({ ci, order: makeOrder(L, spec), got: 0, gotA: false, gotB: false, need: quotas[k] }));
-  S.needed = S.slots.reduce((a, sl)=>a + (sl.order && sl.order.c2 ? 2 : sl.need), 0);
+  // 每只猫最多吃 3 单，先把本关的总件数按 3 只猫均分（不超过 3），剩下的挂在 S.owed 上，猫交满就走、新猫顶上来
+  const dualVol = volOf(L) === 4;              // 粤卷双拼：一单两道，按"单"分配
+  S.owed = dualVol ? Math.ceil(spec.total / 2) : spec.total;
+  S.slots = S.team.map((ci, k) => {
+    const left = 3 - k;
+    const need = S.owed > 0 ? Math.min(3, Math.ceil(S.owed / left)) : 0;
+    S.owed -= need;
+    return { ci, order: need > 0 ? makeOrder(L, spec) : null, got: 0, gotA: false, gotB: false, need, fresh: true };
+  });
+  S.needed = dualVol ? Math.ceil(spec.total / 2) * 2 : spec.total;   // 双拼按整单凑偶数道
   S.orderSpec = { tMin: spec.tMin, tMax: spec.tMax };
   S.done = 0;
   S.timeTotal = spec.time;
@@ -2293,10 +2309,10 @@ function renderCrew(){
     const o = sl.order;
     const done = !o;
     const d = document.createElement('div');
-    d.className = 'crewcat';
+    d.className = 'crewcat' + ((!sl.order && (sl.need || 0) > 0 && !S.feast) ? ' leave' : '');
     d.dataset.slot = pos;
 
-    const need = sl.need || 1;
+    const need = sl.need || 0;
     const isFire = volOf(S.level) === 3 && !S.feast;
     const fireLeft = isFire && o ? (sl.ttl == null ? fireTtl(o.t) : sl.ttl) : 0;
     const dual = !done && !!o.c2;
@@ -2576,13 +2592,15 @@ function submit(slotIdx, cellIdx){
     sl.got = (sl.gotA ? 1 : 0) + (sl.gotB ? 1 : 0);
     if(sl.got >= 2){
       sl.order = null;
+      sl.ttl = null;
       unlockOneCell();
       const cc3 = els.crew.children[slotIdx];
-      if(cc3){ cc3.classList.add('bump'); setTimeout(()=>cc3.classList.remove('bump'), 450); }
+      if(cc3){ cc3.classList.add('bump'); cc3.classList.add('leave'); }
       toast((CATS[sl.ci] ? CATS[sl.ci].name : '猫猫') + ' 的双拼上齐了');
+      if(S.owed > 0) setTimeout(()=>seatNewCat(slotIdx), 720);
     }
     render(); save(); checkAchv();
-    if(S.slots.every(x => !x.order)){ setTimeout(levelClear, 480); }
+    if(S.done >= S.needed){ setTimeout(levelClear, 480); }
     return;
   }
   if(volOf(S.level) === 3){
@@ -2602,9 +2620,11 @@ function submit(slotIdx, cellIdx){
     sl.order = null;
     sl.ttl = null;
     unlockOneCell();
-    toast((CATS[sl.ci] ? CATS[sl.ci].name : '猫猫') + ' 的任务交满了，收到 ' + '❤'.repeat(need));
+    const nm = CATS[sl.ci] ? CATS[sl.ci].name : '猫猫';
+    toast(nm + ' 吃满了 ' + need + ' 单，' + (S.owed > 0 ? '拍拍屁股让位给下一位' : '打个饱嗝'));
     const cc = els.crew.children[slotIdx];
-    if(cc){ cc.classList.add('bump'); setTimeout(()=>cc.classList.remove('bump'), 450); }
+    if(cc){ cc.classList.add('bump'); cc.classList.add('leave'); }
+    if(S.owed > 0) setTimeout(()=>seatNewCat(slotIdx), 720);
   } else {
     sl.order = nextOrder(S.level);
     sl.ttl = volOf(S.level) === 3 ? fireTtl(sl.order.t) : null;
@@ -2612,7 +2632,26 @@ function submit(slotIdx, cellIdx){
   render();
   save();
   checkAchv();
-  if(S.slots.every(x => !x.order)){ setTimeout(levelClear, 480); }
+  if(S.done >= S.needed){ setTimeout(levelClear, 480); }
+}
+/* 一只猫吃满 3 单就走，新猫（可能是同品类）顶上来接后面的单 */
+function seatNewCat(slotIdx){
+  const sl = slotsOf()[slotIdx];
+  if(!sl || sl.order) return;
+  if(!(S.owed > 0)) return;
+  if(S.feast) return;
+  const need = Math.min(3, S.owed);
+  S.owed -= need;
+  const pool = [];
+  for(let i=0;i<CATS.length;i++){ if(S.level >= (CAT_UNLOCK[i] || 1)) pool.push(i); }
+  sl.ci = pool.length ? pool[rnd(pool.length)] : sl.ci;
+  sl.need = need; sl.got = 0; sl.gotA = false; sl.gotB = false;
+  sl.order = makeOrder(S.level);
+  sl.ttl = volOf(S.level) === 3 ? fireTtl(sl.order.t) : null;
+  sl.fresh = true;
+  renderCrew(); save();
+  const cc = els.crew.children[slotIdx];
+  if(cc){ cc.classList.add('enter'); }
 }
 function nextOrder(L){
   const cur = curOrders();
@@ -3506,7 +3545,8 @@ function bqClose(){
 }
 
 /* ===================== 结算 ===================== */
-const CAT_UNLOCK = [99, 99, 99, 3, 6, 9];
+// 猫的解锁关：前 3 只开局就有，后 3 只在一卷内陆续进池（轮换时会随机上不同的猫）
+const CAT_UNLOCK = [1, 1, 1, 6, 14, 24];
 function checkUnlockCats(clearedLevel){
   const got = [];
   CAT_UNLOCK.forEach((lv, idx)=>{
