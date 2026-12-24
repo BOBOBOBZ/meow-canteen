@@ -1907,8 +1907,8 @@ const SOUP_CHAIN = 2;        // 第 3 条链是汤羹线（小鲫鱼 → 鲫鱼�
 function volOf(L){ return Math.min(9, Math.floor((Math.max(1, L) - 1) / SEC_LV) + 1); }
 const VOL_RULE = {
   1: { name:'基本功', tip:'' },
-  2: { name:'大件席', tip:'鲁菜讲大件：订单一律要 3 级菜，件数少、单价高（+15%）' },
-  3: { name:'急火单', tip:'川菜讲急火：每张单自带火光窗口，窗口内交货每单 +5 金币，过火不罚' },
+  2: { name:'大件席', tip:'鲁菜讲大件：订单一律要 3 级菜，件数少一件、单价 +15%' },
+  3: { name:'急火单', tip:'川菜讲急火：窗口内交货每单 +5；过火不换单，但这关拿不到完美，且每超 1 秒扣 1 金币' },
   4: { name:'双拼',   tip:'' },
   5: { name:'汤水',   tip:'闽菜一汤十变：汤料出得更多，一半订单是汤' },
   6: { name:'精细',   tip:'浙菜讲精细：完美门槛抬到 55%，完美奖励翻倍到 +12' },
@@ -1950,7 +1950,7 @@ function levelSpec(L, cats){
   else if(seg > 9){ tMin = 2; tMax = 4; }
   else if(seg > 3){ tMin = 2; tMax = 3; }
   // 第 2 卷（鲁）：大件席 —— 订单一律要 3 级菜，件数少一件（4 级太费时间，不进订单）
-  if(volOf(L) === 2){ tMin = 3; tMax = 3; total = Math.max(3, Math.min(5, total - 2)); }
+  if(volOf(L) === 2){ tMin = 3; tMax = 3; total = Math.max(3, total - 1); }
   return { total, time, tMin, tMax, timeLimit: time };
 }
 // 把 total 件平均分给几只猫，余数从第一只开始补
@@ -2011,6 +2011,8 @@ function placeSpots(L){
 function newLevel(L){
   S.pending = false;
   S.fireGot = 0;
+  S.fireLate = 0;
+  S.fireBurned = false;
   sfx('ready');
   S.feast = null;
   const prevCu = cuisineIdx(S.level), nextCu = cuisineIdx(L);
@@ -2526,10 +2528,17 @@ function submit(slotIdx, cellIdx){
   }
 
   S.done++; S.st.orders++;
-  if(volOf(S.level) === 3 && (sl.ttl == null ? fireTtl(o.t) : sl.ttl) > 0){
-    S.fireGot = (S.fireGot || 0) + 1;
+  if(volOf(S.level) === 3){
+    const left = (sl.ttl == null ? fireTtl(o.t) : sl.ttl);
     const cc2 = els.crew.children[slotIdx];
-    if(cc2){ const p2 = centerOf(cc2); floatText(p2.x, p2.y - 16, '抢火 +5', '#d2601f'); }
+    if(left > 0){
+      S.fireGot = (S.fireGot || 0) + 1;
+      if(cc2){ const p2 = centerOf(cc2); floatText(p2.x, p2.y - 16, '抢火 +5', '#d2601f'); }
+    } else {
+      S.fireLate = (S.fireLate || 0) + (sl.late || 0);
+      if(cc2){ const p2 = centerOf(cc2); floatText(p2.x, p2.y - 16, '过火了', '#8c8378'); }
+    }
+    sl.late = 0;
   }
   sl.got = (sl.got || 0) + 1;
   if(sl.got >= need){
@@ -2645,6 +2654,7 @@ function tick(){
       if(!sl.order){ sl.ttl = null; return; }
       if(sl.ttl == null) sl.ttl = fireTtl(sl.order.t);
       if(sl.ttl > 0) sl.ttl = Math.max(0, sl.ttl - 0.1);
+      else { sl.late = (sl.late || 0) + 0.1; S.fireBurned = true; }   /* 过火：每秒罚 1 金币，还不给完美 */
     });
     S.ttlAcc = (S.ttlAcc || 0) + 0.1;
     if(S.ttlAcc >= 0.5){
@@ -3457,7 +3467,10 @@ function levelClear(){
   const pct = S.timeLeft / S.timeTotal;
   const vol = volOf(S.level);
   const need = vol === 6 ? 0.55 : 0.30;          // 第 6 卷（浙）：精细，完美门槛抬高
-  const perfect = pct >= need && !S.ruined;
+  if(vol === 3){                                  /* 川卷：还没交的单，过火时长也要算进去 */
+    slotsOf().forEach(sl=>{ if(sl.late){ S.fireLate = (S.fireLate || 0) + sl.late; sl.late = 0; } });
+  }
+  const perfect = pct >= need && !S.ruined && !(vol === 3 && S.fireBurned);
   const per = 10;
   const bonus = Math.round(S.done * per);
   const timeCoin = Math.round(S.timeLeft);      // 每剩 1 秒 +1 金币，四舍五入
@@ -3465,7 +3478,8 @@ function levelClear(){
   let extra = 0;
   if(perfect){ extra = vol === 6 ? 12 : 5; S.perfect++; }   // 浙卷完美奖励翻倍
   const fireCoin = vol === 3 ? (S.fireGot || 0) * 5 : 0;   /* 川卷：抢火每单 +5 */
-  let base = bonus + extra + timeCoin + fireCoin;
+  const fireLateCoin = vol === 3 ? Math.round(S.fireLate || 0) : 0;   /* 过火每秒 -1 */
+  let base = Math.max(0, bonus + extra + timeCoin + fireCoin - fireLateCoin);
   if(vol === 7) base = Math.round(base * 1.1);               // 湘卷：鼠客更凶，菜更值钱
   const pay = volPay(S.level);                               // 后期卷次补偿，最多 +40%
   if(pay > 0) base = Math.round(base * (1 + pay / 100));
@@ -3487,7 +3501,7 @@ function levelClear(){
   html += '<div class="res2meta">第 ' + S.level + ' 关 · 用时 ' + Math.max(0, S.timeTotal - S.timeLeft).toFixed(1) + ' 秒' + (S.ruined ? ' · 被偷吃过' : '') + '</div>';
   html += '<div class="res2pile"><span class="coin"></span>本关进账<b>+' + (base + addBonus) + '</b></div>';
   html += '<div class="res2detail">交货 ' + S.done + '×' + per + '=' + bonus + ' · 完美+' + extra + ' · 剩余 ' + Math.round(S.timeLeft) + 's=+' + timeCoin +
-    (fireCoin > 0 ? ' · 抢火+' + fireCoin : '') + (cb.total > 0 ? ' · 收藏+' + cb.total + '%' : '') + (pay > 0 ? ' · 卷次+' + pay + '%' : (vol === 7 ? ' · 辣手+' + 10 + '%' : '')) + '</div>';
+    (fireCoin > 0 ? ' · 抢火+' + fireCoin : '') + (fireLateCoin > 0 ? ' · 过火-' + fireLateCoin : '') + (cb.total > 0 ? ' · 收藏+' + cb.total + '%' : '') + (pay > 0 ? ' · 卷次+' + pay + '%' : (vol === 7 ? ' · 辣手+' + 10 + '%' : '')) + '</div>';
   html += '<div class="res2detail2">余额 ' + S.coins + ' 枚 · 可抽 ' + Math.floor(S.coins / PULL_COST) + ' 次' + (newCats.length ? ' · 新伙伴 ' + newCats.join('、') : '') + '</div>';
   html += '<div class="btnrow res2btn">';
   html += '<button class="btn ghostbtn" data-act="gacha">去抽卡</button>';
@@ -4609,7 +4623,7 @@ function pageHelp(){
   h += '<li><b>关卡时间</b>：第 1 关 45 秒，每过一关 +1 秒，175 秒封顶；第 130 桌之后每 10 桌扣 6 秒，最低 120 秒。后期每过一卷金币产出 +5%，最多 +40%。</li>';
   h += '<li><b>完美</b>：交完时剩余时间还在三成以上、且没被老鼠偷吃过，就是完美，多拿 5 金币。</li>';
   h += '<li><b>续时</b>：时间到的时候可以花钱再买 30 秒——60 金币起，每 10 关 +20，封顶 300，每关只有一次；续过时的这关不算完美。</li>';
-  h += '<li><b>每一卷有自己的规矩</b>：第 2 卷鲁菜是大件席（订单只要 3 级菜，件数少 2 件但单价 +15%）；第 3 卷川菜是急火单（每张单自带火光窗口，1 级 20 秒、4 级 50 秒，窗口内交货结算每单 +5，过火不罚）；第 5 卷闽菜是汤水（汤料出得更多，一半订单是汤）；第 6 卷浙菜是精细（完美门槛抬到 55%，完美奖励 +12）；第 7 卷湘菜是辣手（鼠客出现概率 ×1.5，这一卷金币 +10%）；第 8 卷徽菜是重器（灶台少 6 格，只剩 18 格能用）。</li>';
+  h += '<li><b>每一卷有自己的规矩</b>：第 2 卷鲁菜是大件席（订单只要 3 级菜，件数少 2 件但单价 +15%）；第 3 卷川菜是急火单（每张单自带火光窗口，1 级 20 秒、4 级 50 秒，窗口内交货结算每单 +5；过火不换单，但这关拿不到完美，而且每超 1 秒扣 1 金币）；第 5 卷闽菜是汤水（汤料出得更多，一半订单是汤）；第 6 卷浙菜是精细（完美门槛抬到 55%，完美奖励 +12）；第 7 卷湘菜是辣手（鼠客出现概率 ×1.5，这一卷金币 +10%）；第 8 卷徽菜是重器（灶台少 6 格，只剩 18 格能用）。</li>';
   h += '<li><b>没有步数限制</b>，也没有洗牌；手慢了只会超时，不会卡死。</li>';
   h += '<li><b>老鼠</b>：监工鼠限时内凑够 3 次合成会补 10 秒；馋嘴鼠会吃掉相邻货品，被吃过的这关不算完美，它连着两趟没吃到会自己走。</li>';
   h += '<li><b>金币</b>：交货不给金币，按结算时的交货件数 ×10 结算，完美再 +5；另外在线每 2 分钟能领 10 金币，成就也有奖励。100 金币抽一张猫咪卡面。</li>';
