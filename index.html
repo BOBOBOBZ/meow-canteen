@@ -307,6 +307,24 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 #intro .igo.on{opacity:1;cursor:pointer;pointer-events:auto;transform:translateY(0);animation:ipulse 1.8s ease-in-out infinite}
 @keyframes ipulse{0%,100%{box-shadow:0 8px 18px rgba(190,80,40,.28)}50%{box-shadow:0 8px 26px rgba(190,80,40,.5)}}
 
+/* ===== 融汇贯通 · 紧凑皮肤 =====
+   30 格比 24 格多一行，把页头/订单/计时/提示让出约 30px，格子就能保住和普通卷一致的尺寸 */
+body.fuse .topbar{padding-top:3px;padding-bottom:3px}
+body.fuse .brand b{font-size:17px}
+body.fuse .crewbar{padding:5px 8px 0}
+body.fuse .catbody img{height:66px}
+body.fuse .cname{font-size:9px;margin-top:-5px}
+body.fuse .bubble{min-height:40px;padding:3px 6px;gap:4px}
+body.fuse .bubble .bico{width:26px;height:26px}
+body.fuse .bico2{width:22px!important;height:22px!important;margin-left:-5px}
+body.fuse .bubble .binfo b{font-size:11.5px}
+body.fuse .bubble .binfo span{font-size:8.5px}
+body.fuse .bubble.done{min-height:42px}
+body.fuse .timerbar{padding:1px 12px;margin:2px auto}
+body.fuse .tnum,body.fuse .tord b{font-size:16px}
+body.fuse .board{gap:5px}
+body.fuse .skilltip{display:none}
+
 /* ===== 素材预载 ===== */
 #bootArt{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 50% 38%,#fdf4e2,#f1ddbf);transition:opacity .4s ease}
@@ -1318,22 +1336,35 @@ let BCOLS = 6, BROWS = 4, BCELLS = 24;
 function setGrid(lv){
   const f = Math.max(1, lv || 1) > FUSE_LV;
   BCOLS = 6; BROWS = f ? 5 : 4; BCELLS = BCOLS * BROWS;   // 普通卷 6×4=24，融汇段 6×5=30
+  if(document.body) document.body.classList.toggle('fuse', f);   // 紧凑皮肤只在融汇段挂
   const b = document.querySelector('.board');
   if(b) b.style.setProperty('--bcols', BCOLS);
   const w = document.querySelector('.boardwrap');
   if(w) w.style.setProperty('--bratio', (BCOLS / BROWS).toFixed(3));
-  fitBoard();
+  // 下一帧再量：newLevel 里棋盘重新渲染之后尺寸才准
+  requestAnimationFrame(function(){ fitBoard(); });
 }
-/* 融合段多一行，按"还剩多少高度"反推棋盘外框宽度：手机竖屏、平板、电脑都压进一屏不滚动 */
+/* 融汇段多一行：先压薄页头/订单/提示，再按"还剩多少高度"反推棋盘宽度，
+   让 30 格的单格尺寸贴着普通卷 24 格的尺寸走，手机、平板、电脑各自一屏不滚动 */
 function fitBoard(){
   const w = document.querySelector('.boardwrap');
   if(!w) return;
   if(BROWS <= 4){ w.style.maxWidth = ''; return; }        // 普通卷沿用原样式，手感不动
   const vh = document.documentElement.clientHeight || window.innerHeight;
   const vw = document.documentElement.clientWidth || window.innerWidth;
-  const byH = (vh - 380) / BROWS * BCOLS;                 // 380 = 除棋盘外的高度（页头/订单/提示/导航）
-  const byW = Math.min(740, vw * 0.94);
-  w.style.maxWidth = Math.round(Math.min(byW, Math.max(300, byH))) + 'px';
+  const GAP = 5, PAD = 24;                                // 对齐 .board gap 与 .boardwrap padding
+  const fixed = 312;                                      // 除棋盘外的高度（紧凑皮肤下量得）
+  const byH = ((vh - fixed) - (BROWS - 1) * GAP) / BROWS * BCOLS + (BCOLS - 1) * GAP + PAD;
+  const byW = Math.min(740, vw * 0.96);
+  let t = Math.round(Math.min(byW, Math.max(300, byH)));
+  w.style.maxWidth = t + 'px';
+  // 实测校正：整页一旦超出视口就把棋盘收一点，两轮收敛，保证任何窗口都刚好一屏
+  for(let i = 0; i < 2; i++){
+    const over = document.documentElement.scrollHeight - vh;
+    if(over <= 2) break;
+    t = Math.max(300, t - Math.round(over * 1.25));
+    w.style.maxWidth = t + 'px';
+  }
 }
 window.addEventListener('resize', function(){ fitBoard(); });
 const REWARD_STEP = 120;                         // 在线奖励：每 120 秒一档
