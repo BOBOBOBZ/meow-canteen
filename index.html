@@ -17,7 +17,7 @@
 html,body{margin:0;padding:0;min-height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{
   font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-  color:var(--ink); background:#f3e3c9; overflow-x:hidden;
+  color:var(--ink); background:#f3e3c9; overflow-x:hidden; overflow-x:clip; max-width:100vw;
 }
 body::before{content:"";position:fixed;inset:0;z-index:-2;
   background:url("img/splash.webp") center/cover no-repeat;}
@@ -25,7 +25,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
   background:radial-gradient(125% 95% at 50% 0%,rgba(255,246,224,.44),rgba(252,230,192,.86) 60%,rgba(247,220,179,.95));}
 
 /* ===== 布局 ===== */
-.app{max-width:1120px;margin:0 auto;padding:10px 12px 76px;display:flex;flex-direction:column;gap:10px;min-height:100vh}
+.app{max-width:1120px;width:100%;margin:0 auto;padding:10px 12px 76px;display:flex;flex-direction:column;gap:10px;min-height:100vh;box-sizing:border-box}
 
 /* ===== 顶栏 ===== */
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;
@@ -33,14 +33,18 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
   padding:8px 14px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
 /* 360/375 这种窄屏：标题被右侧数据块挤成三行，收紧整条顶栏 */
 @media (max-width:412px){
-  .topbar{padding:6px 9px;gap:6px;border-radius:16px}
+  .topbar{padding:6px 9px;gap:6px;border-radius:16px;flex-wrap:nowrap}
   .brand{gap:6px}
-  .brand h1{font-size:16px;letter-spacing:1px}
+  .brand h1{font-size:16px;letter-spacing:1px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .brand p{display:none}
-  .hud{gap:5px}
-  .chip{min-width:42px;padding:2px 6px;border-radius:10px}
+  .hud{gap:4px;flex-wrap:nowrap}
+  /* 去掉 chip 的最小宽度硬下限：视口再窄、系统字号再大也只会把数字挤紧，不会把整条顶栏撑出屏幕 */
+  .chip{min-width:0;padding:2px 5px;border-radius:10px}
+  .chip span{font-size:8px;letter-spacing:0}
   .chip b{font-size:13px}
   .giftbtn{width:24px;height:24px;font-size:12px}
+  .navbtn{font-size:9.5px;letter-spacing:0}
+  .navbtn .ic{width:31px;height:31px;font-size:15px;border-radius:11px}
 }
 /* 320（iPhone SE 一代 / 老安卓）再挤 50px，否则底部导航会压住上货按钮 */
 @media (max-width:339px){
@@ -52,13 +56,13 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
   .boardwrap{padding:8px;border-radius:18px}
   .cell{border-radius:12px}
 }
-.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 auto;overflow:hidden}
 .seal{width:38px;height:38px;flex:0 0 auto;border-radius:12px;display:flex;align-items:center;justify-content:center;
   font-family:"Noto Serif SC",serif;font-weight:900;font-size:20px;color:#fff8ee;
   background:linear-gradient(160deg,#ea7a4d,#cf4f2c);box-shadow:0 4px 10px rgba(190,80,40,.35)}
 .brand h1{margin:0;font-family:"Noto Serif SC",serif;font-weight:900;font-size:19px;letter-spacing:2px;color:#7a3f22;white-space:nowrap}
 .brand p{margin:1px 0 0;font-size:10px;letter-spacing:1.5px;color:#a78a68}
-.hud{display:flex;gap:6px}
+.hud{display:flex;gap:6px;flex:0 1 auto;min-width:0}
 .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:52px;padding:3px 9px;
   border-radius:12px;background:linear-gradient(180deg,#fffdf8,#f7e9d2);border:2px solid #ecd8ba}
 .chip span{font-size:9px;color:#a4886a;letter-spacing:1px;line-height:1.1}
@@ -94,7 +98,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 /* 棋盘 */
 .boardwrap{max-width:min(740px,calc((100vh - 424px) * var(--bratio,1.5)),96vw);margin:0 auto;width:100%;background:linear-gradient(180deg,rgba(255,248,233,.94),rgba(249,228,195,.94));
   border:2px solid #e9cda0;border-radius:22px;padding:10px;box-shadow:var(--shadow)}
-.board{display:grid;grid-template-columns:repeat(var(--bcols,6),1fr);gap:7px;touch-action:none}
+.board{display:grid;grid-template-columns:repeat(var(--bcols,6),minmax(0,1fr));max-width:100%;gap:7px;touch-action:none}
 .cell.lock{background:rgba(120,90,60,.13);border:1.5px dashed rgba(122,63,34,.26)}
 .cell.lock .locki{font-family:"Noto Serif SC",serif;font-size:15px;color:rgba(122,63,34,.40);letter-spacing:1px}
 .bico2{width:26px!important;height:26px!important;margin-left:-6px}
@@ -203,7 +207,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 /* ===== 备货台 · 猫头顶气泡订单 ===== */
 .crewbar{background:linear-gradient(180deg,rgba(255,247,232,.95),rgba(251,233,203,.95));
   border:2px solid #eed3a6;border-radius:20px;padding:9px 9px 2px;box-shadow:var(--shadow);overflow:hidden}
-.crew{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;align-items:end}
+.crew{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:end}
 .crewcat{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;cursor:pointer}
 .bubble{position:relative;width:92%;margin:0 auto;min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;
   background:linear-gradient(180deg,#fffefa,#fdf3e2);border:2.5px solid #dcbd93;border-radius:15px;
@@ -256,7 +260,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .orders-head{display:flex;align-items:center;justify-content:space-between;padding:0 4px}
 .orders-head b{font-family:"Noto Serif SC",serif;font-size:13px;color:#7a421f;letter-spacing:2px}
 .orders-head span{font-size:10px;color:#a4886a}
-.orders{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.orders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .order{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:16px;cursor:pointer;
   background:linear-gradient(180deg,#fffdf8,#f9eeda);border:2px solid #e9d4b4;box-shadow:var(--shadow-s);transition:.15s}
 .order img{width:40px;height:40px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 2px 2px rgba(120,80,40,.14))}
@@ -276,7 +280,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
   background:rgba(72,46,22,.92);color:#fff2df;font-size:13px;line-height:1;padding:8px 15px;border-radius:999px;
   box-shadow:0 4px 14px rgba(80,50,20,.28);transition:opacity .6s;pointer-events:none;white-space:nowrap}
 @media (orientation:landscape) and (max-height:520px){#rotTip{display:block}}
-.navbtn{flex:1;max-width:104px;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;
+.navbtn{flex:1 1 0;min-width:0;max-width:104px;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;
   font-family:inherit;font-size:10.5px;color:#7d5a37;letter-spacing:1px;cursor:pointer;padding:0}
 .navbtn .ic{width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;
   font-family:"Noto Serif SC",serif;font-weight:700;font-size:16px;color:#a8703f;
@@ -661,7 +665,7 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 .mesect{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:10px 2px 6px}
 .mesect b{font-family:"Noto Serif SC",serif;font-size:12.5px;color:#7a3f22}
 .mesect span{font-size:9.5px;color:#b08a63}
-.megrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.megrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .meskin{position:relative;border:1.6px solid #f2e0c2;border-radius:12px;background:#fffdf6;padding:6px 4px 5px;
   cursor:pointer;font-family:inherit;text-align:center;overflow:hidden;-webkit-appearance:none;appearance:none}
 .meskin.on{border-color:#f0834f;background:#fff3e0;box-shadow:0 0 0 2px rgba(240,131,79,.16)}
@@ -719,14 +723,14 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
   filter:drop-shadow(0 6px 6px rgba(110,70,30,.25))}
 .room .rtagline{position:absolute;left:10px;top:9px;font-size:10px;color:#9a7748;
   background:rgba(255,252,244,.82);padding:2px 8px;border-radius:999px}
-.furnbar{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:10px}
+.furnbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-top:10px}
 .fcard{position:relative;border-radius:12px;padding:4px;background:#fffdf8;border:2px solid #e2d0b3;text-align:center;cursor:pointer;
   font-family:inherit}
 .fcard img{width:100%;aspect-ratio:1/1;object-fit:contain}
 .fcard .fn{font-size:9.5px;color:#6d4326;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fcard.lock{opacity:.5;cursor:default;filter:grayscale(.75)}
 .fcard.used{border-color:#e0a33e;background:#fff4e2;box-shadow:0 0 0 2px rgba(224,163,62,.25)}
-.bgbar{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}
+.bgbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}
 .bgcard{padding:0;overflow:hidden;border-radius:12px;border:2px solid #e2d0b3;background:#fffdf8;cursor:pointer;font-family:inherit}
 .bgcard img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
 .bgcard .bn{font-size:9px;color:#6d4326;padding:2px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1188,7 +1192,7 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-24.6';
+const BUILD = '2026-12-24.7';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -1203,9 +1207,9 @@ const IMG = {
   n4:'img/n4.webp', t1:'img/t1.webp', t2:'img/t2.webp',
   t3:'img/t3.webp', t4:'img/t4.webp', w1:'img/w1.webp',
   w2:'img/w2.webp', w3:'img/w3.webp', w4:'img/w4.webp',
-  q1:'img/q1.webp?v=4', q2:'img/q2.webp?v=4', q3:'img/q3.webp?v=4',
-  q4:'img/q4.webp?v=4', q5:'img/q5.webp?v=4', q6:'img/q6.webp?v=4',
-  q7:'img/q7.webp?v=4', q8:'img/q8.webp?v=4', q9:'img/q9.webp?v=4',
+  q1:'img/q1.webp?v=5', q2:'img/q2.webp?v=5', q3:'img/q3.webp?v=5',
+  q4:'img/q4.webp?v=5', q5:'img/q5.webp?v=5', q6:'img/q6.webp?v=5',
+  q7:'img/q7.webp?v=5', q8:'img/q8.webp?v=5', q9:'img/q9.webp?v=5',
   cat1:'img/cat1.webp', cat2:'img/cat2.webp', cat3:'img/cat3.webp',
   cat4:'img/cat4.webp', cat5:'img/cat5.webp', cat6:'img/cat6.webp',
   mouse1:'img/mouse1.webp', mouse2:'img/mouse2.webp', ktnight:'img/ktnight.webp',
@@ -1425,15 +1429,29 @@ function setGrid(lv){
 }
 /* 融汇段多一行：先压薄页头/订单/提示，再按"还剩多少高度"反推棋盘宽度，
    让 30 格的单格尺寸贴着普通卷 24 格的尺寸走，手机、平板、电脑各自一屏不滚动 */
+function vwMin(){
+  var a = document.documentElement.clientWidth || 0;
+  var b = window.innerWidth || 0;
+  var c = (window.visualViewport && window.visualViewport.width) || 0;
+  var m = 0;
+  [a, b, c].forEach(function(v){ if(v > 0 && (!m || v < m)) m = v; });
+  return m || 375;
+}
 function fitBoard(){
   const w = document.querySelector('.boardwrap');
   const stage = document.querySelector('.stage');
   const nav = document.querySelector('.bottombar');
   if(!w || !stage || !nav) return;
-  const vw = document.documentElement.clientWidth || window.innerWidth;
+  /* 视口宽取 documentElement / innerWidth / visualViewport 的最小值，
+     再和 .stage 真实宽度取小：微信/iOS 有时首屏 innerWidth 会先报个偏大的值，
+     只用其中任何一个都会算出过宽的棋盘，右侧被 body 裁掉。 */
+  const vw = vwMin();
   const navTop = nav.getBoundingClientRect().top;
-  const cap = Math.round(Math.min(740, vw * 0.96));      /* 宽度上限：先按宽度吃满 */
-  const floor = Math.min(296, cap);                       /* 再挤也不小于这个宽度 */
+  /* 正常情况按视口宽的 96% 吃满（和以前一致的格子尺寸）；
+     只有当 .stage 已经被谁撑得比视口还宽时，才改用 vw-24 硬收，避免整页右移被裁。 */
+  const blown = (stage.clientWidth || 0) > vw + 1;
+  const cap = Math.round(Math.max(200, Math.min(740, blown ? vw - 24 : vw * 0.96)));
+  const floor = Math.min(296, cap);                                 /* 再挤也不小于这个宽度 */
   const over = function(){ return Math.round(stage.getBoundingClientRect().bottom - (navTop - 6)); };
   let t = cap, last = -1;
   w.style.maxWidth = t + 'px';
@@ -1448,8 +1466,19 @@ function fitBoard(){
     last = t; t = next;
     w.style.maxWidth = t + 'px';
   }
+  /* 兜底：万一还有谁把页面撑出横向滚动条，直接裁掉，不让整页右移 */
+  const de = document.documentElement;
+  if(de.scrollWidth > de.clientWidth + 1){
+    document.body.style.overflowX = 'hidden';
+    document.body.style.overflowX = 'clip';
+  }
 }
-window.addEventListener('resize', function(){ fitBoard(); });
+fitBoard.again = function(){ setTimeout(fitBoard, 60); };
+window.addEventListener('resize', fitBoard);
+window.addEventListener('orientationchange', function(){ setTimeout(fitBoard, 140); });
+if(window.visualViewport){ window.visualViewport.addEventListener('resize', fitBoard); }
+/* 首屏多打几枪：图到齐、猫栏高度定型、微信视口从临时值切到真值，任何一个时间点都可能改高度 */
+[0, 90, 280, 700, 1400, 2600].forEach(function(t){ setTimeout(fitBoard, t); });
 /* 每日时长奖励：累计在线满档即可领，四档合计 2000 金币，次日零点重置 */
 const DAILY_TIERS = [
   { min: 5,  coin: 200 },
@@ -1734,6 +1763,18 @@ const ACHV = [
   { id:'a38', n:'一天三场',       d:'宴席上累计交出 100 道菜', coin:220, ok:s=>s.st.feastServed>=100 }
 ];
 /* ===================== 状态 ===================== */
+/* 素材兜底：任何 <img> 一次加载失败（弱网、刚发版时 CDN 还没跟上、缓存里存了 404）
+   自动带时间戳重拉一次，只重试一次，避免死循环。 */
+window.addEventListener('error', function(e){
+  var t = e.target;
+  if(!t || t.tagName !== 'IMG' || t.dataset.retried) return;
+  var src = t.getAttribute('src') || '';
+  if(!src || src.indexOf('data:') === 0) return;
+  t.dataset.retried = '1';
+  var base = src.split('#')[0];
+  t.setAttribute('src', base + (base.indexOf('?') >= 0 ? '&' : '?') + '_r=' + Date.now());
+}, true);
+
 const SAVE_KEY = 'meow_peach_v1';
 /* 存档结构版本：以后只要改动 S 里的字段结构就 +1，并在 SAVE_MIG 里补一条「旧版 → 新版」的迁移 */
 const SAVE_VER = 2;
