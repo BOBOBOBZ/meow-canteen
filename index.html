@@ -1386,6 +1386,14 @@ const RARITY = {
 };
 const RORDER = ['R','SR','SSR','SSSR','HID'];
 
+/* 重复卡：先用来升边框（2 铜 / 4 银 / 6 金 / 10 钻，隐藏款天生钻框），
+   边框已经满了还抽到同一张，就折不回来也不亏：按稀有度退回金币（约等于单抽价的一半起） */
+const DUP_BACK = { R:25, SR:50, SSR:100, SSSR:200, HID:400 };
+function ownedMaxed(card){
+  const n = S.owned[card.id] || 0;
+  return card.r === 'HID' ? n >= 1 : n >= 10;
+}
+
 /* 边框：同一张 2 张铜、4 张银、6 张金、10 张钻；SSSR 也走这套，隐藏款天生钻框 */
 const FRAME_NAMES = ['无框','铜框','银框','金框','钻框'];
 function frameOf(n, rar){
@@ -1505,7 +1513,7 @@ let S, uid = 1, saveMigratedFrom = 0;
 /* 迁移函数表：键是「从第几版升上来」，只写增量，老版本的函数以后不要再改 */
 const SAVE_MIG = {
   /* v1：最早的单键存档，没有任何版本字段。
-     v1 → v2：补上抽卡保底计数、本关续时标记；老玩家的抽卡次数折成保底进度，不白送保底 */
+     v1 → v2：补上抽卡计数（pity，暂时只记录、留着以后做保底）与本关续时标记 */
   1: function(d){
     d.saveVer = 2;
     const pulls = (d.st && +d.st.pulls) || 0;
@@ -1888,6 +1896,28 @@ function centerOf(el){
 }
 
 /* ===================== 关卡与棋盘 ===================== */
+/* ---------- 卷级规则：每 30 桌一卷，换卷就换一套玩法，别让 10 卷都一个味儿 ---------- */
+/* 第 1-8 卷各对应一系菜，第 9 卷起是融汇贯通（八系轮着上） */
+const SOUP_CHAIN = 2;        // 第 3 条链是汤羹线（小鲫鱼 → 鲫鱼汤 → 银鱼羹 → 莼鲈之思）
+function volOf(L){ return Math.min(9, Math.floor((Math.max(1, L) - 1) / SEC_LV) + 1); }
+const VOL_RULE = {
+  1: { name:'基本功', tip:'' },
+  2: { name:'大件席', tip:'鲁菜讲大件：订单一律要 3 级菜，件数少一件' },
+  4: { name:'双拼',   tip:'' },
+  5: { name:'汤水',   tip:'闽菜一汤十变：汤料出得更多，一半订单是汤' },
+  6: { name:'精细',   tip:'浙菜讲精细：完美门槛抬到 55%，完美奖励翻倍到 +12' },
+  7: { name:'辣手',   tip:'湘菜重油重辣：鼠客更凶，但这一卷金币 +10%' },
+  8: { name:'重器',   tip:'' }
+};
+function volRule(L){ return VOL_RULE[volOf(L)] || { name:'', tip:'' }; }
+/* 出货选链：第 5 卷汤链概率抬高 */
+function pickChain(){
+  if(volOf(S.level) === 5 && Math.random() < 0.45) return SOUP_CHAIN;
+  return rnd(CHAINS.length);
+}
+/* 后期金币补偿：每往后一卷 +5%，封顶 +40%，让越难越赚 */
+function volPay(L){ return Math.min(40, Math.max(0, volOf(L) - 1) * 5); }
+
 function levelSpec(L, cats){
   const n = Math.max(1, Math.min(3, cats || 3));
   // 段内第几关（1..30）：一系 30 关，每一卷重新爬一次
@@ -1901,12 +1931,16 @@ function levelSpec(L, cats){
   else total = 7;
   if(isFuse(L)) total = Math.min(9, total + 1);   // 融汇贯通再加一件
   // 时间：第 1 关 45 秒，全局每关 +1 秒；175 秒封顶
-  const time = Math.min(175, 45 + (L - 1));
+  // 第 130 桌之后不再躺平：每 10 桌砍 6 秒，最低 105 秒，靠操作和合成效率顶
+  let time = Math.min(175, 45 + (L - 1));
+  if(L > 130) time = Math.max(120, 175 - Math.floor((L - 130) / 10) * 6);
   // 菜品等级区间
   let tMin = 1, tMax = 2;
   if(seg > 18){ tMin = 2; tMax = 4; }
   else if(seg > 9){ tMin = 2; tMax = 4; }
   else if(seg > 3){ tMin = 2; tMax = 3; }
+  // 第 2 卷（鲁）：大件席 —— 订单一律要 3 级菜，件数少一件（4 级太费时间，不进订单）
+  if(volOf(L) === 2){ tMin = 3; tMax = 3; total = Math.max(3, total - 1); }
   return { total, time, tMin, tMax, timeLimit: time };
 }
 // 把 total 件平均分给几只猫，余数从第一只开始补
@@ -1919,7 +1953,9 @@ function distribute(total, n){
 function makeOrder(L, spec){
   const sp = spec || levelSpec(L, 3);
   const t = sp.tMin + rnd(sp.tMax - sp.tMin + 1);
-  return { id: uid++, c: rnd(CHAINS.length), t };
+  let c = rnd(CHAINS.length);
+  if(volOf(L) === 5 && Math.random() < 0.5) c = SOUP_CHAIN;   // 第 5 卷：一半订单喝汤
+  return { id: uid++, c: c, t: t };
 }
 function seedBoard(L, ords){
   S.board = new Array(TOTAL).fill(null);
@@ -1932,14 +1968,15 @@ function seedBoard(L, ords){
     const c = base[i % base.length];
     items.push({ c, t:1 }, { c, t:1 });
   }
-  { const c = rnd(CHAINS.length); items.push({ c, t:2 }, { c, t:2 }); }  // 再 1 对 2 级
+  { const c = pickChain(); items.push({ c, t:2 }, { c, t:2 }); }  // 再 1 对 2 级
   const cells = shuffle([...Array(TOTAL).keys()]).slice(0, items.length);
   cells.forEach((idx, k) => S.board[idx] = items[k]);
 }
 function mouseOdds(L){
+  const k = volOf(L) === 7 ? 1.5 : 1;   // 第 7 卷（湘）：鼠客更凶
   return {
-    boss:  L >= 10 ? Math.min(0.65, 0.40 + (L - 10) * 0.01) : 0,
-    thief: L >= 15 ? Math.min(0.60, 0.35 + (L - 15) * 0.01) : 0
+    boss:  L >= 10 ? Math.min(0.80, (0.40 + (L - 10) * 0.01) * k) : 0,
+    thief: L >= 15 ? Math.min(0.75, (0.35 + (L - 15) * 0.01) * k) : 0
   };
 }
 function placeSpots(L){
@@ -1969,7 +2006,10 @@ function newLevel(L){
   if(L > 1 && nextCu !== prevCu){
     if(nextCu >= 0){
       const cu = CUISINES[nextCu];
-      setTimeout(function(){ toast('第 ' + (nextCu + 1) + ' 卷 · ' + cu.full + '（' + cu.area + '）'); }, 700);
+      const vr = volRule(L);
+      setTimeout(function(){
+        toast('第 ' + (nextCu + 1) + ' 卷 · ' + cu.full + '（' + cu.area + '）' + (vr.name ? '｜' + vr.name + '：' + vr.tip : ''));
+      }, 700);
     } else {
       setTimeout(function(){ toast('融汇贯通：八系轮着上，六条链各走一家'); }, 700);
     }
@@ -1986,6 +2026,7 @@ function newLevel(L){
   S.timeLeft = spec.time;
   S.started = false;
   S.ruined = false;
+  S.revive = false;                 /* 每关都有一次续时机会 */
   S.dogEats = 0; S.dogFull = false; S.dogCd = 0;
   S.merges = 0;
   S.orders = [];
@@ -2105,7 +2146,9 @@ function renderHud(){
 const DOG_CD = 15;      // 吃完一口，歇 15 秒
 const DOG_OPEN = 40;    // 开局 40 秒后才开饭
 const DOG_MAX = 3;      // 一关最多吃三口
-const DOG_PRICE = 500;  // 通关 15 关后，500 金币收养
+/* 旺财：第 15 关解锁。早期 200 就能收养，第 30 关以后涨到 600（后期赚钱快了，价格跟着涨） */
+const DOG_PRICE_LO = 200, DOG_PRICE_HI = 600;
+function dogPrice(){ return (Math.max(S.best || 1, S.level || 1) >= 30) ? DOG_PRICE_HI : DOG_PRICE_LO; }
 function orderChains(){
   const out = [];
   curOrders().forEach(o => { if(o && out.indexOf(o.c) < 0) out.push(o.c); });
@@ -2500,7 +2543,7 @@ function stock(){
     if(k === 0 && guard >= 0){
       S.board[i] = { c:guard, t:rnd(2) + 1 };     // 保底货：订单类目的 1-2 级
     }else{
-      S.board[i] = { c:rnd(CHAINS.length), t:stockTier() };
+      S.board[i] = { c:pickChain(), t:stockTier() };
     }
   });
   // 这一轮没出订单类目，就挂上保底，下一轮必补
@@ -2527,7 +2570,7 @@ function spawnItem(forceTier){
   const free = freeCells();
   if(!free.length) return -1;
   const i = pick(free);
-  S.board[i] = { c: rnd(CHAINS.length), t: forceTier || rollTier() };
+  S.board[i] = { c: pickChain(), t: forceTier || rollTier() };
   return i;
 }
 
@@ -2863,7 +2906,8 @@ function dogProOpen(){
 }
 function dogBuySheet(){
   const can = S.best > 15;
-  const enough = S.coins >= DOG_PRICE;
+  const price = dogPrice();
+  const enough = S.coins >= price;
   const dog = '<img src="' + IMG.dog1 + '" alt="">';
   if(!can){
     openSheet('旺财', '还没到时候', '<div class="dogsheet">' + dog +
@@ -2877,14 +2921,15 @@ function dogBuySheet(){
     '<p class="ds">收养后：不想要的货拖到它身上，一口吃掉一件，帮你腾格子。<br>' +
     '开局 40 秒才开饭，吃完一口歇 15 秒，一关最多吃三口——吃饱了翻肚皮。</p>' +
     '<button class="btn" data-act="adopt"' + (enough ? '' : ' disabled') + '>' +
-    (enough ? ('花 ' + DOG_PRICE + ' 金币收养它') : ('金币不够 · 还差 ' + (DOG_PRICE - S.coins))) + '</button>' +
+    (enough ? ('花 ' + price + ' 金币收养它') : ('金币不够 · 还差 ' + (price - S.coins))) + '</button>' +
     '</div>');
 }
 function adoptDog(){
   if(S.dog){ closeSheet(); return; }
   if(S.best <= 15){ toast('通到第 15 关，它自己会找上门'); return; }
-  if(S.coins < DOG_PRICE){ toast('金币不够，还差 ' + (DOG_PRICE - S.coins)); return; }
-  S.coins -= DOG_PRICE;
+  const price = dogPrice();
+  if(S.coins < price){ toast('金币不够，还差 ' + (price - S.coins)); return; }
+  S.coins -= price;
   S.dog = true; S.dogEats = 0; S.dogFull = false; S.dogCd = 0;
   save();
   closeSheet();
@@ -3356,15 +3401,19 @@ function levelClear(){
   serveCombo = 0;
   sfx('win');
   const pct = S.timeLeft / S.timeTotal;
-  const need = 0.30;
+  const vol = volOf(S.level);
+  const need = vol === 6 ? 0.55 : 0.30;          // 第 6 卷（浙）：精细，完美门槛抬高
   const perfect = pct >= need && !S.ruined;
   const per = 10;
   const bonus = Math.round(S.done * per);
   const timeCoin = Math.round(S.timeLeft);      // 每剩 1 秒 +1 金币，四舍五入
   const cb = coinBonus();
   let extra = 0;
-  if(perfect){ extra = 5; S.perfect++; }
-  const base = bonus + extra + timeCoin;
+  if(perfect){ extra = vol === 6 ? 12 : 5; S.perfect++; }   // 浙卷完美奖励翻倍
+  let base = bonus + extra + timeCoin;
+  if(vol === 7) base = Math.round(base * 1.1);               // 湘卷：鼠客更凶，菜更值钱
+  const pay = volPay(S.level);                               // 后期卷次补偿，最多 +40%
+  if(pay > 0) base = Math.round(base * (1 + pay / 100));
   const addBonus = Math.round(base * cb.total / 100);   // 收藏加成
   S.coins += base + addBonus;
   S.hist.unshift({ L: S.level, c: base + addBonus, t: Date.now() });
@@ -3382,7 +3431,8 @@ function levelClear(){
   html += '<div class="res2art"><div class="res2glow"></div><img class="res2cat" src="' + IMG[(CATS[ci] || CATS[0]).img] + '" alt="" draggable="false"></div>';
   html += '<div class="res2meta">第 ' + S.level + ' 关 · 用时 ' + Math.max(0, S.timeTotal - S.timeLeft).toFixed(1) + ' 秒' + (S.ruined ? ' · 被偷吃过' : '') + '</div>';
   html += '<div class="res2pile"><span class="coin"></span>本关进账<b>+' + (base + addBonus) + '</b></div>';
-  html += '<div class="res2detail">交货 ' + S.done + '×' + per + '=' + bonus + ' · 完美' + (perfect ? '+5' : '+0') + ' · 剩余 ' + Math.round(S.timeLeft) + 's=+' + timeCoin + (cb.total > 0 ? ' · 收藏+' + cb.total + '%' : '') + '</div>';
+  html += '<div class="res2detail">交货 ' + S.done + '×' + per + '=' + bonus + ' · 完美+' + extra + ' · 剩余 ' + Math.round(S.timeLeft) + 's=+' + timeCoin +
+    (cb.total > 0 ? ' · 收藏+' + cb.total + '%' : '') + (pay > 0 ? ' · 卷次+' + pay + '%' : (vol === 7 ? ' · 辣手+' + 10 + '%' : '')) + '</div>';
   html += '<div class="res2detail2">余额 ' + S.coins + ' 枚 · 可抽 ' + Math.floor(S.coins / PULL_COST) + ' 次' + (newCats.length ? ' · 新伙伴 ' + newCats.join('、') : '') + '</div>';
   html += '<div class="btnrow res2btn">';
   html += '<button class="btn ghostbtn" data-act="gacha">去抽卡</button>';
@@ -3413,11 +3463,41 @@ function levelFail(){
   html += '<div class="res2meta">还差 ' + Math.max(0, S.needed - S.done) + ' 件没送出去</div>';
   html += '<div class="btnrow res2btn">';
   html += '<button class="btn ghostbtn" data-act="roster">换个猫上工</button>';
-  html += '<button class="btn" data-act="retry">再试一次</button>';
+  html += '<button class="btn ghostbtn" data-act="retry">再试一次</button>';
   html += '</div>';
+  /* 差几件就砸在手里最气人：给一次花钱买 30 秒的机会（每关一次） */
+  if(!S.revive){
+    const fee = reviveFee(S.level);
+    const can = S.coins >= fee;
+    html += '<div class="btnrow res2btn" style="margin-top:8px">';
+    html += '<button class="btn' + (can ? '' : ' off') + '" data-act="revive"' + (can ? '' : ' disabled') + '>' +
+      (can ? ('再来 30 秒 · -' + fee + ' 金币') : ('还差 ' + (fee - S.coins) + ' 金币才能续时')) + '</button>';
+    html += '</div>';
+  }
   html += '<div class="res2foot"><span data-act="savepg">本地存档 · 备份与找回</span></div>';
   html += '</div>';
   openSheet('', '', html);
+}
+
+/* 续时费用：60 起，每 10 关 +20，封顶 300 */
+function reviveFee(L){ return Math.min(300, 60 + Math.floor((Math.max(1, L)) / 10) * 20); }
+function reviveLevel(){
+  if(S.pending !== 'lose') return;
+  if(S.revive){ toast('这一关已经续过一次了'); return; }
+  const fee = reviveFee(S.level);
+  if(S.coins < fee){ toast('金币不够，还差 ' + (fee - S.coins)); return; }
+  S.coins -= fee;
+  S.revive = true;
+  S.pending = false;
+  S.started = true;
+  S.ruined = true;                 /* 续过时的一关不给完美，别让它变成刷分工具 */
+  S.timeTotal = Math.max(30, S.timeTotal || 30);
+  S.timeLeft = 30;
+  save();
+  closeSheet();
+  renderHud();
+  sfx('ready');
+  toast('再给 30 秒，抓紧上菜');
 }
 
 /* ===================== 弹层控制 ===================== */
@@ -3570,9 +3650,15 @@ function pullOne(kind){
     f1 = { cls:'b0', name:'已收集', gem:false };
   } else {
     before = S.owned[card.id] || 0;
+    f0 = frameOf(before, card.r);
+    if(ownedMaxed(card)){
+      /* 边框已满：这张不再进收藏，直接折成金币退给玩家 */
+      const back = DUP_BACK[card.r] || 25;
+      S.coins += back;
+      return { kind, card, rar, before, after:before, f0, f1:f0, up:false, dup:true, back };
+    }
     S.owned[card.id] = before + 1;
     after = S.owned[card.id];
-    f0 = frameOf(before, card.r);
     f1 = frameOf(after, card.r);
     if(card.r === 'SSSR'){ S.st.gotSSSR = true; S.st.sssrN = (S.st.sssrN || 0) + 1; }
     if(card.r === 'HID'){ S.st.gotHID = true; S.st.hidN = (S.st.hidN || 0) + 1; }
@@ -3604,12 +3690,14 @@ function playPull(res, n){
     const fx = isFurn ? 'none' : (c.fx || 'none');
     const acc = isFurn ? '' : accSVG(c.acc, c.color || RARITY[c.r].c);
     const gem = (c.r === 'SSSR' || c.r === 'HID') && !isFurn;
-    cards += '<div class="pcard ' + (isFurn ? '' : r.f1.cls) + (gem ? ' gem' : '') +
+    const fcls = isFurn ? '' : (r.dup ? 'b0' : r.f1.cls);
+    cards += '<div class="pcard ' + fcls + (gem ? ' gem' : '') +
       '" style="animation-delay:' + (i * 105) + 'ms">' +
       '<div class="pic"><img src="' + img + '" alt="" style="filter:' + fx + '">' + acc + '</div>' +
       '<span class="rb" style="background:' + RARITY[c.r].c + '">' + RARITY[c.r].nm + '</span>' +
       '<div class="nm">' + c.name + '</div>' +
-      '<div class="fm">' + (isFurn ? '家具 ×' + r.after : r.f1.name + ' ×' + r.after) + '</div>' +
+      '<div class="fm">' + (isFurn ? '家具 ×' + r.after
+        : (r.dup ? '框已满 · 退 ' + r.back + ' 金币' : r.f1.name + ' ×' + r.after)) + '</div>' +
       '</div>';
   });
   const cost = PULL_COST * n;
@@ -3673,8 +3761,9 @@ function pageGacha(){
   h += '<div class="gachawrap">';
   h += '<div class="gacharate">单抽 <b>100</b> ｜ 十连 <b>1000</b> 金币<br>' +
        'R 90.49% · SR 6% · SSR 3% · SSSR 0.5%' + (isFurn ? '' : ' · 隐藏 0.01%') + '<br>' +
+       (isFurn ? '' : '重复卡先把边框升满（10 张钻框），满了以后再抽到同一张就折金币退回：R 25 · SR 50 · SSR 100 · SSSR 200 · 隐藏 400。<br>') +
        (isFurn ? '家具可给不同的猫各摆一份，房间风格每个抽到一次即可。'
-               : '边框：同一张 2 张铜 · 4 张银 · 6 张金 · 10 张钻；SSSR 也按张数升框，隐藏款抽到即钻框。') + '</div>';
+               : '边框：同一张 2 张铜 · 4 张银 · 6 张金 · 10 张钻；SSSR 也按张数升框，隐藏款抽到即钻框。框满了再抽到同一张，就退你金币。') + '</div>';
   h += '<div class="btnrow" style="margin-top:6px">';
   h += '<button class="btn" data-act="pull" data-n="1"' + (S.coins < 100 ? ' disabled' : '') + '>单抽 · 100</button>';
   h += '<button class="btn" data-act="pull" data-n="10"' + (S.coins < 1000 ? ' disabled' : '') + '>十连 · 1000</button>';
@@ -4458,12 +4547,14 @@ function pageHelp(){
   h += '<li><b>合成</b>：把两件相同的货品拖到一起，就升一级；也可以点一下再点另一格。</li>';
   h += '<li><b>交货</b>：把做好的货直接拖到猫头顶的订单气泡上，气泡里显示还差几件。</li>';
   h += '<li><b>上货</b>：点「上货」按空位补 3 件，只补 1-2 级原料，3-4 级得自己合；一轮里没出订单要的类目，下一轮必给 1 件该类的 1-2 级。</li>';
-  h += '<li><b>旺财</b>：棋盘下面那只小土狗。通到第 15 关后花 500 金币收养，之后把不想要的货拖到它身上就吃掉一件，帮你腾格子。开局 40 秒才开饭，吃完一口歇 15 秒，一关最多吃三口——吃完第三口就翻肚皮，这关不再吃了。</li>';
+  h += '<li><b>旺财</b>：棋盘下面那只小土狗。通到第 15 关后就能收养——第 30 关前 200 金币，之后 600 金币。收养后把不想要的货拖到它身上就吃掉一件，帮你腾格子。开局 40 秒才开饭，吃完一口歇 15 秒，一关最多吃三口——吃完第三口就翻肚皮，这关不再吃了。</li>';
   h += '<li><b>换位</b>：拖到空格是移动；拖到不同的货品上是交换位置。</li>';
   h += '<li><b>计时</b>：第一次动手才开始倒数；打开名册、玩法、抽卡、在线奖励都会暂停。</li>';
   h += '<li><b>本关要交几件</b>：每卷前 3 桌 3 件（1-2 级），4-9 桌 4 件（2-3 级），10-18 桌 5 件，19-27 桌 6 件，28-30 桌 7 件（2-4 级）；融汇贯通段再加 1 件，最多 9 件。</li>';
-  h += '<li><b>关卡时间</b>：第 1 关 45 秒，每过一关 +1 秒，175 秒封顶。</li>';
+  h += '<li><b>关卡时间</b>：第 1 关 45 秒，每过一关 +1 秒，175 秒封顶；第 130 桌之后每 10 桌扣 6 秒，最低 120 秒。后期每过一卷金币产出 +5%，最多 +40%。</li>';
   h += '<li><b>完美</b>：交完时剩余时间还在三成以上、且没被老鼠偷吃过，就是完美，多拿 5 金币。</li>';
+  h += '<li><b>续时</b>：时间到的时候可以花钱再买 30 秒——60 金币起，每 10 关 +20，封顶 300，每关只有一次；续过时的这关不算完美。</li>';
+  h += '<li><b>每一卷有自己的规矩</b>：第 2 卷鲁菜是大件席（订单只要 3 级菜，件数少一件）；第 5 卷闽菜是汤水（汤料出得更多，一半订单是汤）；第 6 卷浙菜是精细（完美门槛抬到 55%，完美奖励 +12）；第 7 卷湘菜是辣手（鼠客出现概率 ×1.5，这一卷金币 +10%）。</li>';
   h += '<li><b>没有步数限制</b>，也没有洗牌；手慢了只会超时，不会卡死。</li>';
   h += '<li><b>老鼠</b>：监工鼠限时内凑够 3 次合成会补 10 秒；馋嘴鼠会吃掉相邻货品，被吃过的这关不算完美，它连着两趟没吃到会自己走。</li>';
   h += '<li><b>金币</b>：交货不给金币，按结算时的交货件数 ×10 结算，完美再 +5；另外在线每 2 分钟能领 10 金币，成就也有奖励。100 金币抽一张猫咪卡面。</li>';
@@ -4546,6 +4637,7 @@ function handleAct(el){
   if(act === 'lbrefresh'){ lbLoadList(); toast('正在刷新'); return; }
   if(act === 'next'){ closeSheet(); newLevel(S.level + 1); toast('第 ' + S.level + ' 关开始'); return; }
   if(act === 'retry'){ closeSheet(); newLevel(S.level); toast('重开第 ' + S.level + ' 关'); return; }
+  if(act === 'revive'){ reviveLevel(); return; }
   if(act === 'roster'){ openPage('roster'); return; }
   if(act === 'gacha'){ openPage('gacha'); return; }
   if(act === 'pull'){ doPull(+(el.dataset.n || 1)); return; }
