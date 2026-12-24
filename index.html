@@ -1207,7 +1207,7 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-24.10';
+const BUILD = '2026-12-25.2';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -1557,18 +1557,71 @@ const CATS = [
    一件衣服九只猫都能穿，不重复出图；衣服图都按 384×384 画布烘焙好，
    衣服按猫体穿着状态烘焙，与猫底稿同一坐标，直接 1:1 叠加（见 CAT_FIT）。 */
 const CLOTHES = [
-  { id:'cl_spring', name:'春·踏青', series:'春', r:'R',    img:'cloth/spring.webp?v=2' },
-  { id:'cl_summer', name:'夏·荷风', series:'夏', r:'R',    img:'cloth/summer.webp?v=2' },
-  { id:'cl_autumn', name:'秋·晒秋', series:'秋', r:'SR',   img:'cloth/autumn.webp?v=2' },
-  { id:'cl_winter', name:'冬·围炉', series:'冬', r:'SR',   img:'cloth/winter.webp?v=2' },
-  { id:'cl_sun',    name:'日·晨炊', series:'日', r:'SSR',  img:'cloth/sun.webp?v=2' },
-  { id:'cl_moon',   name:'月·守夜', series:'月', r:'SSR',  img:'cloth/moon.webp?v=2' },
-  { id:'cl_tiger',  name:'生肖·金虎', series:'生肖', r:'SSSR', img:'cloth/tiger.webp?v=2' },
-  { id:'cl_dragon', name:'生肖·青龙', series:'生肖', r:'SSSR', img:'cloth/dragon.webp?v=2' },
-  { id:'cl_rabbit', name:'生肖·玉兔', series:'生肖', r:'SSSR', img:'cloth/rabbit.webp?v=2' },
-  { id:'cl_gemini', name:'星座·双子', series:'星座', r:'HID',  img:'cloth/gemini.webp?v=2' },
-  { id:'cl_libra',  name:'星座·天秤', series:'星座', r:'HID',  img:'cloth/libra.webp?v=2' },
-  { id:'cl_water',  name:'星座·水瓶', series:'星座', r:'HID',  img:'cloth/aquarius.webp?v=2' }
+  /* ===== 四季 · 12 款 ===== */
+  { id:'cl_spring',  name:'春·踏青',   series:'四季', r:'R',    img:'cloth/spring.webp?v=2' },
+  { id:'cl_flower',  name:'春·花朝',   series:'四季', r:'R',    img:'' },
+  { id:'cl_grain',   name:'春·谷雨',   series:'四季', r:'SR',   img:'' },
+  { id:'cl_summer',  name:'夏·荷风',   series:'四季', r:'R',    img:'cloth/summer.webp?v=2' },
+  { id:'cl_cicada',  name:'夏·蝉鸣',   series:'四季', r:'SR',   img:'' },
+  { id:'cl_melon',   name:'夏·瓜棚',   series:'四季', r:'R',    img:'' },
+  { id:'cl_autumn',  name:'秋·晒秋',   series:'四季', r:'SR',   img:'cloth/autumn.webp?v=2' },
+  { id:'cl_osman',   name:'秋·桂月',   series:'四季', r:'SSR',  img:'' },
+  { id:'cl_frost',   name:'秋·霜降',   series:'四季', r:'SR',   img:'' },
+  { id:'cl_winter',  name:'冬·围炉',   series:'四季', r:'SR',   img:'cloth/winter.webp?v=2' },
+  { id:'cl_snow',    name:'冬·雪团',   series:'四季', r:'SSR',  img:'' },
+  { id:'cl_cycle',   name:'四季·轮回', series:'四季', r:'HID',  img:'' },
+  /* ===== 日月 · 12 款 ===== */
+  { id:'cl_sun',     name:'日·晨炊',   series:'日月', r:'SSR',  img:'cloth/sun.webp?v=2' },
+  { id:'cl_noon',    name:'日·正午',   series:'日月', r:'R',    img:'' },
+  { id:'cl_dusk',    name:'日·斜阳',   series:'日月', r:'SR',   img:'' },
+  { id:'cl_yard',    name:'日·晒场',   series:'日月', r:'R',    img:'' },
+  { id:'cl_crescent',name:'月·初弦',   series:'日月', r:'R',    img:'' },
+  { id:'cl_moon',    name:'月·守夜',   series:'日月', r:'SSR',  img:'cloth/moon.webp?v=2' },
+  { id:'cl_fullmoon',name:'月·望月',   series:'日月', r:'SR',   img:'' },
+  { id:'cl_frostm',  name:'月·霜白',   series:'日月', r:'SR',   img:'' },
+  { id:'cl_zenith',  name:'日·中天',   series:'日月', r:'SSR',  img:'' },
+  { id:'cl_moonring',name:'月·满轮',   series:'日月', r:'SSSR', img:'' },
+  { id:'cl_twin',    name:'日月·同辉', series:'日月', r:'SSSR', img:'' },
+  { id:'cl_midnight',name:'星·子夜',   series:'日月', r:'HID',  img:'' },
+  /* ===== 生肖 · 12 款（本轮做完） ===== */
+  { id:'cl_rat',     name:'生肖·子鼠', series:'生肖', r:'R',    img:'cloth/rat.webp?v=1' },
+  { id:'cl_ox',      name:'生肖·丑牛', series:'生肖', r:'R',    img:'cloth/ox.webp?v=1' },
+  { id:'cl_snake',   name:'生肖·巳蛇', series:'生肖', r:'R',    img:'cloth/snake.webp?v=1' },
+  { id:'cl_horse',   name:'生肖·午马', series:'生肖', r:'SR',   img:'cloth/horse.webp?v=1' },
+  { id:'cl_goat',    name:'生肖·未羊', series:'生肖', r:'SR',   img:'cloth/goat.webp?v=1' },
+  { id:'cl_monkey',  name:'生肖·申猴', series:'生肖', r:'SR',   img:'cloth/monkey.webp?v=1' },
+  { id:'cl_rooster', name:'生肖·酉鸡', series:'生肖', r:'SSR',  img:'cloth/rooster.webp?v=1' },
+  { id:'cl_dogc',    name:'生肖·戌狗', series:'生肖', r:'SSR',  img:'cloth/dogc.webp?v=1' },
+  { id:'cl_tiger',   name:'生肖·寅虎', series:'生肖', r:'SSSR', img:'cloth/tiger.webp?v=2' },
+  { id:'cl_dragon',  name:'生肖·辰龙', series:'生肖', r:'SSSR', img:'cloth/dragon.webp?v=2' },
+  { id:'cl_rabbit',  name:'生肖·卯兔', series:'生肖', r:'SSSR', img:'cloth/rabbit.webp?v=2' },
+  { id:'cl_pig',     name:'生肖·亥猪', series:'生肖', r:'HID',  img:'cloth/pig.webp?v=1' },
+  /* ===== 星座 · 12 款 ===== */
+  { id:'cl_aries',   name:'星座·白羊', series:'星座', r:'R',    img:'' },
+  { id:'cl_taurus',  name:'星座·金牛', series:'星座', r:'R',    img:'' },
+  { id:'cl_cancer',  name:'星座·巨蟹', series:'星座', r:'R',    img:'' },
+  { id:'cl_virgo',   name:'星座·处女', series:'星座', r:'SR',   img:'' },
+  { id:'cl_leo',     name:'星座·狮子', series:'星座', r:'SR',   img:'' },
+  { id:'cl_sag',     name:'星座·射手', series:'星座', r:'SR',   img:'' },
+  { id:'cl_capri',   name:'星座·摩羯', series:'星座', r:'SR',   img:'' },
+  { id:'cl_pisces',  name:'星座·双鱼', series:'星座', r:'SSR',  img:'' },
+  { id:'cl_gemini',  name:'星座·双子', series:'星座', r:'HID',  img:'cloth/gemini.webp?v=2' },
+  { id:'cl_libra',   name:'星座·天秤', series:'星座', r:'HID',  img:'cloth/libra.webp?v=2' },
+  { id:'cl_water',   name:'星座·水瓶', series:'星座', r:'HID',  img:'cloth/aquarius.webp?v=2' },
+  { id:'cl_orion',   name:'星座·猎户', series:'星座', r:'SSR',  img:'' },
+  /* ===== 食光 · 12 款（八菜系 + 灶台） ===== */
+  { id:'cl_su',      name:'食光·苏点', series:'食光', r:'R',    img:'' },
+  { id:'cl_lu',      name:'食光·鲁面', series:'食光', r:'R',    img:'' },
+  { id:'cl_chuan',   name:'食光·川辣', series:'食光', r:'R',    img:'' },
+  { id:'cl_yue',     name:'食光·粤茶', series:'食光', r:'R',    img:'' },
+  { id:'cl_min',     name:'食光·闽汤', series:'食光', r:'SR',   img:'' },
+  { id:'cl_zhe',     name:'食光·浙鲜', series:'食光', r:'SR',   img:'' },
+  { id:'cl_xiang',   name:'食光·湘椒', series:'食光', r:'SR',   img:'' },
+  { id:'cl_hui',     name:'食光·徽腊', series:'食光', r:'SR',   img:'' },
+  { id:'cl_stove',   name:'食光·灶火', series:'食光', r:'SSR',  img:'' },
+  { id:'cl_table8',  name:'食光·八仙桌', series:'食光', r:'SSR', img:'' },
+  { id:'cl_feast',   name:'食光·满汉', series:'食光', r:'SSSR', img:'' },
+  { id:'cl_chef',    name:'食光·猫厨神', series:'食光', r:'HID', img:'' }
 ];
 const SKINS = CLOTHES;                       /* 旧名兼容：抽卡、图鉴、边框都按“件”算 */
 const CLOTH_BY_ID = {};
@@ -1621,20 +1674,34 @@ function skinImgTag(cat, sk, gray){
 }
 
 /* 系列集齐与钻石框都能提高金币收益 */
+/* 五个系列，每系列设计 12 款；all 是设计总数（不是已上线数），
+   抽卡和图鉴都按 12 计算进度，未上线的款先占位。 */
 const SERIES_INFO = [
-  { n:'春', w:3 }, { n:'夏', w:3 }, { n:'秋', w:3 }, { n:'冬', w:3 },
-  { n:'日', w:4 }, { n:'月', w:4 }, { n:'生肖', w:2 }, { n:'星座', w:2 }
+  { n:'四季', all:12 }, { n:'日月', all:12 }, { n:'生肖', all:12 },
+  { n:'星座', all:12 }, { n:'食光', all:12 }
 ];
 function seriesStat(){
   const out = {};
-  SERIES_INFO.forEach(x => { out[x.n] = { got:0, all:0, w:x.w }; });
+  SERIES_INFO.forEach(x => { out[x.n] = { got:0, all:x.all, live:0 }; });
   SKINS.forEach(k => {
     const o = out[k.series];
     if(!o) return;
-    o.all++;
+    if(k.img) o.live++;
     if(S.owned[k.id]) o.got++;
   });
   return out;
+}
+/* 单系列收集程度 → 永久金币加成（分档，不再“集满才算”）
+   1-2 件 +2 ｜ 3-5 件 +4 ｜ 6-8 件 +6 ｜ 9-11 件 +9 ｜ 12 件 +15
+   五系全满 = +75% */
+function collectTier(got, all){
+  if(!got || !all) return 0;
+  if(got >= all) return 15;
+  const r = got / all;
+  if(r >= 0.75) return 9;
+  if(r >= 0.5)  return 6;
+  if(r >= 0.25) return 4;
+  return 2;
 }
 function diamondCount(){
   return SKINS.filter(k => S.owned[k.id] && frameOf(S.owned[k.id], k.r).cls === 'b4').length;
@@ -1642,12 +1709,17 @@ function diamondCount(){
 function coinBonus(){
   const st = seriesStat();
   let pct = 0, sets = 0;
+  const rows = [];
   Object.keys(st).forEach(k => {
-    if(st[k].all && st[k].got >= st[k].all){ pct += st[k].w; sets++; }
+    const x = st[k];
+    const t = collectTier(x.got, x.all);
+    pct += t;
+    if(x.got >= x.all) sets++;
+    rows.push({ n:k, got:x.got, all:x.all, pct:t });
   });
   const dia = diamondCount();
   const diaPct = Math.min(10, dia * 2);
-  return { pct: pct, sets: sets, dia: dia, diaPct: diaPct, total: pct + diaPct, st: st };
+  return { pct: pct, sets: sets, dia: dia, diaPct: diaPct, total: pct + diaPct, st: st, rows: rows };
 }
 
 /* 稀有度与抽取概率：R 90.49% / SR 6% / SSR 3% / SSSR 0.5% / 隐藏 0.01% */
@@ -3300,7 +3372,15 @@ function endFeast(){
   h += '<div class="rrow"><span>交货</span><b>' + served + " 道 × " + FEAST_COIN + ' 枚</b></div>';
   h += '<div class="rrow"><span>席面基础</span><b>' + base + ' 枚</b></div>';
   h += '<div class="rrow"><span>服装加成</span><b>+' + bqB + '%</b></div>';
-  if(cb.total > 0) h += '<div class="rrow"><span>收藏加成</span><b>+' + cb.total + '%</b></div>';
+  if(cb.total > 0){
+    h += '<div class="rrow"><span>收藏加成</span><b>+' + cb.total + '%</b></div>';
+    h += '<div style="font-size:12px;line-height:1.85;color:#9a7a58;padding:1px 0 7px;letter-spacing:.3px">' +
+      cb.rows.map(function(r){
+        return '<span style="display:inline-block;margin-right:13px;white-space:nowrap">' + r.n +
+               ' ' + r.got + '/' + r.all +
+               ' <b style="color:' + (r.pct >= 15 ? '#c0872c' : (r.pct > 0 ? '#8a6a48' : '#c0ab92')) + '">+' + r.pct + '%</b></span>';
+      }).join('') + '</div>';
+  }
   h += '<div class="rrow"><span>' + (trial ? '试玩场' : '本席所得') + '</span><b>' +
        (trial ? '不结算金币' : '+' + gain + ' 枚') + '</b></div>';
   h += '<div class="rrow total"><span>当前金币</span><b>' + S.coins + '</b></div>';
@@ -4363,7 +4443,7 @@ function rollRarity(isFurn){
 function pullOne(kind){
   const isFurn = kind === 'furn';
   const rar = rollRarity(isFurn);
-  const src = isFurn ? FURN.concat(BG_POOL) : SKINS;
+  const src = isFurn ? FURN.concat(BG_POOL) : SKINS.filter(function(x){ return !!x.img; });
   let pool = src.filter(x => x.r === rar);
   if(!pool.length) pool = src.filter(x => x.r === 'R');
   const card = pick(pool);
@@ -4480,7 +4560,9 @@ function pageGacha(){
   const st0 = seriesStat();
   Object.keys(st0).forEach(k=>{
     const x = st0[k];
-    h += '<span class="serichip' + (x.all && x.got >= x.all ? ' full' : '') + '">' + k + ' ' + x.got + '/' + x.all + '</span>';
+    const t = collectTier(x.got, x.all);
+    h += '<span class="serichip' + (x.all && x.got >= x.all ? ' full' : '') + '">' + k + ' ' + x.got + '/' + x.all +
+         (t > 0 ? ' <b style="color:#c0872c">+' + t + '%</b>' : '') + '</span>';
   });
   h += '<span class="serichip bonus">金币 +' + coinBonus().total + '%</span>';
   h += '</div>';
@@ -4848,13 +4930,15 @@ function pageRank(){
   h += rankLine('金币加成', '+' + cb.total + '%');
   h += '</div></div>';
 
-  h += '<div class="rankbox" style="margin-top:10px"><div class="rankhead">皮肤系列<span>集齐一个系列 +该系列加成</span></div>';
+  h += '<div class="rankbox" style="margin-top:10px"><div class="rankhead">皮肤系列<span>按单系列收集度永久加金币</span></div>';
   Object.keys(st).forEach(k=>{
     const x = st[k];
+    const t = collectTier(x.got, x.all);
     const full = x.all && x.got >= x.all;
     h += '<div class="rankrow' + (full ? ' me' : '') + '"><span class="rn">' + k + '系列</span>' +
-      '<b class="rv">' + x.got + ' / ' + x.all + (full ? ' · +' + x.w + '%' : '') + '</b></div>';
+      '<b class="rv">' + x.got + ' / ' + x.all + ' · +' + t + '%</b></div>';
   });
+  h += '<div class="rankrow"><span class="rn">档位</span><b class="rv">1-2 件 +2% ｜ 3-5 +4% ｜ 6-8 +6% ｜ 9-11 +9% ｜ 满 12 件 +15%</b></div>';
   h += '<div class="rankrow"><span class="rn">钻石框卡面</span><b class="rv">' + cb.dia + ' 张 · +' + cb.diaPct + '%（上限 10%）</b></div>';
   h += '</div>';
 
