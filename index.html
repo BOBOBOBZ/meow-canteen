@@ -1470,17 +1470,17 @@ CATS.forEach((c, ci)=>{
       id:'c' + ci + 's' + si, cat:ci,
       name: se.nm + '·' + SKIN_NAMES[ci][si],
       series: se.nm, r: se.r,
-      img: 'img/skin/' + c.img + '_' + se.k + '.webp'
+      img: 'img/skin/' + c.img + '_' + se.k + '.webp?v=2'
     });
   });
 });
 /* 生肖与星座是稀有款，每款只给一只猫穿 */
-[ { id:'z1', cat:0, name:'生肖·金虎', series:'生肖', r:'SSSR', img:'img/skin/q1_zodiac_tiger.webp' },
-  { id:'z2', cat:5, name:'生肖·青龙', series:'生肖', r:'SSSR', img:'img/skin/q6_zodiac_dragon.webp' },
-  { id:'z3', cat:7, name:'生肖·玉兔', series:'生肖', r:'SSSR', img:'img/skin/q8_zodiac_rabbit.webp' },
-  { id:'x1', cat:1, name:'星座·双子', series:'星座', r:'HID',  img:'img/skin/q2_star_gemini.webp' },
-  { id:'x2', cat:6, name:'星座·天秤', series:'星座', r:'HID',  img:'img/skin/q7_star_libra.webp' },
-  { id:'x3', cat:8, name:'星座·水瓶', series:'星座', r:'HID',  img:'img/skin/q9_star_aquarius.webp' }
+[ { id:'z1', cat:0, name:'生肖·金虎', series:'生肖', r:'SSSR', img:'img/skin/q1_zodiac_tiger.webp?v=2' },
+  { id:'z2', cat:5, name:'生肖·青龙', series:'生肖', r:'SSSR', img:'img/skin/q6_zodiac_dragon.webp?v=2' },
+  { id:'z3', cat:7, name:'生肖·玉兔', series:'生肖', r:'SSSR', img:'img/skin/q8_zodiac_rabbit.webp?v=2' },
+  { id:'x1', cat:1, name:'星座·双子', series:'星座', r:'HID',  img:'img/skin/q2_star_gemini.webp?v=2' },
+  { id:'x2', cat:6, name:'星座·天秤', series:'星座', r:'HID',  img:'img/skin/q7_star_libra.webp?v=2' },
+  { id:'x3', cat:8, name:'星座·水瓶', series:'星座', r:'HID',  img:'img/skin/q9_star_aquarius.webp?v=2' }
 ].forEach(function(k){ SKINS.push(k); });
 
 /* 统一的猫立绘标签：穿了衣服就用整套立绘，没衣服就退回原猫 */
