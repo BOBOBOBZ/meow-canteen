@@ -74,6 +74,9 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .board{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;touch-action:none}
 .cell.lock{background:rgba(120,90,60,.13);border:1.5px dashed rgba(122,63,34,.26)}
 .cell.lock .locki{font-family:"Noto Serif SC",serif;font-size:15px;color:rgba(122,63,34,.40);letter-spacing:1px}
+.bico2{width:26px!important;height:26px!important;margin-left:-6px}
+.bico.done1{opacity:.32;filter:grayscale(.5)}
+.pairtip{display:block;font-style:normal;font-size:8.5px;color:#8c8378;letter-spacing:.3px;margin-top:1px}
 .binfo .ttl{font-style:normal;font-size:9.5px;color:#c2691f;margin-left:5px;letter-spacing:.5px}
 .binfo .ttl.out{color:#a09080}
 .cell{position:relative;aspect-ratio:1/1;border-radius:15px;display:flex;align-items:center;justify-content:center;
@@ -1909,7 +1912,7 @@ const VOL_RULE = {
   1: { name:'基本功', tip:'' },
   2: { name:'大件席', tip:'鲁菜讲大件：订单一律要 3 级菜，件数少一件、单价 +15%' },
   3: { name:'急火单', tip:'川菜讲急火：窗口内交货每单 +5；过火不换单，但这关拿不到完美，且每超 1 秒扣 1 金币' },
-  4: { name:'双拼',   tip:'' },
+  4: { name:'双拼',   tip:'粤菜讲镬气：一单两菜各一件，两道上齐才算交单' },
   5: { name:'汤水',   tip:'闽菜一汤十变：汤料出得更多，一半订单是汤' },
   6: { name:'精细',   tip:'浙菜讲精细：完美门槛抬到 55%，完美奖励翻倍到 +12' },
   7: { name:'辣手',   tip:'湘菜重油重辣：鼠客更凶，但这一卷金币 +10%' },
@@ -1951,6 +1954,7 @@ function levelSpec(L, cats){
   else if(seg > 3){ tMin = 2; tMax = 3; }
   // 第 2 卷（鲁）：大件席 —— 订单一律要 3 级菜，件数少一件（4 级太费时间，不进订单）
   if(volOf(L) === 2){ tMin = 3; tMax = 3; total = Math.max(3, total - 1); }
+  if(volOf(L) === 4){ tMax = Math.min(3, tMax); }   // 第 4 卷（粤）双拼，等级压在 3 级以内
   return { total, time, tMin, tMax, timeLimit: time };
 }
 // 把 total 件平均分给几只猫，余数从第一只开始补
@@ -1966,13 +1970,19 @@ function makeOrder(L, spec){
   const t = sp.tMin + rnd(sp.tMax - sp.tMin + 1);
   let c = rnd(CHAINS.length);
   if(volOf(L) === 5 && Math.random() < 0.5) c = SOUP_CHAIN;   // 第 5 卷：一半订单喝汤
-  return { id: uid++, c: c, t: t };
+  const o = { id: uid++, c: c, t: t };
+  if(volOf(L) === 4 && t <= 3){          // 第 4 卷（粤）：双拼，一单两菜，各一件
+    let c2 = rnd(CHAINS.length), guard = 0;
+    while(c2 === c && guard++ < 20) c2 = rnd(CHAINS.length);
+    if(c2 !== c){ o.c2 = c2; o.t2 = t; }
+  }
+  return o;
 }
 function seedBoard(L, ords){
   S.board = new Array(TOTAL).fill(null);
   const items = [];
   const src = (ords || curOrders()).filter(Boolean);
-  const orderChains = [...new Set(src.map(o=>o.c))];
+  const orderChains = [...new Set(src.map(o=>o.c).concat(src.map(o=>o.c2).filter(x=>x != null)))];
   const base = orderChains.concat(shuffle([0,1,2,3,4,5]));
   const pairs = 5;   // 首屏固定 5 对 1 级 + 1 对 2 级 = 12 件
   for(let i=0;i<pairs;i++){
@@ -2036,8 +2046,8 @@ function newLevel(L){
   if(!S.team.length) S.team = [0];
   const spec = levelSpec(L, S.team.length);
   const quotas = distribute(spec.total, S.team.length);
-  S.slots = S.team.map((ci, k) => ({ ci, order: makeOrder(L, spec), got: 0, need: quotas[k] }));
-  S.needed = spec.total;
+  S.slots = S.team.map((ci, k) => ({ ci, order: makeOrder(L, spec), got: 0, gotA: false, gotB: false, need: quotas[k] }));
+  S.needed = S.slots.reduce((a, sl)=>a + (sl.order && sl.order.c2 ? 2 : sl.need), 0);
   S.orderSpec = { tMin: spec.tMin, tMax: spec.tMax };
   S.done = 0;
   S.timeTotal = spec.time;
@@ -2264,15 +2274,18 @@ function renderCrew(){
     const need = sl.need || 1;
     const isFire = volOf(S.level) === 3 && !S.feast;
     const fireLeft = isFire && o ? (sl.ttl == null ? fireTtl(o.t) : sl.ttl) : 0;
-    const canServe = !done && S.board.some(x => x && x.c === o.c && x.t === o.t);
+    const dual = !done && !!o.c2;
+    const canServe = !done && S.board.some(x => x && ((x.c === o.c && x.t === o.t) || (o.c2 && x.c === o.c2 && x.t === o.t2)));
     let bubble = '<div class="bubble' + (done ? ' done' : '') + (canServe ? ' serve' : '') + '">';
     if(done){
       bubble += '<div class="hearts">' + '❤'.repeat(need) + '</div>';
     } else {
       const ch = CHAINS[o.c];
-      bubble += '<img class="bico" src="' + cartURL(o.c, o.t) + '" alt="" draggable="false">' +
-        '<div class="binfo"><b>' + cname(o.c, o.t) + '</b><span' + (canServe ? ' class="ok"' : '') + '>' +
-          (canServe ? '可以上菜 ↑' : '还要 ' + (need - (sl.got || 0)) + ' 件') + '</span>' +
+      bubble += '<img class="bico' + (dual && sl.gotA ? ' done1' : '') + '" src="' + cartURL(o.c, o.t) + '" alt="" draggable="false">' +
+        (dual ? '<img class="bico bico2' + (sl.gotB ? ' done1' : '') + '" src="' + cartURL(o.c2, o.t2) + '" alt="" draggable="false">' : '') +
+        '<div class="binfo"><b>' + (dual ? '双拼' : cname(o.c, o.t)) + '</b><span' + (canServe ? ' class="ok"' : '') + '>' +
+          (canServe ? '可以上菜 ↑' : (dual ? ('还差 ' + (2 - (sl.got || 0)) + ' 道') : ('还要 ' + (need - (sl.got || 0)) + ' 件'))) + '</span>' +
+          (dual ? '<i class="pairtip">' + cname(o.c, o.t) + ' + ' + cname(o.c2, o.t2) + '</i>' : '') +
           (isFire ? '<i class="ttl' + (fireLeft > 0 ? '' : ' out') + '" data-slot="' + pos + '">' +
             (fireLeft > 0 ? ('⚡ ' + Math.ceil(fireLeft) + 's') : '火过了') + '</i>' : '') + '</div>' +
         '<div class="hearts">' + heartsHTML(sl.got || 0, need) + '</div>';
@@ -2399,7 +2412,8 @@ function markCatHints(it){
   if(!it) return;
   els.crew.querySelectorAll('.crewcat').forEach(function(cc, pos){
     const sl = slotsOf()[pos];
-    if(sl && sl.order && sl.order.c === it.c && sl.order.t === it.t) cc.classList.add('hot');
+    if(sl && sl.order && ((sl.order.c === it.c && sl.order.t === it.t) ||
+       (sl.order.c2 && sl.order.c2 === it.c && sl.order.t2 === it.t))) cc.classList.add('hot');
   });
 }
 /* 拖起来时，把场上同款同级（还能合）的格子点亮，省得记配方 */
@@ -2497,12 +2511,16 @@ function submit(slotIdx, cellIdx){
   const sl = slots[slotIdx], it = S.board[cellIdx];
   if(!sl || !sl.order || !it) return;
   const o = sl.order;
-  if(o.c !== it.c || o.t !== it.t){
+  const dual = !!o.c2;
+  const hitA = (o.c === it.c && o.t === it.t);
+  const hitB = dual && (o.c2 === it.c && o.t2 === it.t);
+  if(!hitA && !hitB){
     const cell = els.board.children[cellIdx];
     if(cell){ cell.classList.add('shake'); setTimeout(()=>cell.classList.remove('shake'), 320); }
     toast(S.feast ? '这件货不在宴会清单上' : '这件货对不上，看看猫头顶的清单');
     return;
   }
+  if(dual && ((hitA && sl.gotA) || (hitB && sl.gotB))){ toast('这一道已经上过了，换另一道'); return; }
   S.board[cellIdx] = null;
   const nowS = Date.now();
   serveCombo = (nowS - lastServeAt < 6000) ? serveCombo + 1 : 1;
@@ -2528,6 +2546,19 @@ function submit(slotIdx, cellIdx){
   }
 
   S.done++; S.st.orders++;
+  if(dual){                                   /* 粤卷双拼：两道上齐才算单 */
+    if(hitA) sl.gotA = true; else sl.gotB = true;
+    sl.got = (sl.gotA ? 1 : 0) + (sl.gotB ? 1 : 0);
+    if(sl.got >= 2){
+      sl.order = null;
+      const cc3 = els.crew.children[slotIdx];
+      if(cc3){ cc3.classList.add('bump'); setTimeout(()=>cc3.classList.remove('bump'), 450); }
+      toast((CATS[sl.ci] ? CATS[sl.ci].name : '猫猫') + ' 的双拼上齐了');
+    }
+    render(); save(); checkAchv();
+    if(S.slots.every(x => !x.order)){ setTimeout(levelClear, 480); }
+    return;
+  }
   if(volOf(S.level) === 3){
     const left = (sl.ttl == null ? fireTtl(o.t) : sl.ttl);
     const cc2 = els.crew.children[slotIdx];
@@ -4623,7 +4654,7 @@ function pageHelp(){
   h += '<li><b>关卡时间</b>：第 1 关 45 秒，每过一关 +1 秒，175 秒封顶；第 130 桌之后每 10 桌扣 6 秒，最低 120 秒。后期每过一卷金币产出 +5%，最多 +40%。</li>';
   h += '<li><b>完美</b>：交完时剩余时间还在三成以上、且没被老鼠偷吃过，就是完美，多拿 5 金币。</li>';
   h += '<li><b>续时</b>：时间到的时候可以花钱再买 30 秒——60 金币起，每 10 关 +20，封顶 300，每关只有一次；续过时的这关不算完美。</li>';
-  h += '<li><b>每一卷有自己的规矩</b>：第 2 卷鲁菜是大件席（订单只要 3 级菜，件数少 2 件但单价 +15%）；第 3 卷川菜是急火单（每张单自带火光窗口，1 级 20 秒、4 级 50 秒，窗口内交货结算每单 +5；过火不换单，但这关拿不到完美，而且每超 1 秒扣 1 金币）；第 5 卷闽菜是汤水（汤料出得更多，一半订单是汤）；第 6 卷浙菜是精细（完美门槛抬到 55%，完美奖励 +12）；第 7 卷湘菜是辣手（鼠客出现概率 ×1.5，这一卷金币 +10%）；第 8 卷徽菜是重器（灶台少 6 格，只剩 18 格能用）。</li>';
+  h += '<li><b>每一卷有自己的规矩</b>：第 2 卷鲁菜是大件席（订单只要 3 级菜，件数少 2 件但单价 +15%）；第 3 卷川菜是急火单（每张单自带火光窗口，1 级 20 秒、4 级 50 秒，窗口内交货结算每单 +5；过火不换单，但这关拿不到完美，而且每超 1 秒扣 1 金币）；第 4 卷粤菜是双拼（一单要两道不同的菜各一件，两道上齐才算交单，等级压在 3 级以内）；第 5 卷闽菜是汤水（汤料出得更多，一半订单是汤）；第 6 卷浙菜是精细（完美门槛抬到 55%，完美奖励 +12）；第 7 卷湘菜是辣手（鼠客出现概率 ×1.5，这一卷金币 +10%）；第 8 卷徽菜是重器（灶台少 6 格，只剩 18 格能用）。</li>';
   h += '<li><b>没有步数限制</b>，也没有洗牌；手慢了只会超时，不会卡死。</li>';
   h += '<li><b>老鼠</b>：监工鼠限时内凑够 3 次合成会补 10 秒；馋嘴鼠会吃掉相邻货品，被吃过的这关不算完美，它连着两趟没吃到会自己走。</li>';
   h += '<li><b>金币</b>：交货不给金币，按结算时的交货件数 ×10 结算，完美再 +5；另外在线每 2 分钟能领 10 金币，成就也有奖励。100 金币抽一张猫咪卡面。</li>';
