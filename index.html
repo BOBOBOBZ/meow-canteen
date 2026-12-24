@@ -1497,10 +1497,41 @@ const ACHV = [
 ];
 /* ===================== 状态 ===================== */
 const SAVE_KEY = 'meow_peach_v1';
-let S, uid = 1;
+/* 存档结构版本：以后只要改动 S 里的字段结构就 +1，并在 SAVE_MIG 里补一条「旧版 → 新版」的迁移 */
+const SAVE_VER = 2;
+const SAVE_BAK = SAVE_KEY + '_bak';   /* 升级前把旧档原样留一份，迁移出岔子还能找回 */
+let S, uid = 1, saveMigratedFrom = 0;
+
+/* 迁移函数表：键是「从第几版升上来」，只写增量，老版本的函数以后不要再改 */
+const SAVE_MIG = {
+  /* v1：最早的单键存档，没有任何版本字段。
+     v1 → v2：补上抽卡保底计数、本关续时标记；老玩家的抽卡次数折成保底进度，不白送保底 */
+  1: function(d){
+    d.saveVer = 2;
+    const pulls = (d.st && +d.st.pulls) || 0;
+    d.pity = { sr: Math.min(9, pulls % 10), sssr: Math.min(179, pulls % 180) };
+    d.revive = false;
+    return d;
+  }
+};
+function hasSaveBak(){
+  try{ return !!localStorage.getItem(SAVE_BAK); }catch(e){ return false; }
+}
+function migrateSave(d){
+  let v = Math.max(1, Math.round(+d.saveVer || 1));
+  let guard = 0;
+  while(v < SAVE_VER && guard++ < 30){
+    const fn = SAVE_MIG[v];
+    if(fn){ try{ const r = fn(d); if(r && typeof r === 'object') d = r; }catch(e){} }
+    v = Math.min(v + 1, SAVE_VER);
+    d.saveVer = v;
+  }
+  return d;
+}
 
 function defaultState(){
   return {
+    saveVer:SAVE_VER, pity:{ sr:0, sssr:0 }, revive:false,
     level:1, best:1, coins:120, perfect:0,
     board:new Array(TOTAL).fill(null), spots:[], orders:[], slots:[],
     needed:3, done:0, timeLeft:0, timeTotal:0, started:false, ruined:false, pending:false,
@@ -1515,6 +1546,7 @@ function defaultState(){
 }
 function save(){
   try{
+    S.saveVer = SAVE_VER;
     slotsOf().forEach(sl=>{ const o = sl.order; if(o && o.id > uid) uid = o.id + 1; });
     localStorage.setItem(SAVE_KEY, JSON.stringify(S));
   }catch(e){}
@@ -1544,6 +1576,11 @@ function normalizeState(d){
   if(!out.feast) out.feast = null;
   if(out.pending !== 'win' && out.pending !== 'lose') out.pending = false;
   out.coins = Math.max(0, Math.round(+out.coins || 0));
+  out.saveVer = Math.min(SAVE_VER, Math.max(1, Math.round(+out.saveVer || SAVE_VER)));
+  if(!out.pity || typeof out.pity !== 'object') out.pity = { sr:0, sssr:0 };
+  out.pity.sr   = Math.max(0, Math.round(+out.pity.sr   || 0));
+  out.pity.sssr = Math.max(0, Math.round(+out.pity.sssr || 0));
+  out.revive = !!out.revive;
   out.dog = !!out.dog;
   out.dogEats = Math.max(0, Math.round(+out.dogEats || 0));
   out.dogFull = !!out.dogFull;
@@ -1563,7 +1600,14 @@ function load(){
     if(!raw) return;
     const d = JSON.parse(raw);
     if(!d || typeof d !== 'object') return;
-    S = normalizeState(d);
+    const from = Math.max(1, Math.round(+d.saveVer || 1));
+    if(from < SAVE_VER){
+      /* 先原样备份一份旧档（只备第一次，之后不覆盖） */
+      try{ if(!localStorage.getItem(SAVE_BAK)) localStorage.setItem(SAVE_BAK, raw); }catch(e){}
+    }
+    S = normalizeState(migrateSave(d));
+    S.saveVer = SAVE_VER;
+    if(from < SAVE_VER){ saveMigratedFrom = from; save(); }
   }catch(e){ S = defaultState(); }
 }
 
@@ -4240,7 +4284,10 @@ function applyPendingSave(){
   if(!pendingSave){ toast('没有待导入的存档'); return; }
   const o = pendingSave;
   const st = (o.state && typeof o.state === 'object') ? o.state : o;
-  const next = normalizeState(st);
+  let migrated = st;
+  try{ migrated = migrateSave(Object.assign({}, st)); }catch(e){ migrated = st; }   /* 旧版导出文件也走一遍迁移 */
+  const next = normalizeState(migrated);
+  next.saveVer = SAVE_VER;
   S = next;
   uid = 1;
   (S.slots || []).forEach(sl=>{ const od = sl && sl.order; if(od && od.id >= uid) uid = od.id + 1; });
@@ -4286,6 +4333,8 @@ function pageSave(){
   h += '<div class="rrow"><span>累计订单</span><b>' + S.st.orders + ' 份</b></div>';
   h += '<div class="rrow"><span>已解锁猫</span><b>' + S.cats.filter(Boolean).length + ' / 6</b></div>';
   h += '<div class="rrow"><span>收集卡面</span><b>' + Object.keys(S.owned).length + ' / ' + SKINS.length + '</b></div>';
+  h += '<div class="rrow"><span>存档格式</span><b>v' + (S.saveVer || SAVE_VER) +
+       (hasSaveBak() ? ' · 有旧档备份' : '') + '</b></div>';
   h += '</div>';
   h += '<p class="sub" style="margin:12px 0 8px;text-align:left;letter-spacing:0;line-height:1.7">进度存在这台设备的浏览器里，清缓存、换浏览器、换手机都会丢。' +
     '导出成文件或存档码带在身上，换个地方导入就能接着玩。</p>';
