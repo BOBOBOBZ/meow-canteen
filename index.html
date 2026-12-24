@@ -1207,7 +1207,7 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-25.2';
+const BUILD = '2026-12-25.3';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -1717,9 +1717,19 @@ function coinBonus(){
     if(x.got >= x.all) sets++;
     rows.push({ n:k, got:x.got, all:x.all, pct:t });
   });
+  const fs = furnStat();
+  let furnPct = 0;
+  const furnRows = [];
+  Object.keys(fs).forEach(k => {
+    const x = fs[k];
+    const t = furnTier(x.got, x.all);
+    furnPct += t;
+    furnRows.push({ n:k, got:x.got, all:x.all, pct:t });
+  });
   const dia = diamondCount();
   const diaPct = Math.min(10, dia * 2);
-  return { pct: pct, sets: sets, dia: dia, diaPct: diaPct, total: pct + diaPct, st: st, rows: rows };
+  return { pct: pct, sets: sets, dia: dia, diaPct: diaPct, total: pct + furnPct + diaPct,
+           st: st, rows: rows, furnPct: furnPct, furnRows: furnRows };
 }
 
 /* 稀有度与抽取概率：R 90.49% / SR 6% / SSR 3% / SSSR 0.5% / 隐藏 0.01% */
@@ -1754,18 +1764,35 @@ function frameOf(n, rar){
 
 /* ===================== 猫屋家具 ===================== */
 const FURN = [
-  { id:'f1', name:'棉花软垫',   slot:'bed',   img:'fb1', r:'R'    },
-  { id:'f2', name:'三色毛线',   slot:'yarn',  img:'fb5', r:'R'    },
-  { id:'f3', name:'窗台绿植',   slot:'plant', img:'fb6', r:'SR'   },
-  { id:'f4', name:'小鱼挂画',   slot:'art',   img:'fb3', r:'SR'   },
-  { id:'f5', name:'暖光立灯',   slot:'lamp',  img:'fb4', r:'SSR'  },
-  { id:'f6', name:'三层猫爬架', slot:'tree',  img:'fb2', r:'SSSR' }
+  { id:'f1', name:'棉花软垫',   slot:'bed',   img:'fb1', r:'R',    series:'软窝' },
+  { id:'f2', name:'三色毛线',   slot:'yarn',  img:'fb5', r:'R',    series:'软窝' },
+  { id:'f3', name:'窗台绿植',   slot:'plant', img:'fb6', r:'SR',   series:'装饰' },
+  { id:'f4', name:'小鱼挂画',   slot:'art',   img:'fb3', r:'SR',   series:'装饰' },
+  { id:'f5', name:'暖光立灯',   slot:'lamp',  img:'fb4', r:'SSR',  series:'装饰' },
+  { id:'f6', name:'三层猫爬架', slot:'tree',  img:'fb2', r:'SSSR', series:'软窝' }
 ];
 const ROOMBG = [
-  { id:'rb_warm',   name:'暖木·日常', img:'roombg',   r:'R',   free:true },
-  { id:'rb_forest', name:'森木·晨光', img:'rb_forest', r:'SR'  },
-  { id:'rb_night',  name:'月夜·静谧', img:'rb_night',  r:'SSR' }
+  { id:'rb_warm',   name:'暖木·日常', img:'roombg',   r:'R',   free:true, series:'房间' },
+  { id:'rb_forest', name:'森木·晨光', img:'rb_forest', r:'SR',  series:'房间' },
+  { id:'rb_night',  name:'月夜·静谧', img:'rb_night',  r:'SSR', series:'房间' }
 ];
+/* 家具三系各 3 件：1 件 +1% ｜ 2 件 +3% ｜ 集满 +6%，三系全满 +18% */
+const FURN_SERIES = [
+  { n:'软窝', all:3 }, { n:'装饰', all:3 }, { n:'房间', all:3 }
+];
+function furnStat(){
+  const out = {};
+  FURN_SERIES.forEach(x => { out[x.n] = { got:0, all:x.all }; });
+  FURN.forEach(f => { if(S.furn[f.id]) out[f.series].got++; });
+  ROOMBG.forEach(b => { if(!b.free && S.furn[b.id]) out[b.series].got++; });
+  return out;
+}
+function furnTier(got, all){
+  if(!got) return 0;
+  if(got >= all) return 6;
+  if(got >= 2) return 3;
+  return 1;
+}
 const BG_POOL = ROOMBG.filter(b => !b.free);
 function bgOf(id){ return ROOMBG.find(b => b.id === id) || null; }
 function ownsBg(id){ return !!ROOMBG.find(b => b.id === id && b.free) || (S.furn[id] || 0) > 0; }
@@ -3374,12 +3401,19 @@ function endFeast(){
   h += '<div class="rrow"><span>服装加成</span><b>+' + bqB + '%</b></div>';
   if(cb.total > 0){
     h += '<div class="rrow"><span>收藏加成</span><b>+' + cb.total + '%</b></div>';
-    h += '<div style="font-size:12px;line-height:1.85;color:#9a7a58;padding:1px 0 7px;letter-spacing:.3px">' +
-      cb.rows.map(function(r){
+    const line = function(rows, color){
+      return rows.map(function(r){
         return '<span style="display:inline-block;margin-right:13px;white-space:nowrap">' + r.n +
                ' ' + r.got + '/' + r.all +
-               ' <b style="color:' + (r.pct >= 15 ? '#c0872c' : (r.pct > 0 ? '#8a6a48' : '#c0ab92')) + '">+' + r.pct + '%</b></span>';
-      }).join('') + '</div>';
+               ' <b style="color:' + (r.pct >= 15 ? '#c0872c' : (r.pct > 0 ? color : '#c0ab92')) + '">+' + r.pct + '%</b></span>';
+      }).join('');
+    };
+    h += '<div style="font-size:12px;line-height:1.85;color:#9a7a58;padding:1px 0 2px;letter-spacing:.3px">' +
+         '<span style="color:#b39a7c;margin-right:6px">服装</span>' + line(cb.rows, '#8a6a48') + '</div>';
+    if(cb.furnPct > 0){
+      h += '<div style="font-size:12px;line-height:1.85;color:#9a7a58;padding:1px 0 7px;letter-spacing:.3px">' +
+           '<span style="color:#b39a7c;margin-right:6px">家具</span>' + line(cb.furnRows, '#8a6a48') + '</div>';
+    }
   }
   h += '<div class="rrow"><span>' + (trial ? '试玩场' : '本席所得') + '</span><b>' +
        (trial ? '不结算金币' : '+' + gain + ' 枚') + '</b></div>';
@@ -4557,13 +4591,23 @@ function pageGacha(){
     '<button class="gtab ' + (isFurn ? 'on' : '') + '" data-act="ptab" data-tab="furn">猫屋家具·风格</button>' +
     '</div>';
   h += '<div class="seriline">';
-  const st0 = seriesStat();
-  Object.keys(st0).forEach(k=>{
-    const x = st0[k];
-    const t = collectTier(x.got, x.all);
-    h += '<span class="serichip' + (x.all && x.got >= x.all ? ' full' : '') + '">' + k + ' ' + x.got + '/' + x.all +
-         (t > 0 ? ' <b style="color:#c0872c">+' + t + '%</b>' : '') + '</span>';
-  });
+  if(isFurn){
+    const fs0 = furnStat();
+    Object.keys(fs0).forEach(k=>{
+      const x = fs0[k];
+      const t = furnTier(x.got, x.all);
+      h += '<span class="serichip' + (x.all && x.got >= x.all ? ' full' : '') + '">' + k + ' ' + x.got + '/' + x.all +
+           (t > 0 ? ' <b style="color:#c0872c">+' + t + '%</b>' : '') + '</span>';
+    });
+  } else {
+    const st0 = seriesStat();
+    Object.keys(st0).forEach(k=>{
+      const x = st0[k];
+      const t = collectTier(x.got, x.all);
+      h += '<span class="serichip' + (x.all && x.got >= x.all ? ' full' : '') + '">' + k + ' ' + x.got + '/' + x.all +
+           (t > 0 ? ' <b style="color:#c0872c">+' + t + '%</b>' : '') + '</span>';
+    });
+  }
   h += '<span class="serichip bonus">金币 +' + coinBonus().total + '%</span>';
   h += '</div>';
   h += '<div class="gachawrap">';
@@ -4940,6 +4984,18 @@ function pageRank(){
   });
   h += '<div class="rankrow"><span class="rn">档位</span><b class="rv">1-2 件 +2% ｜ 3-5 +4% ｜ 6-8 +6% ｜ 9-11 +9% ｜ 满 12 件 +15%</b></div>';
   h += '<div class="rankrow"><span class="rn">钻石框卡面</span><b class="rv">' + cb.dia + ' 张 · +' + cb.diaPct + '%（上限 10%）</b></div>';
+  h += '</div>';
+
+  h += '<div class="rankbox" style="margin-top:10px"><div class="rankhead">家具系列<span>同样按收集度永久加金币</span></div>';
+  const fsView = furnStat();
+  Object.keys(fsView).forEach(k=>{
+    const x = fsView[k];
+    const t = furnTier(x.got, x.all);
+    const full = x.all && x.got >= x.all;
+    h += '<div class="rankrow' + (full ? ' me' : '') + '"><span class="rn">' + k + '系列</span>' +
+      '<b class="rv">' + x.got + ' / ' + x.all + ' · +' + t + '%</b></div>';
+  });
+  h += '<div class="rankrow"><span class="rn">档位</span><b class="rv">1 件 +1% ｜ 2 件 +3% ｜ 集满 3 件 +6%</b></div>';
   h += '</div>';
 
   h += '<div class="rankbox" style="margin-top:10px"><div class="rankhead">最近通关<span>新记录在最上面</span></div>';
