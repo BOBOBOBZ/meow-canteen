@@ -249,6 +249,11 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
   padding:7px 10px calc(7px + env(safe-area-inset-bottom));
   background:linear-gradient(180deg,rgba(255,251,242,.80),rgba(252,241,222,.98));
   border-top:2px solid #ecd9bd;backdrop-filter:blur(10px)}
+/* 横屏手机：纵向只剩三百来像素，4 行棋盘 + 猫栏 + 控制条 + 导航放不下，给一条自动消失的提示，不挡操作 */
+#rotTip{display:none;position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:80;
+  background:rgba(72,46,22,.92);color:#fff2df;font-size:13px;line-height:1;padding:8px 15px;border-radius:999px;
+  box-shadow:0 4px 14px rgba(80,50,20,.28);transition:opacity .6s;pointer-events:none;white-space:nowrap}
+@media (orientation:landscape) and (max-height:520px){#rotTip{display:block}}
 .navbtn{flex:1;max-width:104px;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;
   font-family:inherit;font-size:10.5px;color:#7d5a37;letter-spacing:1px;cursor:pointer;padding:0}
 .navbtn .ic{width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;
@@ -1161,7 +1166,7 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-24.2';
+const BUILD = '2026-12-24.3';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -1400,21 +1405,25 @@ function setGrid(lv){
    让 30 格的单格尺寸贴着普通卷 24 格的尺寸走，手机、平板、电脑各自一屏不滚动 */
 function fitBoard(){
   const w = document.querySelector('.boardwrap');
-  if(!w) return;
-  const vh = document.documentElement.clientHeight || window.innerHeight;
-  const vw = document.documentElement.clientWidth || window.innerWidth;
   const stage = document.querySelector('.stage');
   const nav = document.querySelector('.bottombar');
-  const navTop = nav ? nav.getBoundingClientRect().top : vh;
-  let t = Math.round(Math.min(740, vw * 0.96));           // 先按宽度吃满
+  if(!w || !stage || !nav) return;
+  const vw = document.documentElement.clientWidth || window.innerWidth;
+  const navTop = nav.getBoundingClientRect().top;
+  const cap = Math.round(Math.min(740, vw * 0.96));      /* 宽度上限：先按宽度吃满 */
+  const floor = Math.min(296, cap);                       /* 再挤也不小于这个宽度 */
+  const over = function(){ return Math.round(stage.getBoundingClientRect().bottom - (navTop - 6)); };
+  let t = cap, last = -1;
   w.style.maxWidth = t + 'px';
-  // 只在“内容真的顶到导航条”时收棋盘：格子因而始终是正方形，宽高同步缩
+  /* 棋盘宽度收 1px，舞台高度大约收 BROWS/BCOLS px，所以按超出量反推宽度再迭代收敛。
+     装得下就不动（吃满宽度）；装不下才收；收过头了会回加，最多 4 轮收敛到 ±6px。
+     不能把“下限”跟屏宽挂钩（1200 宽 800 高的笔记本上下限会打架，棋盘直接顶穿导航）。 */
   for(let i = 0; i < 4; i++){
-    const b = stage ? stage.getBoundingClientRect().bottom : document.documentElement.scrollHeight;
-    const over = Math.max(Math.round(b - (navTop - 4)),
-                          document.documentElement.scrollHeight - vh);
-    if(over <= 1) break;
-    t = Math.max(220, t - Math.round(over * 1.5));
+    const o = over();
+    if(Math.abs(o) <= 6) break;
+    const next = Math.max(floor, Math.min(cap, t - Math.round(o * (BCOLS / BROWS))));
+    if(next === t || next === last) break;
+    last = t; t = next;
     w.style.maxWidth = t + 'px';
   }
 }
@@ -5415,6 +5424,7 @@ function initIntro(){
     if(bar) bar.style.width = '100%';
     if(go) go.classList.add('on');
     try{ render(); }catch(e){}      /* 图都到齐了，重绘一次让穿装合成图生效 */
+    setTimeout(()=>{ try{ fitBoard(); }catch(e){} }, 80);   /* 图到齐后猫咪栏高度才定型，重新量一次棋盘 */
   };
   const step = ()=>{
     done++;
@@ -5460,6 +5470,18 @@ function boot(){
   document.addEventListener('gesturechange', function(e){ e.preventDefault(); }, { passive:false });
   bindEls();
   load();
+  /* 横屏手机提示（只在横向且高度不足时由 CSS 显示） */
+  if(!document.getElementById('rotTip')){
+    const rt = document.createElement('div');
+    rt.id = 'rotTip';
+    rt.textContent = '横屏放不下棋盘，竖过来更顺手';
+    document.body.appendChild(rt);
+    setTimeout(()=>{ rt.style.opacity = '0'; }, 3600);
+  }
+  /* iOS 地址栏伸缩不会触发 resize，visualViewport 才准 */
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize', function(){ fitBoard(); });
+  }
   bindInput();
   document.querySelectorAll('.navbtn').forEach(b=>{
     b.addEventListener('click', ()=>openPage(b.dataset.page));
