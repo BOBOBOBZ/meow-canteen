@@ -71,7 +71,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 /* 棋盘 */
 .boardwrap{max-width:min(740px,calc((100vh - 468px)*1.5),96vw);margin:0 auto;width:100%;background:linear-gradient(180deg,rgba(255,248,233,.94),rgba(249,228,195,.94));
   border:2px solid #e9cda0;border-radius:22px;padding:10px;box-shadow:var(--shadow)}
-.board{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;touch-action:none}
+.board{display:grid;grid-template-columns:repeat(var(--bcols,6),1fr);gap:7px;touch-action:none}
 .cell.lock{background:rgba(120,90,60,.13);border:1.5px dashed rgba(122,63,34,.26)}
 .cell.lock .locki{font-family:"Noto Serif SC",serif;font-size:15px;color:rgba(122,63,34,.40);letter-spacing:1px}
 .bico2{width:26px!important;height:26px!important;margin-left:-6px}
@@ -1264,29 +1264,39 @@ function isFuse(L){
   const lv = Math.max(1, L || (typeof S !== 'undefined' && S ? S.level : 1));
   return lv > FUSE_LV;
 }
-/** 融汇贯通段：6 条链各取自不同菜系，每 5 关换一次组合 */
+/** 融汇贯通段：八系各出一味招牌同场，每 5 桌八道菜全换一轮 */
 function fuseShift(L){
   const lv = Math.max(1, L || (typeof S !== 'undefined' && S ? S.level : 1));
   return Math.floor((lv - FUSE_LV - 1) / 5) % CUISINES.length;
 }
+/* 融汇贯通：八系同场，链槽 0-7。槽 c 取 ((c+shift)%8) 号菜系的第 (c%6) 条链 ——
+   每 5 桌转一次位，八道菜全部换新，八个菜系始终都在场 */
+function fuseLink(c, L){
+  const sh = fuseShift(L);
+  return { cu: (c + sh) % CUISINES.length, ch: c % 6 };
+}
 /** 第 c 条链这一关用哪个菜系 */
 function cuOfChain(c, L){
-  if(isFuse(L)) return CUISINES[(c + fuseShift(L)) % CUISINES.length];
+  if(isFuse(L)) return CUISINES[fuseLink(c, L).cu];
   return CUISINES[cuisineIdx(L)];
 }
+/** 第 c 条链对应这个菜系里的第几条配方（0-5） */
+function chainOf(c, L){ return isFuse(L) ? fuseLink(c, L).ch : c; }
 /** 取当前菜系的菜图：有专属图就用专属，没有就用占位 */
 function cartURL(c, t, L){
   const cu = cuOfChain(c, L);
-  const row = (CU_ART[cu.k] || [])[c];
+  const ch = chainOf(c, L);
+  const row = (CU_ART[cu.k] || [])[ch];
   if(row && row[t - 1]) return CU_CDN + row[t - 1];
-  return IMG[CHAINS[c].art[t - 1]];
+  return IMG[CHAINS[ch].art[t - 1]];
 }
-/** 当前这一关要预载的菜图（融汇段只取这 6 条链用到的 24 张） */
+/** 当前这一关要预载的菜图（融汇段取八条链用到的 32 张） */
 function curCuisineArt(){
   const out = [];
-  for(let c = 0; c < 6; c++){
+  const n = isFuse() ? 8 : 6;      // 融汇段八条链全部预载
+  for(let c = 0; c < n; c++){
     const cu = cuOfChain(c);
-    const row = (CU_ART[cu.k] || [])[c] || [];
+    const row = (CU_ART[cu.k] || [])[chainOf(c)] || [];
     row.forEach(function(tok){ if(tok) out.push(CU_CDN + tok); });
   }
   return out;
@@ -1301,9 +1311,16 @@ function curCuisine(){
   return CUISINES[cuisineIdx(S.level)];
 }
 /** 当前菜系里第 c 条链第 t 级的菜名 */
-function cname(c, t, L){ return cuOfChain(c, L).dishes[c][t - 1]; }
+function cname(c, t, L){ return cuOfChain(c, L).dishes[chainOf(c, L)][t - 1]; }
 const MAXT = 4;
-const COLS = 6, ROWS = 4, TOTAL = COLS * ROWS;   // 6 × 4 = 24 格
+/* 棋盘尺寸：普通卷 6×4=24 格；融汇贯通段八系同场，8×4=32 格 */
+let BCOLS = 6, BROWS = 4, BCELLS = 24;
+function setGrid(lv){
+  const f = Math.max(1, lv || 1) > FUSE_LV;
+  BCOLS = f ? 8 : 6; BROWS = 4; BCELLS = BCOLS * BROWS;
+  const b = document.querySelector('.board');
+  if(b) b.style.setProperty('--bcols', BCOLS);
+}
 const REWARD_STEP = 120;                         // 在线奖励：每 120 秒一档
 const REWARD_COIN = 10;                          // 每档金币
 
@@ -1579,7 +1596,7 @@ function defaultState(){
   return {
     saveVer:SAVE_VER, pity:{ sr:0, sssr:0 }, revive:false,
     level:1, best:1, coins:120, perfect:0,
-    board:new Array(TOTAL).fill(null), spots:[], orders:[], slots:[],
+    board:new Array(BCELLS).fill(null), spots:[], orders:[], slots:[],
     needed:3, done:0, timeLeft:0, timeTotal:0, started:false, ruined:false, pending:false,
     merges:0, playSec:0, claimed:0, dogCd:0, stockMiss:false,
     dog:false, dogEats:0, dogFull:false,
@@ -1603,7 +1620,7 @@ function normalizeState(d){
   Object.assign(out, d);
   out.st = Object.assign({ orders:0, merges:0, cleared:0, pulls:0, gotSSSR:false, gotHID:false,
     got4:0, sssrN:0, hidN:0, feastServed:0, feastBest:0, dogFeeds:0, dressMax:0 }, d.st || {});
-  if(!Array.isArray(out.board) || out.board.length !== TOTAL) out.board = new Array(TOTAL).fill(null);
+  if(!Array.isArray(out.board) || out.board.length !== BCELLS) out.board = new Array(BCELLS).fill(null);
   if(!Array.isArray(out.spots)) out.spots = [];
   if(!Array.isArray(out.orders)) out.orders = [];
   if(!Array.isArray(out.slots)) out.slots = [];
@@ -1653,7 +1670,9 @@ function load(){
       /* 先原样备份一份旧档（只备第一次，之后不覆盖） */
       try{ if(!localStorage.getItem(SAVE_BAK)) localStorage.setItem(SAVE_BAK, raw); }catch(e){}
     }
+    setGrid(Math.max(1, Math.round(+d.level || 1)));
     S = normalizeState(migrateSave(d));
+    setGrid(S.level);
     S.saveVer = SAVE_VER;
     if(from < SAVE_VER){ saveMigratedFrom = from; save(); }
   }catch(e){ S = defaultState(); }
@@ -1697,11 +1716,11 @@ function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=rnd(i
 function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
 function isLocked(i){ return (S.lockCells || []).indexOf(i) >= 0; }   /* 徽卷被大器压住的格子 */
 function isEmpty(i){ return !isLocked(i) && !S.board[i] && !S.spots.some(s=>s.i===i); }
-function freeCells(){ const r=[]; for(let i=0;i<TOTAL;i++) if(isEmpty(i)) r.push(i); return r; }
+function freeCells(){ const r=[]; for(let i=0;i<BCELLS;i++) if(isEmpty(i)) r.push(i); return r; }
 function neighbors(i){
-  const r=[], row=Math.floor(i/COLS), col=i%COLS;
-  if(col>0) r.push(i-1); if(col<COLS-1) r.push(i+1);
-  if(row>0) r.push(i-COLS); if(row<ROWS-1) r.push(i+COLS);
+  const r=[], row=Math.floor(i/BCOLS), col=i%BCOLS;
+  if(col>0) r.push(i-1); if(col<BCOLS-1) r.push(i+1);
+  if(row>0) r.push(i-BCOLS); if(row<BROWS-1) r.push(i+BCOLS);
   return r;
 }
 let toastTimer = null;
@@ -1954,6 +1973,7 @@ const VOL_RULE = {
 function volRule(L){ return VOL_RULE[volOf(L)] || { name:'', tip:'' }; }
 /* 出货选链：第 5 卷汤链概率抬高 */
 function pickChain(){
+  if(isFuse()) return rnd(8);                     // 融汇段：八系八链随机出货
   if(volOf(S.level) === 5 && Math.random() < 0.45) return SOUP_CHAIN;
   return rnd(CHAINS.length);
 }
@@ -1976,8 +1996,8 @@ function levelSpec(L, cats){
   // 第 2 卷（鲁）：大件席 —— 订单往 3 级大件上压（tierPick 里 2 级并到 3 级），件数少一件
   if(volOf(L) === 2){ tMin = 3; tMax = 4; total = Math.max(3, total - 1); }
   if(volOf(L) === 4){ tMax = Math.min(3, tMax); }   // 第 4 卷（粤）双拼，等级压在 3 级以内
-  // 时长：45 秒起，每多一件 +5 秒（件数不封顶，时间跟着涨）
-  const time = 45 + 5 * (total - 3);
+  // 时长：底 30 秒 + 每张单按等级加权（1 级 3s / 2 级 4s / 3 级 6s / 4 级 9s），高等级单给的时间更多
+  const time = 30;
   return { total, time, tMin, tMax, timeLimit: time };
 }
 // 把 total 件平均分给几只猫，余数从第一只开始补
@@ -1995,22 +2015,22 @@ function unlockOneCell(){
   renderBoard();
 }
 /* 菜品等级权重：越到后面越贵，但件数多，得压在做得完的范围内 */
+/* 订单等级曲线（定稿）：
+   1-5 关 1-2 级 / 6-10 关 2-3 级 / 11-20 关 2-4 级（2、3 主，4 辅）
+   21-30 关 3 主，2、4 辅 / 每卷前 5 关 2-4 级（2、3 主，4 辅）/ 其余 3、4 主，2 辅 */
+function orderTime(t){ return t >= 4 ? 9 : (t === 3 ? 6 : (t === 2 ? 4 : 3)); }
+
 function tierPick(L){
   const seg = ((Math.max(1, L) - 1) % SEC_LV) + 1;
   let w;
-  if(L <= 10)      w = [[1,6],[2,4]];          // 1-10 关：1-2 级
-  else if(L <= 20) w = [[2,6],[3,4]];          // 11-20 关：2-3 级
-  else if(L <= 30) w = [[2,4],[3,4],[4,2]];    // 21-30 关：2-4 级，2/3 为主、4 为辅
-  else if(seg <= 5) w = [[2,4],[3,4],[4,2]];   // 每卷开卷前 5 关：缓一档
-  else             w = [[2,2],[3,4],[4,4]];    // 31 关往后：2-4 级，3/4 为主、2 为辅
+  if(L <= 5)       w = [[1,6],[2,4]];          // 1-5 关：1-2 级
+  else if(L <= 10) w = [[2,6],[3,4]];          // 6-10 关：2-3 级
+  else if(L <= 20) w = [[2,4],[3,4],[4,2]];    // 11-20 关：2-4 级，2/3 为主、4 为辅
+  else if(L <= 30) w = [[2,2],[3,6],[4,2]];    // 21-30 关：3 级为主，2、4 为辅
+  else if(seg <= 5) w = [[2,4],[3,4],[4,2]];   // 每卷开卷前 5 关：先熟悉配方
+  else             w = [[2,2],[3,4],[4,4]];    // 其余：2-4 级，3、4 为主、2 为辅
   if(volOf(L) === 4) w = w.map(x => x[0] === 4 ? null : x).filter(Boolean);   // 粤卷双拼：不出 4 级
   if(volOf(L) === 2) w = w.map(x => x[0] === 2 ? [3, x[1]] : x);              // 鲁卷大件席：2 级并到 3 级
-  // 件数太多、每件可用秒数太少时，4/3 级原料顶不住，按"每件可用秒"降档
-  const total = 3 + Math.floor((Math.max(1, L) - 1) / 5);
-  const per = (45 + 5 * (total - 3)) / total;      // 每件平均能用多少秒
-  if(per < 11) w = w.map(x => x[0] === 4 ? [3, x[1]] : x);
-  if(per < 8)  w = w.map(x => x[0] === 4 ? [2, x[1]] : (x[0] === 3 ? [2, x[1]] : x));
-  if(per < 5.5) w = [[1, 8]];  // 每件不到 5.5 秒，只出 1 级：靠手速堆量，不然交不完
   const map = {};
   w.forEach(x => { map[x[0]] = (map[x[0]] || 0) + x[1]; });
   const arr = Object.keys(map).map(k => [+k, map[k]]).sort((a,b)=>a[0]-b[0]);
@@ -2034,7 +2054,7 @@ function makeOrder(L, spec){
   return o;
 }
 function seedBoard(L, ords){
-  S.board = new Array(TOTAL).fill(null);
+  S.board = new Array(BCELLS).fill(null);
   const items = [];
   const src = (ords || curOrders()).filter(Boolean);
   const orderChains = [...new Set(src.map(o=>o.c).concat(src.map(o=>o.c2).filter(x=>x != null)))];
@@ -2045,7 +2065,7 @@ function seedBoard(L, ords){
     items.push({ c, t:1 }, { c, t:1 });
   }
   { const c = pickChain(); items.push({ c, t:2 }, { c, t:2 }); }  // 再 1 对 2 级
-  const cells = shuffle([...Array(TOTAL).keys()].filter(i=>!isLocked(i))).slice(0, items.length);
+  const cells = shuffle([...Array(BCELLS).keys()].filter(i=>!isLocked(i))).slice(0, items.length);
   cells.forEach((idx, k) => S.board[idx] = items[k]);
 }
 function mouseOdds(L){
@@ -2066,7 +2086,7 @@ function placeSpots(L){
     let i;
     if(free.length){ i = pick(free); }
     else {
-      i = rnd(TOTAL);
+      i = rnd(BCELLS);
       if(S.board[i]){ S.board[i] = null; }
     }
     if(type === 'boss') S.spots.push({ type:'boss', i, need:3, got:0, left:22, max:22 });
@@ -2074,6 +2094,7 @@ function placeSpots(L){
   });
 }
 function newLevel(L){
+  setGrid(L);
   S.pending = false;
   S.fireGot = 0;
   S.fireLate = 0;
@@ -2085,7 +2106,7 @@ function newLevel(L){
   S.lockCells = [];
   if(volOf(L) === 8){                       // 徽卷：开场随机压住 3 格，交齐一单就挪开一件
     const pool = [];
-    for(let i=0;i<TOTAL;i++) pool.push(i);
+    for(let i=0;i<BCELLS;i++) pool.push(i);
     shuffle(pool);
     S.lockCells = pool.slice(0, 3).sort((a,b)=>a-b);
     S.lockCells.forEach(i=>{ S.board[i] = null; });
@@ -2099,7 +2120,7 @@ function newLevel(L){
         toast('第 ' + (nextCu + 1) + ' 卷 · ' + cu.full + '（' + cu.area + '）' + (vr.name ? '｜' + vr.name + '：' + vr.tip : ''));
       }, 700);
     } else {
-      setTimeout(function(){ toast('融汇贯通：八系轮着上，六条链各走一家'); }, 700);
+      setTimeout(function(){ toast('融汇贯通：八家各出一味招牌，八条链同场'); }, 700);
     }
   }
   S.team = S.team.filter(i => S.cats[i]).slice(0, 3);
@@ -2118,7 +2139,10 @@ function newLevel(L){
   S.needed = dualVol ? Math.ceil(spec.total / 2) * 2 : spec.total;   // 双拼按整单凑偶数道
   S.orderSpec = { tMin: spec.tMin, tMax: spec.tMax };
   S.done = 0;
-  S.timeTotal = spec.time;
+  // 一单要交 need 件同样的菜（双拼一单两道），时间按件算
+  S.timeTotal = spec.time + slotsOf().reduce(function(a, sl){
+    return a + (sl.order ? orderTime(sl.order.t) * (sl.need || 1) * (sl.order.c2 ? 2 : 1) : 0);
+  }, 0) + (S.owed || 0) * 6 * (dualVol ? 2 : 1);   // 还没派出去的单按 3 级估
   S.timeLeft = spec.time;
   S.started = false;
   S.ruined = false;
@@ -2147,7 +2171,7 @@ function render(){
 }
 function renderBoard(){
   const frag = document.createDocumentFragment();
-  for(let i=0;i<TOTAL;i++){
+  for(let i=0;i<BCELLS;i++){
     const cell = document.createElement('div');
     cell.className = 'cell';
     cell.dataset.i = i;
@@ -2348,7 +2372,7 @@ function renderCrew(){
     if(done){
       bubble += '<div class="hearts">' + '❤'.repeat(need) + '</div>';
     } else {
-      const ch = CHAINS[o.c];
+      const ch = CHAINS[chainOf(o.c)];
       bubble += '<img class="bico' + (dual && sl.gotA ? ' done1' : '') + '" src="' + cartURL(o.c, o.t) + '" alt="" draggable="false">' +
         (dual ? '<img class="bico bico2' + (sl.gotB ? ' done1' : '') + '" src="' + cartURL(o.c2, o.t2) + '" alt="" draggable="false">' : '') +
         '<div class="binfo"><b>' + (dual ? '双拼' : cname(o.c, o.t)) + '</b><span' + (canServe ? ' class="ok"' : '') + '>' +
@@ -2491,7 +2515,7 @@ function markTwins(i){
   if(!it) return;
   markCatHints(it);
   if(it.t >= MAXT) return;
-  for(let j = 0; j < TOTAL; j++){
+  for(let j = 0; j < BCELLS; j++){
     if(j === i) continue;
     if(S.spots.some(s => s.i === j)) continue;
     const o = S.board[j];
@@ -2810,7 +2834,7 @@ function tick(){
       sp.miss = (sp.miss || 0) + 1;
       if(sp.miss >= 2){ thiefLeft = true; return false; }
       const cands = [];
-      for(let i = 0; i < TOTAL; i++){
+      for(let i = 0; i < BCELLS; i++){
         if(S.board[i]) continue;
         if(S.spots.some(o => o !== sp && o.i === i)) continue;
         if(neighbors(i).some(n => S.board[n])) cands.push(i);
@@ -2872,11 +2896,11 @@ function startFeast(trial, bonus){
   });
   S.spots = [];
   S.orders = [];
-  S.board = new Array(TOTAL).fill(null);
+  S.board = new Array(BCELLS).fill(null);
   /* 满级席面：24 格全是 4 级菜，六条链各 4 件，全部能直接上桌 */
   const items = [];
   for(let c = 0; c < CHAINS.length; c++){ for(let k = 0; k < 4; k++) items.push({ c:c, t:4 }); }
-  shuffle([...Array(TOTAL).keys()]).forEach(function(idx, k){ if(items[k]) S.board[idx] = items[k]; });
+  shuffle([...Array(BCELLS).keys()]).forEach(function(idx, k){ if(items[k]) S.board[idx] = items[k]; });
   S.started = true;
   render();
   toast('开席：80 秒，把满级菜甩给猫，越快越赚');
@@ -3819,21 +3843,24 @@ function recipeHTML(){
     return h;
   }
 
-  CHAINS.forEach(function(ch, k){
+  const nlink = fus ? 8 : CHAINS.length;      // 融汇段八系八链
+  for(let k = 0; k < nlink; k++){
     const names = [1, 2, 3, 4].map(function(t){ return cname(k, t, L); });
     h += '<div class="recipeline">';
-    h += '<div class="rl-top"><b>' + names[3] + '</b><span>' + names.join(' → ') + '</span></div>';
+    h += '<div class="rl-top"><b>' + names[3] + '</b><span>' +
+      (fus ? ('<i style="opacity:.7;font-style:normal">' + cuOfChain(k, L).full + '</i> · ') : '') +
+      names.join(' → ') + '</span></div>';
     h += '<div class="rsteps">';
     names.forEach(function(n, i){
       h += '<div class="rstep"><img src="' + cartURL(k, i + 1, L) + '" alt=""><span>' + n + '</span></div>';
       if(i < 3) h += '<div class="rarrow">→</div>';
     });
     h += '</div></div>';
-  });
+  }
 
   h += '<p class="sub" style="text-align:left;letter-spacing:0;line-height:1.7;margin-top:8px">' +
     (fus
-      ? '八系走完，开始融汇贯通：六条链各取自一家，每五桌换一遍组合，共六十桌。上面是当前这一桌的组合。'
+      ? '八系走完，开融汇贯通：八家各出一味招牌，同场开火；每五桌八道菜全换一轮，共六十桌。上面是当前这一桌的八条链。'
       : '点上面的字可以翻菜谱：走过的菜系随时回看，还没走到的那几卷得先做够桌数才开得了。') +
     '</p>';
   return h;
@@ -4591,7 +4618,9 @@ function applyPendingSave(){
   const st = (o.state && typeof o.state === 'object') ? o.state : o;
   let migrated = st;
   try{ migrated = migrateSave(Object.assign({}, st)); }catch(e){ migrated = st; }   /* 旧版导出文件也走一遍迁移 */
+  setGrid(Math.max(1, Math.round(+(st.level || 1))));
   const next = normalizeState(migrated);
+  setGrid(next.level);
   next.saveVer = SAVE_VER;
   S = next;
   uid = 1;
