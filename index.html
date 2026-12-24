@@ -426,6 +426,7 @@ body.fuse .stage{gap:6px}
 .chipskin{font-family:inherit;font-size:10px;line-height:1.35;padding:3px 8px;border-radius:999px;cursor:pointer;
   border:1.5px solid #e6d3b4;background:#fffaf0;color:#7b5734}
 .chipskin.on{border-color:#e0a33e;background:#fff1da;color:#a95f18;font-weight:600}
+.chipskin.busy{border-style:dashed;color:#a08b76;background:#faf5ee}
 .wearnone{font-size:10px;color:#b09268}
 .rcard .av{position:relative;width:58px;height:58px;flex:0 0 auto;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 50% 35%,#fff6e2,#f6dfba);border:2px solid #f0d7ac}
@@ -1161,9 +1162,9 @@ const IMG = {
   n4:'img/n4.webp', t1:'img/t1.webp', t2:'img/t2.webp',
   t3:'img/t3.webp', t4:'img/t4.webp', w1:'img/w1.webp',
   w2:'img/w2.webp', w3:'img/w3.webp', w4:'img/w4.webp',
-  q1:'img/q1.webp', q2:'img/q2.webp', q3:'img/q3.webp',
-  q4:'img/q4.webp', q5:'img/q5.webp', q6:'img/q6.webp',
-  q7:'img/q7.webp', q8:'img/q8.webp', q9:'img/q9.webp',
+  q1:'img/q1.webp', q2:'img/q2.webp?v=2', q3:'img/q3.webp?v=2',
+  q4:'img/q4.webp?v=2', q5:'img/q5.webp?v=2', q6:'img/q6.webp?v=2',
+  q7:'img/q7.webp?v=2', q8:'img/q8.webp?v=2', q9:'img/q9.webp?v=2',
   cat1:'img/cat1.webp', cat2:'img/cat2.webp', cat3:'img/cat3.webp',
   cat4:'img/cat4.webp', cat5:'img/cat5.webp', cat6:'img/cat6.webp',
   mouse1:'img/mouse1.webp', mouse2:'img/mouse2.webp', ktnight:'img/ktnight.webp',
@@ -1463,53 +1464,69 @@ const CATS = [
 ];
 
 /* ===================== 卡面皮肤 ===================== */
-/* 9 只猫 × 6 季（春/夏/秋/冬/日/月）= 54 张，另加生肖 3 张、星座 3 张，共 60 张 */
-/* 每张都是"给原猫穿上整套衣服"的独立立绘：脸、五官、姿态、画风与原猫一致，只换衣服 */
-const SKIN_SEASONS = [
-  { k:'spring', nm:'春', r:'R'   },
-  { k:'summer', nm:'夏', r:'R'   },
-  { k:'autumn', nm:'秋', r:'SR'  },
-  { k:'winter', nm:'冬', r:'SR'  },
-  { k:'sun',    nm:'日', r:'SSR' },
-  { k:'moon',   nm:'月', r:'SSR' }
+/* ===== 12 件服装：猫的本体不动，衣服是一张独立透明图层盖上去 =====
+   一件衣服九只猫都能穿，不重复出图；衣服图都按 384×384 画布烘焙好，
+   渲染时按每只猫的体型系数缩放对齐（见 CAT_FIT）。 */
+const CLOTHES = [
+  { id:'cl_spring', name:'春·踏青', series:'春', r:'R',    img:'cloth/spring.webp?v=1' },
+  { id:'cl_summer', name:'夏·荷风', series:'夏', r:'R',    img:'cloth/summer.webp?v=1' },
+  { id:'cl_autumn', name:'秋·晒秋', series:'秋', r:'SR',   img:'cloth/autumn.webp?v=1' },
+  { id:'cl_winter', name:'冬·围炉', series:'冬', r:'SR',   img:'cloth/winter.webp?v=1' },
+  { id:'cl_sun',    name:'日·晨炊', series:'日', r:'SSR',  img:'cloth/sun.webp?v=1' },
+  { id:'cl_moon',   name:'月·守夜', series:'月', r:'SSR',  img:'cloth/moon.webp?v=1' },
+  { id:'cl_tiger',  name:'生肖·金虎', series:'生肖', r:'SSSR', img:'cloth/tiger.webp?v=1' },
+  { id:'cl_dragon', name:'生肖·青龙', series:'生肖', r:'SSSR', img:'cloth/dragon.webp?v=1' },
+  { id:'cl_rabbit', name:'生肖·玉兔', series:'生肖', r:'SSSR', img:'cloth/rabbit.webp?v=1' },
+  { id:'cl_gemini', name:'星座·双子', series:'星座', r:'HID',  img:'cloth/gemini.webp?v=1' },
+  { id:'cl_libra',  name:'星座·天秤', series:'星座', r:'HID',  img:'cloth/libra.webp?v=1' },
+  { id:'cl_water',  name:'星座·水瓶', series:'星座', r:'HID',  img:'cloth/aquarius.webp?v=1' }
 ];
-const SKIN_NAMES = [
-  ['踏青','荷风','晒秋','围炉','晨炊','守夜'],
-  ['报春','纳凉','递帖','送炭','赶早','巡更'],
-  ['开账','对单','盘库','守岁','晨记','夜账'],
-  ['挑花','裁衣','收箱','絮棉','巧作','绣星'],
-  ['跑春','踏浪','驮粮','踩雪','疾行','夜奔'],
-  ['探春','巡巷','守灶','卧雪','迎客','守望'],
-  ['梳妆','消夏','赏桂','偎炉','初见','听曲'],
-  ['拾花','戏水','扫叶','踏霜','晒暖','观星'],
-  ['听雨','沉瓜','观云','拥炉','静坐','梦游']
-];
-const SKINS = [];
-CATS.forEach((c, ci)=>{
-  SKIN_SEASONS.forEach((se, si)=>{
-    SKINS.push({
-      id:'c' + ci + 's' + si, cat:ci,
-      name: se.nm + '·' + SKIN_NAMES[ci][si],
-      series: se.nm, r: se.r,
-      img: 'img/skin/' + c.img + '_' + se.k + '.webp?v=2'
-    });
-  });
-});
-/* 生肖与星座是稀有款，每款只给一只猫穿 */
-[ { id:'z1', cat:0, name:'生肖·金虎', series:'生肖', r:'SSSR', img:'img/skin/q1_zodiac_tiger.webp?v=2' },
-  { id:'z2', cat:5, name:'生肖·青龙', series:'生肖', r:'SSSR', img:'img/skin/q6_zodiac_dragon.webp?v=2' },
-  { id:'z3', cat:7, name:'生肖·玉兔', series:'生肖', r:'SSSR', img:'img/skin/q8_zodiac_rabbit.webp?v=2' },
-  { id:'x1', cat:1, name:'星座·双子', series:'星座', r:'HID',  img:'img/skin/q2_star_gemini.webp?v=2' },
-  { id:'x2', cat:6, name:'星座·天秤', series:'星座', r:'HID',  img:'img/skin/q7_star_libra.webp?v=2' },
-  { id:'x3', cat:8, name:'星座·水瓶', series:'星座', r:'HID',  img:'img/skin/q9_star_aquarius.webp?v=2' }
-].forEach(function(k){ SKINS.push(k); });
-
-/* 统一的猫立绘标签：穿了衣服就用整套立绘，没衣服就退回原猫 */
+const SKINS = CLOTHES;                       /* 旧名兼容：抽卡、图鉴、边框都按“件”算 */
+const CLOTH_BY_ID = {};
+CLOTHES.forEach(function(c){ CLOTH_BY_ID[c.id] = c; });
+/* 每只猫的体型系数：k = 相对标准猫（橘团子）的主体高度比，b = 脚底 y。
+   衣服烘焙时底边在 y=376，贴图时按 b - 376*k 定位。 */
+const CAT_FIT = [
+  { k:1, b:396 }, { k:1, b:408 }, { k:1, b:408 },
+  { k:1, b:396 }, { k:1, b:410 }, { k:1, b:410 },
+  { k:1, b:406 }, { k:1, b:406 }, { k:1, b:408 }
+];   /* 九只猫底稿已统一姿势与画幅，k 全为 1；b 只用来把衣领对到各自脖子上 */
+const CLOTH_KX = 1.06;   /* 成衣横向放宽一点，肩两侧才不会露出大块猫毛 */
+/* 预载好的图片对象 + 合成结果缓存 */
+const preImg = {};
+const _compCache = {};
+function clothURL(ci, cloth){
+  const key = ci + '|' + cloth.id;
+  if(_compCache[key]) return _compCache[key];
+  const cat = CATS[ci];
+  if(!cat) return '';
+  const base = preImg[IMG[cat.img]];
+  const cl = preImg[cloth.img];
+  if(!base || !cl) return IMG[cat.img];       /* 还没加载完就先给素衣，下次调用会重试 */
+  const S0 = 384, cv = document.createElement('canvas');
+  cv.width = S0; cv.height = S0;
+  const g = cv.getContext('2d');
+  g.drawImage(base, 0, 0, S0, S0);
+  const f = CAT_FIT[ci] || { k:1, b:384 };
+  const w = Math.round(S0 * f.k * CLOTH_KX), h = Math.round(S0 * f.k);
+  g.drawImage(cl, Math.round((S0 - w) / 2), Math.round(f.b - 376 * f.k), w, h);
+  let url = '';
+  try{ url = cv.toDataURL('image/webp', 0.92); }catch(e){ url = ''; }
+  if(!url || url.indexOf('data:image') !== 0){
+    try{ url = cv.toDataURL('image/png'); }catch(e){ url = ''; }
+  }
+  if(url) _compCache[key] = url;
+  return url || IMG[cat.img];
+}
+/* 统一的猫立绘标签：有衣服就是“本体＋衣服”的合成图，没衣服就是原猫 */
 function skinImgTag(cat, sk, gray){
-  if(sk && sk.img) return '<img src="' + sk.img + '" alt="" draggable="false">';
-  const flt = sk ? (sk.fx || 'none') : (gray ? 'grayscale(.5) brightness(1.04)' : 'none');
-  return '<img src="' + IMG[cat.img] + '" alt="" draggable="false" style="filter:' + flt + '">' +
-         (sk ? accSVG(sk.acc, sk.color || RARITY[sk.r].c) : '');
+  const ci = CATS.indexOf(cat);
+  if(sk && sk.img){
+    return '<img src="' + clothURL(ci, sk) + '" alt="" draggable="false"' +
+           (gray ? ' style="filter:grayscale(.85) brightness(1.02)"' : '') + '>';
+  }
+  return '<img src="' + IMG[cat.img] + '" alt="" draggable="false"' +
+         (gray ? ' style="filter:grayscale(.55) brightness(1.05)"' : '') + '>';
 }
 
 /* 系列集齐与钻石框都能提高金币收益 */
@@ -1726,33 +1743,39 @@ function save(){
     localStorage.setItem(SAVE_KEY, JSON.stringify(S));
   }catch(e){}
 }
-/* 旧皮肤 id（c0l0 那五套 + gs/hd 特殊款）映射到新的六季与稀有款，避免老档皮肤消失 */
+/* 旧皮肤 id 统一收敛到 12 件共享服装：老档里 9 猫×6 季的 54 张会合并成 6 件，
+   稀有款按固定表映射；同一件衣服多只猫都穿过的，只保留第一只，其余脱掉 */
 function migrateSkinIds(out){
+  const SEASON_IDS = ['cl_spring','cl_summer','cl_autumn','cl_winter','cl_sun','cl_moon'];
+  const RARE_MAP = { z1:'cl_tiger', z2:'cl_dragon', z3:'cl_rabbit',
+                     x1:'cl_gemini', x2:'cl_libra', x3:'cl_water',
+                     gs1:'cl_tiger', gs2:'cl_gemini', gs3:'cl_dragon',
+                     hd1:'cl_libra', hd2:'cl_water' };
   const map = function(id){
-    if(!id) return id;
-    const m = /^c(\d)l(\d)$/.exec(id);
-    if(m){ const ci = +m[1], li = +m[2]; return 'c' + ci + 's' + (li <= 3 ? li : 4); }
-    if(id === 'gs1') return 'z1';
-    if(id === 'gs2') return 'x1';
-    if(id === 'gs3') return 'z2';
-    if(id === 'hd1') return 'x2';
-    if(id === 'hd2') return 'x3';
-    return id;
+    if(!id || typeof id !== 'string') return null;
+    if(CLOTH_BY_ID[id]) return id;
+    let m = /^c(\d)s(\d)$/.exec(id);
+    if(m){ const si = +m[2]; return SEASON_IDS[si] || null; }
+    m = /^c(\d)l(\d)$/.exec(id);
+    if(m){ const li = +m[2]; return SEASON_IDS[li <= 3 ? li : 4] || null; }
+    return RARE_MAP[id] || null;
   };
-  const has = function(id){ return SKINS.some(function(k){ return k.id === id; }); };
   const own = {};
   Object.keys(out.owned || {}).forEach(function(k){
     const nk = map(k);
-    if(has(nk)) own[nk] = Math.max(own[nk] || 0, out.owned[k] || 1);
+    if(nk) own[nk] = Math.max(own[nk] || 0, +out.owned[k] || 1);
   });
   out.owned = own;
-  const wear = {};
+  const wear = {}, used = {};
   Object.keys(out.wear || {}).forEach(function(k){
     const nk = map(out.wear[k]);
-    if(has(nk)) wear[k] = nk;
+    if(!nk || !own[nk]) return;          /* 衣服没了就别穿着 */
+    if(used[nk]) return;                 /* 同一件不能同时穿两只猫 */
+    used[nk] = 1;
+    wear[k] = nk;
   });
   out.wear = wear;
-  if(out.lbSkin){ const nk = map(out.lbSkin); out.lbSkin = has(nk) ? nk : ''; }
+  if(out.lbSkin){ const nk = map(out.lbSkin); out.lbSkin = (nk && own[nk]) ? nk : ''; }
   return out;
 }
 function normalizeState(d){
@@ -3697,7 +3720,7 @@ function bqDressHTML(){
     const fr = frameOf(S.owned[sk.id] || 0, sk.r);
     const fit = bq.fit.indexOf(sk.series) >= 0;
     const on = BQ.pick.indexOf(sk.id) >= 0;
-    const cat = CATS[sk.cat] || CATS[0];
+    const cat = CATS[(BQ.cats && BQ.cats[BQ.slot]) || 0] || CATS[0];
     h += '<div class="bq-card' + (on ? ' pick' : '') + '" data-act="bqpick" data-id="' + sk.id + '">' +
       '<span class="rr" style="background:' + RARITY[sk.r].c + '">' + RARITY[sk.r].nm + '</span>' +
       (fit ? '<span class="fit">应景</span>' : '') +
@@ -4029,13 +4052,15 @@ function pageRoster(){
         h += '<button class="btn ' + (on ? 'ghostbtn' : '') + '" data-act="team" data-cat="' + idx +
              '" style="padding:5px 12px;font-size:11.5px">' + (on ? '下阵' : '上阵') + '</button>';
         h += '<span class="wearnone">' + (on ? '在台上工' : '在休息') + '</span></div>';
-        const owns = SKINS.filter(k => k.cat === idx && S.owned[k.id]);
+        /* 衣服是共享的：任何一件抽到过的，这只猫都能穿；正被别人穿着的也列出来，点了会自动换人 */
+        const owns = CLOTHES.filter(k => S.owned[k.id]);
         h += '<div class="wearrow">';
         if(owns.length){
           owns.forEach(k=>{
             const worn = S.wear[idx] === k.id;
-            h += '<button class="chipskin ' + (worn ? 'on' : '') + '" data-act="wear" data-cat="' + idx +
-                 '" data-skin="' + k.id + '">' + k.name + '</button>';
+            const busy = !worn && Object.keys(S.wear).some(function(o){ return +o !== idx && S.wear[o] === k.id; });
+            h += '<button class="chipskin ' + (worn ? 'on' : (busy ? 'busy' : '')) + '" data-act="wear" data-cat="' + idx +
+                 '" data-skin="' + k.id + '">' + k.name + (busy ? '·占用' : '') + '</button>';
           });
         } else {
           h += '<span class="wearnone">还没抽到服装</span>';
@@ -4045,7 +4070,7 @@ function pageRoster(){
       h += '</div></div>';
     });
     h += '</div>';
-    h += '<div class="hr"></div><p class="sub" style="text-align:left;letter-spacing:0;color:#96795a;line-height:1.7">备货台最多站三只猫；抽到的衣服点一下就换上，整只猫都会换成穿这身衣服的样子。每只猫的来历，要等你把店做出个样子，它才肯说。</p>';
+    h += '<div class="hr"></div><p class="sub" style="text-align:left;letter-spacing:0;color:#96795a;line-height:1.7">备货台最多站三只猫；衣服是所有猫共用的，抽到一件九只猫都能穿，点一下换上、再点一下脱下。同一件衣服同一时间只在一只猫身上，换给别的猫前一只会自动脱下来。每只猫的来历，要等你把店做出个样子，它才肯说。</p>';
   } else {
     h += '<div class="roster">';
     MICE.forEach(m=>{
@@ -4186,7 +4211,7 @@ function playPull(res, n){
   res.forEach((r, i)=>{
     const c = r.card;
     const isFurn = r.kind === 'furn';
-    const img = isFurn ? IMG[c.img] : (c.img || IMG[CATS[c.cat].img]);
+    const img = isFurn ? IMG[c.img] : clothURL(0, c);   /* 抽到衣服，直接让橘团子穿上看效果 */
     const fx = (isFurn || c.img) ? 'none' : (c.fx || 'none');
     const acc = (isFurn || c.img) ? '' : accSVG(c.acc, c.color || RARITY[c.r].c);
     const gem = (c.r === 'SSSR' || c.r === 'HID') && !isFurn;
@@ -4287,9 +4312,9 @@ function skinGrid(){
     list.forEach(sk=>{
       const n = S.owned[sk.id] || 0;
       const f = frameOf(n, sk.r);
-      const cat = CATS[sk.cat];
+      const cat = CATS[0];
       const gem = sk.r === 'SSSR' || sk.r === 'HID';
-      const worn = S.wear && S.wear[sk.cat] === sk.id;
+      const worn = !!(S.wear && Object.keys(S.wear).some(function(o){ return S.wear[o] === sk.id; }));
       h += '<div class="minicard ' + f.cls + (n ? '' : ' empty') + (gem ? ' gemskin' : '') + (worn ? ' worn' : '') + '"' +
         (n ? ' data-act="wearcard" data-skin="' + sk.id + '"' : '') + '>';
       if(worn) h += '<span class="own wornb">穿着中</span>';
@@ -4433,7 +4458,7 @@ function meAchOf(id){ return id ? (ACHV.find(function(a){ return a.id === id; })
 function meAvatarHTML(skinId, fallbackCat, pid){
   const sk = meSkinOf(skinId);
   if(sk){
-    const cat = CATS[sk.cat] || CATS[0];
+    const cat = CATS[(BQ.cats && BQ.cats[BQ.slot]) || 0] || CATS[0];
     return skinImgTag(cat, sk);
   }
   const c = fallbackCat || lbCatOf(pid || '');
@@ -4515,7 +4540,7 @@ function meSkinChoices(cur){
     '<div class="pic">不展示</div><div class="nm">默认猫</div></button>';
   const own = SKINS.filter(function(k){ return S.owned[k.id]; });
   own.forEach(function(sk){
-    const cat = CATS[sk.cat] || CATS[0];
+    const cat = CATS[(BQ.cats && BQ.cats[BQ.slot]) || 0] || CATS[0];
     h += '<button class="meskin' + (cur === sk.id ? ' on' : '') + '" data-act="meskin" data-skin="' + sk.id + '">' +
       '<span class="rr" style="background:' + RARITY[sk.r].c + '">' + RARITY[sk.r].nm + '</span>' +
       '<div class="pic">' + skinImgTag(cat, sk) + '</div>' +
@@ -4528,7 +4553,7 @@ function pageMeEdit(){
   if(!meDraft) meDraftInit();
   const sk = meSkinOf(meDraft.skin);
   const ach = meAchOf(meDraft.ach);
-  const cat = sk ? (CATS[sk.cat] || CATS[0]) : (CATS[S.cat || 0] || CATS[0]);
+  const cat = CATS[S.cat || 0] || CATS[0];   /* 衣服是共用的，头像用当前上工的那只猫来衬 */
   const nm = String(meDraft.name || '').trim();
   let h = '';
   h += '<div class="mepv">';
@@ -5101,7 +5126,7 @@ function pageHelp(){
   h += '<li><b>金币</b>：交货不给金币，按结算时的交货件数 ×10 结算，完美再 +5；另外在线每 2 分钟能领 10 金币，成就也有奖励。100 金币抽一张猫咪卡面。</li>';
   h += '<li><b>名册</b>：九只猫开局就能上阵，随时换人；它们各自的来历要等你做出成绩才肯讲。</li>';
   h += '<li><b>服装</b>：抽卡抽到的卡面在名册里点一下就能穿上，名册和主界面会立刻换装。</li>';
-  h += '<li><b>系列</b>：皮肤是给猫穿的整套衣服，六季（春 / 夏 / 秋 / 冬 / 日 / 月）各 9 张，加生肖 3 张、星座 3 张，共 60 张；一个系列集齐就永久加金币收益。同一张卡面抽到 2 / 4 / 6 / 10 张依次是铜、银、金、钻框，每张钻框再 +2%（最多 +10%）。</li>';
+  h += '<li><b>服装</b>：衣服和猫是两层，抽到一件衣服，九只猫都能穿（同一件同一时间只在一只猫身上，换给别的猫前一只会自动脱下来）。六季（春 / 夏 / 秋 / 冬 / 日 / 月）各 1 件，加生肖 3 件、星座 3 件，共 12 件；同一件抽到 2 / 4 / 6 / 10 次依次是铜、银、金、钻框，钻框再 +2%（最多 +10%）。</li>';
   h += '<li><b>宴会</b>：每卷末（第 30 桌）送来一张赴宴帖。点开先看帖，再花 60 秒给三只猫选装（可以点系列筛着挑），选完按衣装分、同系列、应景算出服装加成（最高 +60%）；旗手鼠把门，穿得体面才进得去。</li>';
   h += '<li><b>开席</b>：入席后 80 秒，棋盘上摆的全是四级的满级菜，三只猫各点一条链，交一道算 20 枚；散席时再乘上服装加成和收藏加成。</li>';
   h += '</ul>';
@@ -5138,11 +5163,25 @@ function toggleTeam(idx){
 }
 function applyWear(catIdx, skinId){
   if(!S.cats[catIdx]){ toast('先解锁这只猫才能换装'); return; }
-  const sk = SKINS.find(k => k.id === skinId);
+  const sk = CLOTH_BY_ID[skinId];
   if(!sk || !S.owned[skinId]){ toast('还没抽到这件服装'); return; }
+  /* 再点一下自己正穿着的，就脱下来 */
+  if(S.wear[catIdx] === skinId){
+    delete S.wear[catIdx];
+    save(); render(); lbPush();
+    toast(CATS[catIdx].name + ' 把「' + sk.name + '」脱下来了');
+    if(els.modalLayer.classList.contains('on') && currentPage === 'roster') pageRoster();
+    return;
+  }
+  /* 一件衣服只有一件：别的猫正穿着，就先让它脱下来 */
+  let takenFrom = -1;
+  Object.keys(S.wear).forEach(function(k){
+    if(+k !== catIdx && S.wear[k] === skinId){ delete S.wear[k]; takenFrom = +k; }
+  });
   S.wear[catIdx] = skinId;
   save(); render(); lbPush();
-  toast(CATS[catIdx].name + ' 换上了「' + sk.name + '」');
+  toast(CATS[catIdx].name + ' 换上了「' + sk.name + '」' +
+        (takenFrom >= 0 ? '，' + CATS[takenFrom].name + ' 那边先脱下来了' : ''));
   if(els.modalLayer.classList.contains('on') && currentPage === 'roster') pageRoster();
 }
 
@@ -5192,8 +5231,8 @@ function handleAct(el){
   if(act === 'team'){ toggleTeam(+el.dataset.cat); return; }
   if(act === 'wear'){ applyWear(+el.dataset.cat, el.dataset.skin); return; }
   if(act === 'wearcard'){
-    const sk = SKINS.find(k => k.id === el.dataset.skin);
-    if(sk) applyWear(sk.cat, sk.id);
+    const sk = CLOTH_BY_ID[el.dataset.skin];
+    if(sk) applyWear(S.cat || 0, sk.id);
     if(els.modalLayer.classList.contains('on')) pageGacha();
     return;
   }
@@ -5236,7 +5275,14 @@ function handleAct(el){
   if(act === 'feasttrial'){ openBanquet(true); return; }
   if(act === 'bqslot'){ if(BQ){ BQ.slot = +el.dataset.k; bqPaint(); } return; }
   if(act === 'bqfilter'){ if(BQ){ BQ.filter = el.dataset.s; bqPaint(); } return; }
-  if(act === 'bqpick'){ if(BQ){ BQ.pick[BQ.slot] = el.dataset.id; BQ.slot = (BQ.slot + 1) % 3; bqPaint(); } return; }
+  if(act === 'bqpick'){ if(BQ){
+    const id = el.dataset.id;
+    /* 三只赴宴的猫也不许撞衫：这件已经在别的位子上，就先把那边空出来 */
+    BQ.pick = BQ.pick.map(function(v, i){ return (i !== BQ.slot && v === id) ? null : v; });
+    BQ.pick[BQ.slot] = id;
+    BQ.slot = (BQ.slot + 1) % 3;
+    bqPaint();
+  } return; }
   if(act === 'bqdress'){ bqToDress(); return; }
   if(act === 'bqenter'){ bqEnter(false); return; }
   if(act === 'bqclose'){ bqClose(); return; }
@@ -5334,8 +5380,12 @@ function initIntro(){
     wrap.appendChild(pet);
   }
 
-  const keys = Object.keys(IMG).filter(k => !!IMG[k]).map(k => IMG[k]);
-  curCuisineArt().forEach(u => keys.push(u));      /* 当前菜系的菜图一起预载 */
+  const keySet = {};
+  const keys = [];
+  const addKey = function(u){ if(u && !keySet[u]){ keySet[u] = 1; keys.push(u); } };
+  Object.keys(IMG).filter(k => !!IMG[k]).forEach(k => addKey(IMG[k]));
+  CLOTHES.forEach(c => addKey(c.img));            /* 12 件衣服的图层也要就位，才能合成穿装图 */
+  curCuisineArt().forEach(addKey);                /* 当前菜系的菜图一起预载 */
   const total = keys.length || 1;
   let done = 0, ready = false;
   const bar = document.getElementById('iBar');
@@ -5347,6 +5397,7 @@ function initIntro(){
     ready = true;
     if(bar) bar.style.width = '100%';
     if(go) go.classList.add('on');
+    try{ render(); }catch(e){}      /* 图都到齐了，重绘一次让穿装合成图生效 */
   };
   const step = ()=>{
     done++;
@@ -5361,7 +5412,7 @@ function initIntro(){
   keys.forEach(u=>{
     const im = new Image();
     im.decoding = 'async';
-    im.onload = step;
+    im.onload = ()=>{ preImg[u] = im; step(); };
     im.onerror = step;
     im.src = u;
   });
