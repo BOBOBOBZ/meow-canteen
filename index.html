@@ -390,6 +390,21 @@ body.fuse .stage{gap:6px}
   background:linear-gradient(90deg,#f2bd66,#e2643c);transition:width .18s ease}
 #bootArt .ban{font-size:11px;color:#a4886a;letter-spacing:1px}
 
+/* ===== 声音面板 ===== */
+.bgmrow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:13px;margin-bottom:7px;
+  background:linear-gradient(180deg,#fffdf8,#fdf5e8);border:1.5px solid #ecd8ba;cursor:pointer;transition:.15s}
+.bgmrow.on{border-color:#e8874a;background:linear-gradient(180deg,#fff6ec,#ffe9d4);box-shadow:0 3px 10px rgba(214,120,60,.16)}
+.bgmrow.lock{opacity:.5;filter:grayscale(.5);cursor:default}
+.bgmrow .bmi{flex:0 0 auto;width:27px;height:27px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-family:"Noto Serif SC",serif;font-weight:700;font-size:13px;color:#a8703f;
+  background:linear-gradient(180deg,#fffdf8,#f3e2c7);border:1.5px solid #e7d0ae}
+.bgmrow.on .bmi{background:linear-gradient(160deg,#ea7a4d,#cf4f2c);border-color:#e8874a;color:#fff8ee}
+.bgmrow .bmt{flex:1 1 auto;min-width:0;font-size:13px;color:#6b4a2c;line-height:1.3}
+.bgmrow .bmt i{display:block;font-style:normal;font-size:10px;color:#a4886a;margin-top:2px;letter-spacing:.4px}
+.bgmrow.on .bmt i{color:#c2691f}
+.bgmrow .bmk{flex:0 0 auto;font-size:11px;color:#b08a5c;letter-spacing:1px}
+.bgmrow.on .bmk{color:#d2691e}
+
 /* ===== 弹层 ===== */
 .modal-layer{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
   padding:14px;background:rgba(64,42,22,.42);backdrop-filter:blur(3px)}
@@ -1192,7 +1207,7 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-24.7';
+const BUILD = '2026-12-24.8';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -2029,8 +2044,20 @@ const AU_THEMES = {
     chord:[[67,71,74,79],[69,72,76,79],[71,74,79,83],[72,76,79,84]], bass:[55,57,59,60],
     bell:0.24, pad:0.055, padDur:1.8, kick:0.22, hat:0.05 }
 };
+/* 背景音乐按菜系一把一把解锁：苏帮开局就有，往后每卷开头解锁一首 */
+const BGM_ORDER = ['su','lu','chuan','yue','min','zhe','xiang','hui','fuse','feast'];
+function bgmNeed(k){
+  const i = BGM_ORDER.indexOf(k);
+  if(i < 0) return 0;
+  if(k === 'fuse') return FUSE_LV;      /* 融汇：通到 240 关 */
+  if(k === 'feast') return SEC_LV;      /* 宴席：第一次赴宴（30 关）后 */
+  return i * SEC_LV;
+}
+function bgmUnlocked(k){ return (S.st.cleared || 0) >= bgmNeed(k); }
+function bgmName(k){ const t = AU_THEMES[k]; return t ? t.nm : k; }
 function themeKeyOf(){
   if(S && S.feast) return 'feast';
+  if(S && S.bgm && bgmUnlocked(S.bgm)) return S.bgm;   /* 玩家自己锁的那首优先 */
   if((S && S.level || 1) > FUSE_LV) return 'fuse';
   const cu = CUISINES[cuisineIdx((S && S.level) || 1)];
   return (cu && AU_THEMES[cu.k]) ? cu.k : 'su';
@@ -2235,10 +2262,7 @@ function auBind(){
     if(S.mute) mb.classList.add('off');
     mb.addEventListener('click', function(e){
       e.stopPropagation();
-      S.mute = !S.mute; save(); auApplyMute();
-      mb.textContent = S.mute ? '静' : '音';
-      mb.classList.toggle('off', !!S.mute);
-      if(!S.mute) auStart();
+      openPage('sound');       /* 点开声音面板：静音开关 + 已解锁曲目随便换 */
     });
   }
   window.addEventListener('pointerdown', function(){ auStart(); }, { once:true });
@@ -3126,7 +3150,7 @@ function isPaused(){
 let lastSave = 0;
 let auTickMark = -1;
 function tick(){
-  auDuck(els.modalLayer.classList.contains('on') || !!S.pending);
+  auDuck((els.modalLayer.classList.contains('on') && currentPage !== 'sound') || !!S.pending);   /* 声音面板里不压音量，才能听清换的是哪首 */
   if(isPaused()) return;
   S.playSec = (S.playSec || 0) + 0.1;
   dailyTick(0.1);
@@ -4159,6 +4183,42 @@ function openPage(name){
   if(name === 'help'){ recipeTab = null; return pageHelp(); }
   if(name === 'reward') return pageReward();
   if(name === 'room') return pageRoom();
+  if(name === 'sound') return pageSound();
+}
+
+/* ===================== 声音面板 ===================== */
+function pageSound(keepScroll){
+  const muted = !!S.mute;
+  let h = '<div class="bgmrow ' + (muted ? '' : 'on') + '" data-act="mute">' +
+    '<span class="bmi">' + (muted ? '静' : '音') + '</span>' +
+    '<span class="bmt">全部声音<i>' + (muted ? '已静音，点一下恢复' : '正在播放，点一下静音') + '</i></span>' +
+    '<span class="bmk">' + (muted ? '关' : '开') + '</span></div>';
+
+  h += '<p class="sub" style="margin:16px 0 9px;letter-spacing:1px">背景音乐 · 解锁后随便换</p>';
+
+  const follow = !S.bgm;
+  h += '<div class="bgmrow ' + (follow ? 'on' : '') + '" data-act="bgm" data-k="">' +
+    '<span class="bmi">随</span>' +
+    '<span class="bmt">跟随关卡<i>过一卷自动换一首</i></span>' +
+    '<span class="bmk">' + (follow ? '使用中' : '') + '</span></div>';
+
+  BGM_ORDER.forEach(function(k){
+    const need = bgmNeed(k), ok = bgmUnlocked(k), on = (S.bgm === k);
+    const no = k === 'fuse' ? FUSE_LV : (k === 'feast' ? SEC_LV : need);
+    h += '<div class="bgmrow' + (on ? ' on' : '') + (ok ? '' : ' lock') + '"' +
+      (ok ? ' data-act="bgm" data-k="' + k + '"' : '') + '>' +
+      '<span class="bmi">' + bgmName(k).slice(0, 1) + '</span>' +
+      '<span class="bmt">' + bgmName(k) +
+        '<i>' + (ok ? (on ? '已锁定，正在播放' : '已解锁，点一下锁定') : ('通到第 ' + (no + 1) + ' 关解锁')) + '</i>' +
+      '</span>' +
+      '<span class="bmk">' + (ok ? (on ? '●' : '') : '锁') + '</span></div>';
+  });
+
+  h += '<p class="sub" style="margin-top:14px;font-size:11px;color:#a4886a;line-height:1.7">' +
+    '曲目都是用 WebAudio 现场合成的，不额外下载音频文件。锁一首之后就固定播它，' +
+    '开宴席时仍会自动切到宴席曲。</p>';
+  openSheet('声音', '每过一卷解锁一首，解锁后可以自己锁住', h);
+  if(keepScroll) els.sheet.scrollTop = keepScroll;   /* 换歌后停原处，别弹回顶部 */
 }
 
 /* ===================== 名册 ===================== */
@@ -5332,6 +5392,23 @@ function handleAct(el){
   const act = el.dataset.act;
   if(act && act !== 'tap') sfx('tap');
   if(act === 'close'){ if(sheetLock) return; closeSheet(); return; }
+  if(act === 'mute'){
+    const sc = els.sheet.scrollTop;
+    S.mute = !S.mute; save(); auApplyMute();
+    const mb = document.getElementById('muteBtn');
+    if(mb){ mb.textContent = S.mute ? '静' : '音'; mb.classList.toggle('off', !!S.mute); }
+    if(!S.mute) auStart();
+    pageSound(sc); return;
+  }
+  if(act === 'bgm'){
+    const k = el.dataset.k || '';
+    if(k && !bgmUnlocked(k)) return;
+    const sc = els.sheet.scrollTop;
+    S.bgm = k; save();
+    AU.curKey = null;            /* 强制下一拍立刻换曲 */
+    auTheme();
+    pageSound(sc); return;
+  }
   if(act === 'ranktab'){ rankTab = el.dataset.tab === 'local' ? 'local' : 'global'; nicking = false; meEdit = false; meDraft = null; pageRank(); return; }
   if(act === 'ranksort'){ rankSort = el.dataset.sort === 'collect' ? 'collect' : 'best'; pageRank(); return; }
   if(act === 'meedit'){ meDraftInit(); meEdit = true; meScroll = 0; pageRank(); return; }
