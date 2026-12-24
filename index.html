@@ -31,6 +31,27 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;
   background:rgba(255,251,242,.80);border:2px solid #eddabb;border-radius:20px;
   padding:8px 14px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+/* 360/375 这种窄屏：标题被右侧数据块挤成三行，收紧整条顶栏 */
+@media (max-width:412px){
+  .topbar{padding:6px 9px;gap:6px;border-radius:16px}
+  .brand{gap:6px}
+  .brand h1{font-size:16px;letter-spacing:1px}
+  .brand p{display:none}
+  .hud{gap:5px}
+  .chip{min-width:42px;padding:2px 6px;border-radius:10px}
+  .chip b{font-size:13px}
+  .giftbtn{width:24px;height:24px;font-size:12px}
+}
+/* 320（iPhone SE 一代 / 老安卓）再挤 50px，否则底部导航会压住上货按钮 */
+@media (max-width:339px){
+  .app{padding:6px 8px calc(66px + env(safe-area-inset-bottom))}
+  .stage{gap:7px}
+  .crew{gap:4px}
+  .bubble{min-height:38px;padding:3px 5px;font-size:10px;border-radius:12px;gap:4px}
+  .ctlbar{height:46px}
+  .boardwrap{padding:8px;border-radius:18px}
+  .cell{border-radius:12px}
+}
 .brand{display:flex;align-items:center;gap:9px;min-width:0}
 .seal{width:38px;height:38px;flex:0 0 auto;border-radius:12px;display:flex;align-items:center;justify-content:center;
   font-family:"Noto Serif SC",serif;font-weight:900;font-size:20px;color:#fff8ee;
@@ -89,6 +110,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .cstory{margin-top:6px;font-size:11.5px;line-height:1.65;color:#7d6650;background:rgba(255,248,236,.75);border-radius:8px;padding:7px 9px}
 .cstory.off{color:#b9a891;background:rgba(246,238,226,.7);letter-spacing:.5px}
 .crewcat.leave{animation:catLeave .7s forwards}
+.crewcat.leave.gone{animation:none;opacity:0;transform:translateY(26px) scale(.82);pointer-events:none}
 .crewcat.enter{animation:catEnter .5s}
 @keyframes catLeave{to{opacity:0;transform:translateY(26px) scale(.82)}}
 @keyframes catEnter{from{opacity:0;transform:translateY(26px) scale(.82)}to{opacity:1;transform:none}}
@@ -205,7 +227,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .bubble.done::after{background:#ffeae2;border-color:#eaa891}
 .bubble.done .hearts{font-size:17px;letter-spacing:3px}
 .crewcat.hot .bubble{border-color:#f0b04a;box-shadow:0 0 0 3px rgba(240,176,74,.5);transform:translateY(-2px)}
-.crewcat.bump .catbody img{animation:bump .4s ease}
+.crewcat.bump .crewcat.enter .catbody img{animation:bump .4s ease}
 @keyframes bump{0%,100%{transform:translateY(0)}40%{transform:translateY(-6px) scale(1.05)}}
 .catbody{position:relative;width:100%;display:flex;justify-content:center}
 .catbody img{height:112px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 5px 5px rgba(120,80,40,.20))}
@@ -1166,7 +1188,7 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-24.3';
+const BUILD = '2026-12-24.4';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -2594,31 +2616,73 @@ function clickDog(){
   toast('把不想要的货拖到旺财身上，它一口吃掉一件');
 }
 
+/* 猫栏重绘的三条规矩（原来每次都 innerHTML='' 整桌重建，猫会闪）：
+   1. 节点复用，按 slot 对齐子节点，不整体清空；
+   2. .catbody 里的立绘只在换猫/换装时替换，气泡和名字单独更新 —— 合成、交付、结算重绘都不再重新解码猫图；
+   3. 离场淡出（.catbody→catLeave）只播一次，760ms 后记入 _leftGone，之后重建直接给终态，不会“消失的猫又浮现”。 */
+const _leftGone = {};
+
 function renderCrew(){
-  els.crew.innerHTML = '';
   const slots = slotsOf();
+  const box = els.crew;
+  while(box.children.length > slots.length) box.removeChild(box.lastElementChild);
+  while(box.children.length < slots.length){
+    const nd = document.createElement('div');
+    nd.className = 'crewcat';
+    box.appendChild(nd);
+  }
   slots.forEach((sl, pos)=>{
     const ci = sl.ci;
     const cat = CATS[ci] || CATS[0];
     const sk = skinOf(ci);
     const o = sl.order;
     const done = !o;
-    const d = document.createElement('div');
-    d.className = 'crewcat' + ((!sl.order && (sl.need || 0) > 0 && !S.feast) ? ' leave' : '');
-    d.dataset.slot = pos;
-
     const need = sl.need || 0;
     const isFire = volOf(S.level) === 3 && !S.feast;
     const fireLeft = isFire && o ? (sl.ttl == null ? fireTtl(o.t) : sl.ttl) : 0;
     const dual = !done && !!o.c2;
     const canServe = !done && S.board.some(x => x && ((x.c === o.c && x.t === o.t) || (o.c2 && x.c === o.c2 && x.t === o.t2)));
-    let bubble = '<div class="bubble' + (done ? ' done' : '') + (canServe ? ' serve' : '') + '">';
-    if(done){
-      bubble += '<div class="hearts">' + '❤'.repeat(need) + '</div>';
+    const leave = done && need > 0 && !S.feast;
+    const d = box.children[pos];
+    d.dataset.slot = pos;
+
+    /* 视觉指纹：气泡文字、红心、限时、能不能上菜都算在内，没变就连 DOM 都不碰 */
+    const sig = [ci, sk ? sk.id : '-', done ? 1 : 0, need, sl.got || 0, sl.gotA ? 1 : 0, sl.gotB ? 1 : 0,
+      canServe ? 1 : 0, isFire ? Math.ceil(fireLeft) : -1, leave ? 1 : 0, S.feast ? 1 : 0,
+      o ? [o.c, o.t, o.c2 || '', o.t2 || ''].join('/') : ''].join('|');
+    if(d.dataset.sig === sig) return;
+    d.dataset.sig = sig;
+
+    /* 骨架只搭一次 */
+    if(!d.dataset.built){
+      d.dataset.built = '1';
+      d.innerHTML = '<div class="bubble"></div><div class="catbody"></div><div class="cname"></div>';
+    }
+
+    let cls = 'crewcat';
+    if(leave){
+      cls += ' leave';
+      if(_leftGone[pos]) cls += ' gone';
+      else if(!d.dataset.leftT){ d.dataset.leftT = '1'; setTimeout(function(){ _leftGone[pos] = 1; }, 760); }
     } else {
-      const ch = CHAINS[chainOf(o.c)];
-      bubble += '<img class="bico' + (dual && sl.gotA ? ' done1' : '') + '" src="' + cartURL(o.c, o.t) + '" alt="" draggable="false">' +
-        (dual ? '<img class="bico bico2' + (sl.gotB ? ' done1' : '') + '" src="' + cartURL(o.c2, o.t2) + '" alt="" draggable="false">' : '') +
+      delete _leftGone[pos];
+      d.dataset.leftT = '';
+    }
+    if(sl.fresh){
+      cls += ' enter'; sl.fresh = false;
+      setTimeout(function(){ d.classList.remove('enter'); }, 460);   /* 弹一次就摘掉，别让类留在身上 */
+    }
+    if(d.className !== cls) d.className = cls;
+
+    const bEl = d.children[0], cbEl = d.children[1], nEl = d.children[2];
+    const bCls = 'bubble' + (done ? ' done' : '') + (canServe ? ' serve' : '');
+    if(bEl.className !== bCls) bEl.className = bCls;
+    let inner = '';
+    if(done){
+      inner = '<div class="hearts">' + '❤'.repeat(need) + '</div>';
+    } else {
+      inner = '<img class="bico' + (dual && sl.gotA ? ' done1' : '') + '" src="' + cartURL(o.c, o.t) + '" alt="" draggable="false">' +
+        (dual ? '<img class="bico bico2' + (dual && sl.gotB ? ' done1' : '') + '" src="' + cartURL(o.c2, o.t2) + '" alt="" draggable="false">' : '') +
         '<div class="binfo"><b>' + (dual ? '双拼' : cname(o.c, o.t)) + '</b><span' + (canServe ? ' class="ok"' : '') + '>' +
           (canServe ? '可以上菜 ↑' : (dual ? ('还差 ' + (2 - (sl.got || 0)) + ' 道') : ('还要 ' + (need - (sl.got || 0)) + ' 件'))) + '</span>' +
           (dual ? '<i class="pairtip">' + cname(o.c, o.t) + ' + ' + cname(o.c2, o.t2) + '</i>' : '') +
@@ -2626,12 +2690,16 @@ function renderCrew(){
             (fireLeft > 0 ? ('⚡ ' + Math.ceil(fireLeft) + 's') : '火过了') + '</i>' : '') + '</div>' +
         '<div class="hearts">' + heartsHTML(sl.got || 0, need) + '</div>';
     }
-    bubble += '</div>';
+    bEl.innerHTML = inner;
 
-    d.innerHTML = bubble +
-      '<div class="catbody">' + skinImgTag(cat, sk) + '</div>' +
-      '<div class="cname">' + cat.name + (sk ? ' · ' + sk.name : '') + '</div>';
-    els.crew.appendChild(d);
+    /* 立绘只在换猫或换装时动，别的时候连 src 都不碰 */
+    const catKey = ci + '|' + (sk ? sk.id : '-');
+    if(cbEl.dataset.key !== catKey){
+      cbEl.dataset.key = catKey;
+      cbEl.innerHTML = skinImgTag(cat, sk);
+    }
+    const nameTxt = cat.name + (sk ? ' · ' + sk.name : '');
+    if(nEl.textContent !== nameTxt) nEl.textContent = nameTxt;
   });
 }
 
