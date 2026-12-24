@@ -1672,7 +1672,7 @@ function defaultState(){
     needed:3, done:0, timeLeft:0, timeTotal:0, started:false, ruined:false, pending:false,
     merges:0, playSec:0, claimed:0, dogCd:0, stockMiss:false,
     dog:false, dogEats:0, dogFull:false,
-    cat:0, cats:CATS.map(function(_, i){ return i < 3; }),
+    cat:0, cats:CATS.map(function(){ return true; }),
     team:[0,1,2], wear:{}, feast:null,
     owned:{}, furn:{}, room:{}, achv:{}, bbest:{}, seen:false, hist:[], pid:'', nick:'', nickSet:false, lbSkin:'', lbAch:'', mute:false,
     st:{ orders:0, merges:0, cleared:0, pulls:0, gotSSSR:false, gotHID:false,
@@ -1698,9 +1698,8 @@ function normalizeState(d){
   if(!Array.isArray(out.slots)) out.slots = [];
   if(!Array.isArray(out.hist)) out.hist = [];
   if(out.slots.length && !out.slots.every(x => x && typeof x.need === 'number')) out.slots = [];
-  if(!Array.isArray(out.cats) || out.cats.length !== CATS.length){
-    out.cats = CATS.map(function(_, i){ return i < 3 || !!out.cats[i]; });
-  }
+  // 上阵不设门槛：无论旧档怎么存，一律补齐成“全部已解锁”
+  out.cats = CATS.map(function(){ return true; });
   if(!out.owned || typeof out.owned !== 'object') out.owned = {};
   if(!out.furn || typeof out.furn !== 'object') out.furn = {};
   if(!out.room || typeof out.room !== 'object') out.room = {};
@@ -2070,8 +2069,8 @@ function levelSpec(L, cats){
   // 第 2 卷（鲁）：大件席 —— 订单往 3 级大件上压（tierPick 里 2 级并到 3 级），件数少一件
   if(volOf(L) === 2){ tMin = 3; tMax = 4; total = Math.max(3, total - 1); }
   if(volOf(L) === 4){ tMax = Math.min(3, tMax); }   // 第 4 卷（粤）双拼，等级压在 3 级以内
-  // 时长：底 30 秒 + 每张单按等级加权（1 级 3s / 2 级 4s / 3 级 6s / 4 级 9s），高等级单给的时间更多
-  const time = 30;
+  // 时长：45 秒起，每过 5 关 +5 秒（与“每 5 关 +1 件”同频）
+  const time = 45 + Math.floor((Math.max(1, L) - 1) / 5) * 5;
   return { total, time, tMin, tMax, timeLimit: time };
 }
 // 把 total 件平均分给几只猫，余数从第一只开始补
@@ -2214,9 +2213,7 @@ function newLevel(L){
   S.orderSpec = { tMin: spec.tMin, tMax: spec.tMax };
   S.done = 0;
   // 一单要交 need 件同样的菜（双拼一单两道），时间按件算
-  S.timeTotal = spec.time + slotsOf().reduce(function(a, sl){
-    return a + (sl.order ? orderTime(sl.order.t) * (sl.need || 1) * (sl.order.c2 ? 2 : 1) : 0);
-  }, 0) + (S.owed || 0) * 6 * (dualVol ? 2 : 1);   // 还没派出去的单按 3 级估
+  S.timeTotal = spec.time;      // 倒计时与总时长同源，界面显示的就是真实可用时间
   S.timeLeft = spec.time;
   S.started = false;
   S.ruined = false;
@@ -3682,8 +3679,8 @@ function bqClose(){
 }
 
 /* ===================== 结算 ===================== */
-// 猫的解锁关：前 3 只开局就有，后 3 只在一卷内陆续进池（轮换时会随机上不同的猫）
-const CAT_UNLOCK = [1, 1, 1, 6, 14, 24, 40, 55, 75];
+// 猫的上阵门槛（现在全为 1：开局即可上阵；个人经历仍要满足各自条件才解锁）
+const CAT_UNLOCK = [1, 1, 1, 1, 1, 1, 1, 1, 1];   // 上阵不设关卡门槛，九只猫开局全可上
 function checkUnlockCats(clearedLevel){
   const got = [];
   CAT_UNLOCK.forEach((lv, idx)=>{
@@ -3707,8 +3704,8 @@ function levelClear(){
   }
   const perfect = pct >= need && !S.ruined && !(vol === 3 && S.fireBurned);
   const per = 10;
-  const bonus = Math.round(S.done * per);
-  const timeCoin = Math.round(S.timeLeft);      // 每剩 1 秒 +1 金币，四舍五入
+  const bonus = Math.round(S.done * per);        // 每交货 1 件 = 10 金币
+  const timeCoin = 0;                            // 剩余时间不再直接换币，只作为完美判定
   const cb = coinBonus();
   let extra = 0;
   if(perfect){ extra = vol === 6 ? 12 : 5; S.perfect++; }   // 浙卷完美奖励翻倍
@@ -3735,7 +3732,7 @@ function levelClear(){
   html += '<div class="res2art"><div class="res2glow"></div><img class="res2cat" src="' + IMG[(CATS[ci] || CATS[0]).img] + '" alt="" draggable="false"></div>';
   html += '<div class="res2meta">第 ' + S.level + ' 关 · 用时 ' + Math.max(0, S.timeTotal - S.timeLeft).toFixed(1) + ' 秒' + (S.ruined ? ' · 被偷吃过' : '') + '</div>';
   html += '<div class="res2pile"><span class="coin"></span>本关进账<b>+' + (base + addBonus) + '</b></div>';
-  html += '<div class="res2detail">交货 ' + S.done + '×' + per + '=' + bonus + ' · 完美+' + extra + ' · 剩余 ' + Math.round(S.timeLeft) + 's=+' + timeCoin +
+  html += '<div class="res2detail">交货 ' + S.done + '×' + per + '=' + bonus + ' · 完美+' + extra + ' · 剩余 ' + Math.round(S.timeLeft) + 's' +
     (fireCoin > 0 ? ' · 抢火+' + fireCoin : '') + (fireLateCoin > 0 ? ' · 过火-' + fireLateCoin : '') + (cb.total > 0 ? ' · 收藏+' + cb.total + '%' : '') + (pay > 0 ? ' · 卷次+' + pay + '%' : (vol === 7 ? ' · 辣手+' + 10 + '%' : '')) + '</div>';
   html += '<div class="res2detail2">余额 ' + S.coins + ' 枚 · 可抽 ' + Math.floor(S.coins / PULL_COST) + ' 次' + (newCats.length ? ' · 新伙伴 ' + newCats.join('、') : '') + '</div>';
   html += '<div class="btnrow res2btn">';
@@ -3840,7 +3837,7 @@ function pageRoster(){
       }
 
       if(!unlocked){
-        h += '<div style="margin-top:7px"><span class="unlocknote">第 ' + (CAT_UNLOCK[idx] || 1) + ' 关后可上阵</span></div>';
+        h += '<div style="margin-top:7px"><span class="unlocknote">待解锁</span></div>';
       } else {
         h += '<div style="margin-top:7px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">';
         h += '<button class="btn ' + (on ? 'ghostbtn' : '') + '" data-act="team" data-cat="' + idx +
@@ -4871,7 +4868,7 @@ function pageHelp(){
   h += '<li><b>换位</b>：拖到空格是移动；拖到不同的货品上是交换位置。</li>';
   h += '<li><b>计时</b>：第一次动手才开始倒数；打开名册、玩法、抽卡、在线奖励都会暂停。</li>';
   h += '<li><b>本关要交几件</b>：第 1 关 3 件，每过 5 关 +1 件，不封顶。每只猫最多接 3 单，交满了它就走，新猫（可能是同一个品种）顶上接着接；来多少件都能排完。</li>';
-  h += '<li><b>关卡时间</b>：45 秒起，每多一件 +5 秒。件数越多，每件能用的时间越少，菜品等级会自动往下压——一件不到 8 秒只出 2 级，不到 5.5 秒只出 1 级，靠手速堆量。</li>';
+  h += '<li><b>关卡时间</b>：第 1 关 45 秒，每过 5 关同时 +1 件订单、+5 秒，一直累加不回退。菜品等级按关卡段位固定给，不会因为时间紧就自动降档。</li>';
   h += '<li><b>完美</b>：交完时剩余时间还在三成以上、且没被老鼠偷吃过，就是完美，多拿 5 金币。</li>';
   h += '<li><b>关卡节奏</b>：件数只增不减，开新卷也不回退。菜品等级 1-10 关是 1-2 级，11-20 关 2-3 级，21-30 关 2-4 级（2/3 为主），31 关往后按「每件可用秒数」自动降档，每卷开卷前 5 关缓一档。</li>';
   h += '<li><b>每一卷有自己的规矩</b>：第 2 卷鲁菜是大件席（四成订单点 3 级大件，件数少 1 件、单价 +15%）；第 3 卷川菜是急火单（每张单自带火光窗口，1 级 20 秒、4 级 50 秒，窗口内交货结算每单 +5；过火不换单，但这关拿不到完美，而且每超 1 秒扣 1 金币）；第 4 卷粤菜是双拼（一单要两道不同的菜各一件，两道上齐才算交单，等级压在 3 级以内）；第 5 卷闽菜是汤水（汤料出得更多，一半订单是汤）；第 6 卷浙菜是精细（完美门槛抬到 55%，完美奖励 +12）；第 7 卷湘菜是辣手（鼠客出现概率 ×1.5，这一卷金币 +10%）；第 8 卷徽菜是重器（开场上 3 件大器压住随机 3 格，每交齐一单挪开一件，最多解到全开）。</li>';
