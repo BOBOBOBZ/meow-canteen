@@ -335,6 +335,16 @@ body.fuse .board{gap:4px}
 body.fuse .boardwrap{padding:5px}
 body.fuse .stage{gap:6px}
 
+.chaplist{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.chaprow{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;cursor:pointer;
+  font-family:inherit;border:2px solid #e6cb9b;border-radius:14px;padding:9px 12px;
+  background:linear-gradient(180deg,#fffaf0,#fbeaca);color:#6d4326;transition:.15s}
+.chaprow b{font-family:"Noto Serif SC",serif;font-size:13.5px;letter-spacing:1px}
+.chaprow span{font-size:11px;color:#a28156}
+.chaprow:hover{border-color:#d8b57c;transform:translateY(-1px)}
+.chaprow.off{opacity:.55;cursor:not-allowed;background:linear-gradient(180deg,#f7f1e4,#eee4d2)}
+.chaprow.off span{color:#9d9282}
+
 /* ===== 素材预载 ===== */
 #bootArt{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 50% 38%,#fdf4e2,#f1ddbf);transition:opacity .4s ease}
@@ -2060,8 +2070,8 @@ function volPay(L){
 function levelSpec(L, cats){
   const n = Math.max(1, Math.min(3, cats || 3));
   const seg = ((Math.max(1, L) - 1) % SEC_LV) + 1;   // 卷内第几关，只给"卷规则"用
-  // 订单件数：全局累计，第 1 关 3 件，每过 5 关 +1 件，不封顶；开新卷不回退
-  let total = 3 + Math.floor((Math.max(1, L) - 1) / 5);
+  // 订单件数：全局累计，第 1 关 3 件，每过 5 关 +1 件，50 件封顶；开新卷不回退
+  let total = Math.min(50, 3 + Math.floor((Math.max(1, L) - 1) / 5));
   // 菜品等级区间只作展示/兜底，实际抽等级走 tierPick() 的权重表
   let tMin = 1, tMax = 2;
   if(total >= 5){ tMin = 2; tMax = 3; }
@@ -3100,10 +3110,10 @@ const PRO = [
 let proIdx = 0;
 let proSeq = PRO, proAfter = null;
 
-function proOpen(){
+function proOpen(after){
   let el = document.getElementById('pro');
   if(!el){ el = document.createElement('div'); el.id = 'pro'; document.body.appendChild(el); }
-  proIdx = 0; proSeq = PRO; proAfter = null;
+  proIdx = 0; proSeq = PRO; proAfter = after || null;
   el.classList.add('on');
   proPaint();
 }
@@ -3302,6 +3312,39 @@ function chapOpen(i, after){
   proIdx = 0; proSeq = chapScenes(CHAPS[i] || CHAPS[0]); proAfter = after || null;
   el.classList.add('on');
   proPaint();
+}
+
+/* 过场回放：只放已经解锁过的；没到的章节仍锁着 */
+function chapReplaySheet(){
+  const best = S.best || 0;
+  let rows = '';
+  const item = function(i, name, sub, unlocked){
+    return '<button class="chaprow' + (unlocked ? '' : ' off') + '"' +
+      (unlocked ? ' data-act="chapplay" data-i="' + i + '"' : ' disabled') + '>' +
+      '<b>' + name + '</b><span>' + sub + '</span></button>';
+  };
+  rows += item(-1, '序幕 · 镇尾小食堂', S.seen ? '已看过 · 点开重看' : '还没看过', !!S.seen);
+  CHAPS.forEach(function(c, i){
+    const need = 30 * (i + 1);
+    rows += item(i, c.title, best >= need ? '已解锁 · 点开重看' : ('通关第 ' + need + ' 关后解锁'), best >= need);
+  });
+  rows += item(-2, '尾声 · 师傅验收', best >= 300 ? '已解锁 · 点开重看' : '通关第 300 关后解锁', best >= 300);
+  openSheet('过场回放', '看过的都能再放一遍', '<div class="chaplist">' + rows + '</div>');
+}
+function replaySeq(seq){
+  let el = document.getElementById('pro');
+  if(!el){ el = document.createElement('div'); el.id = 'pro'; document.body.appendChild(el); }
+  proIdx = 0; proSeq = seq;
+  proAfter = function(){ openPage('help'); };
+  el.classList.add('on');
+  proPaint();
+}
+function chapPlay(i){
+  closeSheet();
+  if(i === -1){ proOpen(function(){ openPage('help'); }); return; }
+  if(i === -2){ replaySeq(FINALE); return; }
+  const idx = Math.max(0, Math.min(CHAPS.length - 1, i | 0));
+  chapOpen(idx, function(){ openPage('help'); });
 }
 
 /* ===================== 结尾 · 师傅验收 ===================== */
@@ -4867,15 +4910,15 @@ function pageHelp(){
   h += '<li><b>旺财</b>：棋盘下面那只小土狗。通到第 15 关后就能收养——200 金币，不涨价。收养后把不想要的货拖到它身上就吃掉一件，帮你腾格子。开局 40 秒才开饭，吃完一口歇 15 秒，一关最多吃三口——吃完第三口就翻肚皮，这关不再吃了。</li>';
   h += '<li><b>换位</b>：拖到空格是移动；拖到不同的货品上是交换位置。</li>';
   h += '<li><b>计时</b>：第一次动手才开始倒数；打开名册、玩法、抽卡、在线奖励都会暂停。</li>';
-  h += '<li><b>本关要交几件</b>：第 1 关 3 件，每过 5 关 +1 件，不封顶。每只猫最多接 3 单，交满了它就走，新猫（可能是同一个品种）顶上接着接；来多少件都能排完。</li>';
+  h += '<li><b>本关要交几件</b>：第 1 关 3 件，每过 5 关 +1 件，<b>50 件封顶</b>。每只猫最多接 3 单，交满了它就走，新猫（可能是同一个品种）顶上接着接。</li>';
   h += '<li><b>关卡时间</b>：第 1 关 45 秒，每过 5 关同时 +1 件订单、+5 秒，一直累加不回退。菜品等级按关卡段位固定给，不会因为时间紧就自动降档。</li>';
   h += '<li><b>完美</b>：交完时剩余时间还在三成以上、且没被老鼠偷吃过，就是完美，多拿 5 金币。</li>';
-  h += '<li><b>关卡节奏</b>：件数只增不减，开新卷也不回退。菜品等级 1-10 关是 1-2 级，11-20 关 2-3 级，21-30 关 2-4 级（2/3 为主），31 关往后按「每件可用秒数」自动降档，每卷开卷前 5 关缓一档。</li>';
+  h += '<li><b>关卡节奏</b>：件数只增不减、50 件封顶，开新卷也不回退。菜品等级 1-5 关 1-2 级，6-10 关 2-3 级，11-20 关 2-4 级（2/3 为主 4 级为辅），21-30 关 3 级为主 2/4 级为辅，每卷开卷前 5 关缓回 2-4 级（2/3 为主），31 关往后 3/4 级为主、2 级为辅。等级按段位固定给，不随手速降档。</li>';
   h += '<li><b>每一卷有自己的规矩</b>：第 2 卷鲁菜是大件席（四成订单点 3 级大件，件数少 1 件、单价 +15%）；第 3 卷川菜是急火单（每张单自带火光窗口，1 级 20 秒、4 级 50 秒，窗口内交货结算每单 +5；过火不换单，但这关拿不到完美，而且每超 1 秒扣 1 金币）；第 4 卷粤菜是双拼（一单要两道不同的菜各一件，两道上齐才算交单，等级压在 3 级以内）；第 5 卷闽菜是汤水（汤料出得更多，一半订单是汤）；第 6 卷浙菜是精细（完美门槛抬到 55%，完美奖励 +12）；第 7 卷湘菜是辣手（鼠客出现概率 ×1.5，这一卷金币 +10%）；第 8 卷徽菜是重器（开场上 3 件大器压住随机 3 格，每交齐一单挪开一件，最多解到全开）。</li>';
   h += '<li><b>没有步数限制</b>，也没有洗牌；手慢了只会超时，不会卡死。</li>';
   h += '<li><b>老鼠</b>：监工鼠限时内凑够 3 次合成会补 10 秒；馋嘴鼠会吃掉相邻货品，被吃过的这关不算完美，它连着两趟没吃到会自己走。</li>';
   h += '<li><b>金币</b>：交货不给金币，按结算时的交货件数 ×10 结算，完美再 +5；另外在线每 2 分钟能领 10 金币，成就也有奖励。100 金币抽一张猫咪卡面。</li>';
-  h += '<li><b>解锁</b>：名册里的猫一开始都看得到；三花、奶牛、狸花第 6 / 14 / 24 关才肯来上工，它们各自的来历要等你做出成绩才肯说。</li>';
+  h += '<li><b>名册</b>：九只猫开局就能上阵，随时换人；它们各自的来历要等你做出成绩才肯讲。</li>';
   h += '<li><b>服装</b>：抽卡抽到的卡面在名册里点一下就能穿上，名册和主界面会立刻换装。</li>';
   h += '<li><b>系列</b>：皮肤分春 / 夏 / 秋 / 冬（正好铺满二十四节气）、日月、四时六个系列，一个系列集齐就永久加金币收益；同一张卡面抽到 2 / 4 / 6 / 10 张依次是铜、银、金、钻框，每张钻框再 +2%（最多 +10%）。</li>';
   h += '<li><b>宴会</b>：每卷末（第 30 桌）送来一张赴宴帖。点开先看帖，再花 60 秒给三只猫选装（可以点系列筛着挑），选完按衣装分、同系列、应景算出服装加成（最高 +60%）；旗手鼠把门，穿得体面才进得去。</li>';
@@ -4888,7 +4931,7 @@ function pageHelp(){
   h += '<li>交货本身不给金币，金币在关卡结算时按交货件数发。</li>';
   h += '</ul>';
   h += '<div class="btnrow"><button class="btn ghostbtn" data-act="feasttrial">试玩一场宴会</button>' +
-       '<button class="btn ghostbtn" data-act="proshow">重看序章</button>' +
+       '<button class="btn ghostbtn" data-act="chapreplay">过场回放</button>' +
        '<button class="btn ghostbtn" data-act="feedback">意见反馈</button></div>';
   openSheet('怎么玩', '一桌一桌，猫猫们都在等你', h);
 }
@@ -4952,6 +4995,8 @@ function handleAct(el){
     return;
   }
   if(act === 'lbrefresh'){ lbLoadList(); toast('正在刷新'); return; }
+  if(act === 'chapreplay'){ chapReplaySheet(); return; }
+  if(act === 'chapplay'){ chapPlay(+el.dataset.i); return; }
   if(act === 'next'){ closeSheet(); newLevel(S.level + 1); toast('第 ' + S.level + ' 关开始'); return; }
   if(act === 'retry'){ closeSheet(); newLevel(S.level); toast('重开第 ' + S.level + ' 关'); return; }
   if(act === 'roster'){ openPage('roster'); return; }
