@@ -525,6 +525,8 @@ body.fuse .stage{gap:6px}
   padding:0 5px;border-radius:999px;background:linear-gradient(180deg,#ffe6c8,#ffd28f);
   box-shadow:0 1px 4px rgba(160,100,40,.35);pointer-events:none}
 .fstrk b{font-size:10px;letter-spacing:.3px;color:#a8551f;white-space:nowrap}
+.fstrk.pf b{color:#d9501c}
+.fstrk.nm b{color:#c4761c}
 .fstrk.flash{animation:streakFlash .9s ease-out forwards}
 @keyframes streakFlash{0%{transform:scale(1.12);opacity:1}35%{transform:scale(1);opacity:1}
   100%{transform:scale(.86);opacity:0}}
@@ -536,9 +538,22 @@ body.fuse .stage{gap:6px}
 .res2rows .rrow span{opacity:.85}
 .res2rows .rrow b{color:#8a5a2c;font-size:12.5px}
 .res2rows .rrow.dimrow b{color:#a99a88;font-weight:500}
-.res2rows .rrow.streak{flex-wrap:wrap}
+.res2rows .rrow.streak{flex-wrap:wrap;row-gap:3px}
 .res2rows .rrow.streak i.hi{flex:1 1 100%;font-style:normal;font-size:10px;color:#b3a08b;letter-spacing:.3px;
   text-align:left;line-height:1.25;margin-top:-1px}
+/* 连胜三档：常显。亮=已达到、灰=未达成；完美走彩色火焰，普通走橙色火焰 */
+.res2rows .rrow.streak .chips{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:3px 5px;align-items:center}
+.res2rows .rrow.streak .chips em{font-style:normal;white-space:nowrap;font-size:10px;line-height:1.7;
+  padding:0 6px;border-radius:999px;border:1px solid rgba(224,205,175,.75);background:rgba(255,252,244,.7);
+  color:#b6a794;letter-spacing:0}
+.res2rows .rrow.streak .chips em.on{background:rgba(255,240,214,.95);border-color:rgba(230,178,106,.7);font-weight:600}
+.res2rows .rrow.streak .chips em.on.pf{color:#c8321a;background:rgba(255,236,228,.95);border-color:rgba(226,140,116,.8)}
+.res2rows .rrow.streak .chips em.on.nm{color:#bf8414;background:rgba(255,244,218,.95);border-color:rgba(226,190,120,.85)}
+.res2rows .rrow.streak .chips em.cur.pf{background:rgba(255,224,212,1)}
+.res2rows .rrow.streak .chips em.cur.nm{background:rgba(255,236,196,1)}
+.res2rows .rrow.streak .chips em.cur{background:rgba(255,231,190,1);border-color:rgba(224,158,74,.85)}
+.res2rows .rrow.streak .chips u{text-decoration:none;font-size:9px;font-weight:500;margin-left:4px;padding:0 4px;
+  border-radius:4px;background:rgba(201,98,44,.14);color:#a8571f}
 .res2rows .rrow.total{background:rgba(255,238,208,.9)}
 .res2rows .rrow.total b{color:#c9622c;font-size:14px}
 /* 矮屏（≤720 高）与窄屏（≤400 宽）：结算弹窗收紧，逐项仍拆开，按钮永远够得着 */
@@ -567,18 +582,24 @@ body.fuse .stage{gap:6px}
   .res2rows .rrow span{white-space:nowrap;flex:0 0 auto}
   .res2rows .rrow b{min-width:0;text-align:right}
   .res2rows .rrow.total{grid-column:1 / -1;border-top:1px solid rgba(224,205,175,.75)}
+  .res2rows .rrow.streak{grid-column:1 / -1;border-top:1px dashed rgba(224,205,175,.55)}   /* 三档要整行宽 */
+  .res2rows .rrow.streak .chips em{font-size:9.5px}
 }
 /* 320 档：结算弹窗收紧，逐项拆开后仍要一屏放得下（不靠滚动） */
 @media (max-width:360px){
   .res2title{font-size:21px;letter-spacing:4px}
   .res2stars{font-size:16px;letter-spacing:3px}
-  .res2art{height:92px} .res2art.small{height:84px}
-  .res2cat{height:92px} .res2art.small .res2cat{height:84px}
+  .res2art{height:84px} .res2art.small{height:78px}
+  .res2cat{height:84px} .res2art.small .res2cat{height:78px}
   .res2rows{margin:4px 2px 2px;display:block}      /* 320 档回到单列，别把「交货」标签挤成省略号 */
   .res2rows .rrow{padding:2px 8px;font-size:10.5px}
   .res2rows .rrow b{font-size:11px}
   .res2rows .rrow.total{border-top:1px solid rgba(224,205,175,.75)}
   .res2rows .rrow.total b{font-size:13px}
+  .res2rows .rrow.streak .chips{gap:2px 4px}
+  .res2rows .rrow.streak .chips em{font-size:9px;padding:0 4px}     /* 320：三档挤进一行 */
+  .res2rows .rrow.streak i.hi{display:none}                        /* 320：三档已经写明进度，「再连」那行省掉 */
+  .res2pile{padding:5px 8px}
 }
 .res2foot span{cursor:pointer;border-bottom:1px dashed #dcc09a;padding-bottom:1px}
 .sheet h2:empty,.sheet .sub:empty{display:none}
@@ -1427,7 +1448,7 @@ body.fuse .stage{gap:6px}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-25.18';
+const BUILD = '2026-12-25.19';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -1608,12 +1629,15 @@ const COIN_RULE = {
   timePct: 0.30,         /* 剩余时长占总时长 ≥ 30% 才给这 5 枚（浙卷完美门槛 55% 另算） */
   collectTop: 10,        /* 收藏加成上限：一关最多 +10 */
   collectK: 10,          /* 收藏加成 = 图鉴收集度 × 10，向下取整 */
-  streakTiers: [         /* 连胜档位：累进不叠加，≥10 关封顶 +20 */
-    { n: 10, coin: 20 },
-    { n: 5,  coin: 10 },
-    { n: 3,  coin: 5  }
+  streakTiers: [         /* 连胜三档（升序）：累进不叠加、10 关封顶。pf=完美连胜价，nm=普通连胜价 */
+    { n: 3,  pf: 5,  nm: 2  },
+    { n: 5,  pf: 10, nm: 5  },
+    { n: 10, pf: 20, nm: 10 }
   ],
-  streakKeep: true       /* true = 连胜写进存档 S.perfectStreak，断线/重开不清零，只有"没打出完美"才清零 */
+  /* 实发口径：'track' = 完美关走完美价、普通关走普通价（降档后必须重新打满才回到完美价，默认）；
+     'max' = 两条轨各算各的取高（完美关再低也不会低于普通价）。只影响"降档恢复期"，其余完全相同 */
+  streakMode: 'track',
+  streakKeep: true       /* true = 两条连胜（perfectStreak / normalStreak）都写进存档，断线、重开都不清 */
 };
 /* 菜品图鉴口径：8 系 × 6 链 × 4 级 = 192 道。
    开卷即解锁该系 1-2 级；本卷打到第 5 桌解锁 3 级；打到第 11 桌解锁 4 级。 */
@@ -1629,17 +1653,25 @@ function dishStat(){
   return { got: got, all: all, ratio: all ? got / all : 0 };
 }
 function collectCoin(){ return Math.min(COIN_RULE.collectTop, Math.floor(dishStat().ratio * COIN_RULE.collectK)); }
-function streakCoin(n){
-  for(let i = 0; i < COIN_RULE.streakTiers.length; i++) if(n >= COIN_RULE.streakTiers[i].n) return COIN_RULE.streakTiers[i].coin;
-  return 0;
+function streakCoin(n){                              /* 完美连胜价：3/5/10 → 5/10/20 */
+  let c = 0; COIN_RULE.streakTiers.forEach(function(t){ if(n >= t.n) c = t.pf; });
+  return c;
+}
+function normalCoin(n){                              /* 普通连胜价：3/5/10 → 2/5/10 */
+  let c = 0; COIN_RULE.streakTiers.forEach(function(t){ if(n >= t.n) c = t.nm; });
+  return c;
+}
+function streakTopTier(n){                           /* 已拿到的最高门槛（没到 3 关返回 0） */
+  let hit = 0; COIN_RULE.streakTiers.forEach(function(t){ if(n >= t.n) hit = Math.max(hit, t.n); });
+  return hit;
 }
 function streakNeed(n){                              /* 还差几关到下一档（弹窗里显示「连胜 n/3」用） */
   const t = COIN_RULE.streakTiers.slice().sort(function(a, b){ return a.n - b.n; });
   for(let i = 0; i < t.length; i++) if(n < t[i].n) return t[i].n;
   return t[t.length - 1].n;
 }
-function streakNextTier(n){                          /* 下一档（n 与 coin），封顶了返回 null */
-  const t = COIN_RULE.streakTiers.slice().sort(function(a, b){ return a.n - b.n; });
+function streakNextTier(n){                          /* 下一档门槛对象，封顶了返回 null */
+  const t = COIN_RULE.streakTiers;
   for(let i = 0; i < t.length; i++) if(n < t[i].n) return t[i];
   return null;
 }
@@ -2398,7 +2430,7 @@ function migrateSave(d){
 function defaultState(){
   return {
     saveVer:SAVE_VER, pity:{ sr:0, sssr:0 }, revive:false,
-    level:1, best:1, coins:120, perfect:0, perfectStreak:0,
+    level:1, best:1, coins:120, perfect:0, perfectStreak:0, normalStreak:0,
     board:new Array(BCELLS).fill(null), spots:[], orders:[], slots:[],
     needed:3, done:0, timeLeft:0, timeTotal:0, started:false, ruined:false, pending:false,
     merges:0, playSec:0, claimed:0, dogCd:0, stockMiss:false,
@@ -2483,6 +2515,7 @@ function normalizeState(d){
   if(!Array.isArray(out.lockCells)) out.lockCells = [];
   out.coins = Math.max(0, Math.round(+out.coins || 0));
   out.perfectStreak = Math.max(0, Math.round(+out.perfectStreak || 0));   /* 连续完美关数：跨会话保留，只有"没打出完美"才清零 */
+  out.normalStreak = Math.max(0, Math.round(+out.normalStreak || 0));     /* 连续通关数：跨会话保留，只有"没通关（超时/退出）"才清零 */
   out.saveVer = Math.min(SAVE_VER, Math.max(1, Math.round(+out.saveVer || SAVE_VER)));
   if(!out.pity || typeof out.pity !== 'object') out.pity = { sr:0, sssr:0 };
   out.pity.sr   = Math.max(0, Math.round(+out.pity.sr   || 0));
@@ -3141,10 +3174,18 @@ function heartsHTML(got, need){
 let lastStreakShown = 0;        /* 页头连胜标：>=2 才出现，中断时闪一下再消失 */
 function renderStreak(){
   if(!els.hudStreakBox) return;
-  const st = S.perfectStreak || 0;
+  /* 两轨：完美连胜 ≥2 显示彩色火焰，否则普通连胜 ≥2 显示橙色火焰；谁值钱显示谁 */
+  const pf = S.perfectStreak || 0, nm = S.normalStreak || 0;
+  const cP = streakCoin(pf), cN = normalCoin(nm);
+  let st = 0, isPf = false;
+  if(pf >= 2 && cP >= cN){ st = pf; isPf = true; }
+  else if(nm >= 2){ st = nm; isPf = false; }
+  else if(pf >= 2){ st = pf; isPf = true; }
   if(st >= 2){
     els.hudStreakBox.style.display = '';
     els.hudStreakBox.classList.remove('flash');
+    els.hudStreakBox.classList.toggle('pf', isPf);
+    els.hudStreakBox.classList.toggle('nm', !isPf);
     els.hudStreak.textContent = '🔥×' + st;
   } else if(lastStreakShown >= 2 && els.hudStreakBox.style.display !== 'none'){
     /* 中断：先闪一下 ×0 再收起，不弹窗打扰 */
@@ -4680,10 +4721,20 @@ function levelClear(){
     slotsOf().forEach(sl=>{ if(sl.late){ S.fireLate = (S.fireLate || 0) + sl.late; sl.late = 0; } });
   }
   const perfect = pct >= need && !S.ruined && !(vol === 3 && S.fireBurned);
-  /* 连胜：完美 +1，本关不完美清零（计数进存档 perfectStreak，断线/重开都不清） */
+  /* 连胜双轨：完美连胜（不完美即清零）+ 普通连胜（通关就 +1，未通关才清零，在 levelFail 里清） */
   if(perfect){ S.perfect++; S.perfectStreak = Math.max(0, Math.round((S.perfectStreak || 0) + 1)); }
   else S.perfectStreak = 0;
-  const streak = S.perfectStreak || 0;
+  S.normalStreak = Math.max(0, Math.round((S.normalStreak || 0) + 1));
+  const streak  = S.perfectStreak || 0;                               /* 完美连胜数 */
+  const nstreak = S.normalStreak || 0;                                /* 普通连胜数 */
+  const cPf = streakCoin(streak), cNm = normalCoin(nstreak);
+  /* 实发走哪套价：track 模式看本关是否完美（完美→完美价，普通→普通价）；max 模式两边取高 */
+  const streakKind = COIN_RULE.streakMode === 'max'
+    ? ((cPf >= cNm && (cPf > 0 || perfect)) ? 'pf' : 'nm')
+    : (perfect ? 'pf' : 'nm');
+  const streakHi = COIN_RULE.streakMode === 'max'
+    ? Math.max(cPf, cNm)
+    : (perfect ? cPf : cNm);
   /* 逐项拆开算（顺序即弹窗里显示的顺序） */
   const ds = dishStat();
   const cBase    = COIN_RULE.base;                                   /* 基础 */
@@ -4691,7 +4742,7 @@ function levelClear(){
   const cPerfect = perfect ? (vol === 6 ? COIN_RULE.perfectZhe : COIN_RULE.perfect) : 0;
   const cTime    = pct >= COIN_RULE.timePct ? COIN_RULE.timeCoin : 0;
   const cCollect = collectCoin();                                    /* 收藏：收集度×10 取整，上限 10 */
-  const cStreak  = streakCoin(streak);                               /* 连胜：3/5/10 档，累进不叠加 */
+  const cStreak  = streakHi;                                         /* 连胜：两套价取高，累计不叠加（10 关就 +20 不是 5+10+20） */
   const fireCoin = vol === 3 ? (S.fireGot || 0) * 5 : 0;             /* 川卷：抢火每单 +5 */
   const fireLateCoin = vol === 3 ? Math.round(S.fireLate || 0) : 0;   /* 川卷：过火每秒 -1 */
   /* 卷章特例单独算成"差额"，这样弹窗里逐项相加一定等于合计，玩家不会觉得数字对不上 */
@@ -4728,10 +4779,33 @@ function levelClear(){
   html += '<div class="rrow' + (cPerfect ? '' : ' dimrow') + '"><span>完美通关</span><b>' + (cPerfect ? '+' + cPerfect : (perfect ? '+0' : '未达成')) + '</b></div>';
   html += '<div class="rrow' + (cTime ? '' : ' dimrow') + '"><span>剩余时长 ' + Math.round(pct * 100) + '%</span><b>' + (cTime ? '+' + cTime : '不足 ' + Math.round(COIN_RULE.timePct * 100) + '%') + '</b></div>';
   html += '<div class="rrow' + (cCollect ? '' : ' dimrow') + '"><span>收藏 ' + ds.got + '/' + ds.all + '</span><b>' + (cCollect ? '+' + cCollect : '+0') + '</b></div>';
-  if(streak >= 3){
-    const nx = streakNextTier(streak);
-    const hint = nx ? ('再连 ' + (nx.n - streak) + ' 关 +' + nx.coin) : '已达上限';
-    html += '<div class="rrow streak"><span>连胜 ' + streak + ' · 已得</span><b>+' + cStreak + '</b><i class="hi">' + hint + '</i></div>';
+  {
+    /* 连胜行：三档常显。亮=已达到（门槛/门槛 + 该档金额），灰=未达成（当前数/门槛）。
+       走完美价时用彩色火焰，走普通价时用橙色；当前已达成的最高档后面标「已得 +x」。 */
+    const tiers = COIN_RULE.streakTiers;
+    const isPf   = streakKind === 'pf';
+    const curN   = isPf ? streak : nstreak;
+    const hitN   = streakTopTier(curN);
+    let chips = '';
+    tiers.forEach(function(t){
+      const done = curN >= t.n;
+      const lit  = done && t.n === hitN;
+      const amt  = '+' + (isPf ? t.pf : t.nm);
+      chips += '<em class="fire ' + (done ? 'on' : 'off') + (isPf ? ' pf' : ' nm') + (lit ? ' cur' : '') + '">' +
+               '🔥 ' + (done ? t.n + '/' + t.n : curN + '/' + t.n) + ' ' + amt +
+               (lit ? '<u>已得' + amt + '</u>' : '') + '</em>';
+    });
+    /* 完美关但普通价更高时（降档恢复期），额外提示完美轨还差几关，避免玩家以为完美没进展 */
+    let hi = '';
+    if(isPf){
+      const nx = streakNextTier(curN);
+      hi = nx ? ('完美 ' + curN + '/' + nx.n + ' · 再 ' + (nx.n - curN) + ' 关 +' + nx.pf) : '已达上限';
+    }
+    else if(perfect){ const nx = streakNextTier(streak); if(nx) hi = '完美 ' + streak + '/' + nx.n + ' · 再 ' + (nx.n - streak) + ' 关 +' + nx.pf; }
+    else { const nx = streakNextTier(curN); hi = nx ? ('再连 ' + (nx.n - curN) + ' 关 +' + nx.nm) : '已达上限'; }
+    html += '<div class="rrow streak' + (cStreak ? '' : ' dimrow') + '"><span>连胜 · ' + (isPf ? '完美' : '普通') + ' ' + curN + '</span>' +
+            '<b>' + (cStreak ? '+' + cStreak : '+0') + '</b>' +
+            '<div class="chips">' + chips + '</div>' + (hi ? '<i class="hi">' + hi + '</i>' : '') + '</div>';
   }
   if(fireCoin > 0)     html += '<div class="rrow"><span>川卷抢火</span><b>+' + fireCoin + '</b></div>';
   if(fireLateCoin > 0) html += '<div class="rrow"><span>川卷过火</span><b>-' + fireLateCoin + '</b></div>';
@@ -4761,6 +4835,8 @@ function levelFail(){
   if(S.pending) return;
   S.started = false;
   S.pending = 'lose';
+  S.perfectStreak = 0;                  /* 没通关：完美连胜、普通连胜一起清 */
+  S.normalStreak  = 0;
   sfx('lose');
   if(S.endless){                        /* 无尽席面撑不住就退席，不留死档 */
     if(S.level > LAST_LV) S.st.endless = Math.max(S.st.endless || 0, S.level - LAST_LV - 1);
