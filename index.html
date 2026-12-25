@@ -358,7 +358,7 @@ body.fuse .bubble::after{width:9px;height:9px;bottom:-6px;border-width:0 2px 2px
 body.fuse .bubble .bico{width:23px;height:23px}
 body.fuse .bico2{width:20px!important;height:20px!important;margin-left:-4px}
 body.fuse .bubble .binfo b{font-size:11px}
-body.fuse .bubble .binfo span{font-size:8.5px}
+body.fuse .bubble .binfo span{font-size:8.5px;white-space:nowrap}   /* 不换行：气泡高度被订单文案撑高会让整块版式跳 */
 body.fuse .bubble.done{min-height:36px}
 body.fuse .ctlbar{height:44px;gap:6px}
 body.fuse .tnum,body.fuse .tord b{font-size:15px}
@@ -1286,7 +1286,7 @@ img.skf.sk-hid{animation:sfxHidGlow 3.2s ease-in-out infinite,sfxHidBody 5.8s ea
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-25.4';
+const BUILD = '2026-12-25.6';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -1519,7 +1519,7 @@ function setGrid(lv){
   const b = document.querySelector('.board');
   if(b) b.style.setProperty('--bcols', BCOLS);
   const w = document.querySelector('.boardwrap');
-  /* 宽度预算固定按 6×5 算：第 1 关的棋盘框就留出一整行的高度 */
+  /* 宽度预算按 6×5 算只用于给框一个上限，真实框高在 pinCells 里按实际行数钉 */
   if(w) w.style.setProperty('--bratio', '1.200');
   // 下一帧再量：newLevel 里棋盘重新渲染之后尺寸才准
   requestAnimationFrame(function(){ fitBoard(); });
@@ -1547,8 +1547,7 @@ function fitBoard(){
      只有当 .stage 已经被谁撑得比视口还宽时，才改用 vw-24 硬收，避免整页右移被裁。 */
   const blown = (stage.clientWidth || 0) > vw + 1;
   const cap = Math.round(Math.max(200, Math.min(740, blown ? vw - 24 : vw * 0.96)));
-  w.style.maxWidth = cap + 'px';
-  pinCells();
+  pinCells(cap);
   /* 兜底：万一还有谁把页面撑出横向滚动条，直接裁掉，不让整页右移 */
   const de = document.documentElement;
   if(de.scrollWidth > de.clientWidth + 1){
@@ -1556,38 +1555,43 @@ function fitBoard(){
     document.body.style.overflowX = 'clip';
   }
 }
-/* 格子尺寸全程一个值：
-   取"6×5=30 格版式在屏幕里装得下、且不纵向溢出"的最大边长，第 1 关（24 格）就用它，
-   同时把棋盘框的高度按 5 行钉死。这样 241 关起只是把空着的那一行填满，
-   页头/猫栏/计时条/棋盘顶边/格子尺寸都不会跳。窄屏保 44px 可点下限。 */
-function pinCells(){
+/* 格子尺寸全程一个值：取"屏幕装得下、且不纵向溢出"的最大边长，第 1 关（24 格）就用它。
+   棋盘框高度只跟实际行数走（6×4 关=4 行、6×5 关=5 行），底部不留预留空白带；
+   所以 241 关起只多出"一行"的纵向长度，页头/猫栏/棋盘顶边/格子尺寸都不跳。窄屏保 44px 可点下限。 */
+function pinCells(cap){
   const w = document.querySelector('.boardwrap');
   const b = document.querySelector('.board');
   if(!w || !b) return;
   const pad = parseFloat(getComputedStyle(w).paddingTop) || 5;      // 紧凑皮肤 5，窄屏 4
   const gap = parseFloat(getComputedStyle(b).columnGap) || 4;       // 紧凑皮肤 4，窄屏 3
-  const capW = (w.clientWidth || 0) - 2 * pad;                      // fitBoard 给的可用内宽
   const vh = window.innerHeight || 0;
   const floorC = vwMin() <= 340 ? 44 : 46;                          // 可点下限：窄屏必须保住 44
-  let c = Math.floor((capW - 5 * gap) / 6);
-  if(!(c > 0)) c = floorC;
-  c = Math.max(floorC, c);
-  /* 棋盘和边框都贴着"6 列 × c"走，列用 1fr 均分，格子边长就等于 c（不是取整近似） */
-  const apply = function(){
-    b.style.gridTemplateColumns = 'repeat(6,minmax(0,1fr))';
-    b.style.gridAutoRows = c + 'px';
-    b.style.width = (6 * c + 5 * gap) + 'px';
-    w.style.maxWidth = (6 * c + 5 * gap + 2 * pad) + 'px';
-    w.style.height = (5 * c + 4 * gap + 2 * pad) + 'px';
-    w.style.flex = '0 0 auto';
-  };
-  for(let i = 0; i < 48 && c > floorC; i++){
-    apply();
-    if(document.documentElement.scrollHeight <= vh + 1) break;
-    c -= 1;
+  const minW = 6 * floorC + 5 * gap + 2 * pad + 4;                  // 含左右边框
+  const cellNow = function(){ return (b.getBoundingClientRect().width - 5 * gap) / 6; };
+  /* 列用 1fr 均分铺满棋盘框；框高只跟"当前实际行数"走：
+     6×4 的 1–240 关框就是 4 行高，241 关起（6×5）才长到 5 行高，底部不留空白带。
+     格子尺寸由宽度决定、与行数无关，所以扩行那一关只是框往下长一行，格子不动。
+     宽度从 fitBoard 给的 cap 起，按"5 行都装得下"的标准（6px/轮）往回收，直到不纵向溢出；
+     这样 4 行和 5 行拿到的格子边长是同一个值。 */
+  const rows = Math.max(1, BROWS || 4);                              // 当前真实行数：4 或 5
+  const worstRows = 5;                                               // 宽度/溢出预算一律按最多的 5 行算，保证格子换来换去都是一个值
+  b.style.gridTemplateColumns = 'repeat(6,minmax(0,1fr))';
+  b.style.gridAutoRows = '';
+  b.style.width = '100%';
+  b.style.justifyContent = '';
+  w.style.flex = '0 0 auto';
+  const frameH = function(r){ return (r * cellNow() + (r - 1) * gap + 2 * pad); };
+  let W = cap;
+  w.style.maxWidth = W + 'px';
+  for(let i = 0; i < 40; i++){
+    w.style.height = frameH(worstRows) + 'px';                        // 先按 5 行占位试：5 行都不溢，4 行必然不溢
+    if(document.documentElement.scrollHeight <= vh || W <= minW) break;   /* 严格不溢出 */
+    W = Math.max(minW, W - 6);
+    w.style.maxWidth = W + 'px';
   }
-  apply();
-  window.PIN_CELL = c;
+  w.style.height = frameH(rows) + 'px';
+  w.style.flex = '0 0 auto';
+  window.PIN_CELL = Math.round(cellNow());
 }
 fitBoard.again = function(){ setTimeout(fitBoard, 60); };
 window.addEventListener('resize', fitBoard);
