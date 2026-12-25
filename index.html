@@ -1146,57 +1146,55 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 .dogsheet .btn{margin-top:4px;width:100%}
 
 /* ============ 稀有度光效 / 动效 ============ */
-/* SSSR：金边呼吸光，四档里唯一“会亮”的静态档 */
+/* SSSR：金边呼吸光。暗相近乎无光、亮相打出 16px 金色外扩，明暗差要肉眼可见 */
 @keyframes sfxGlow{
-  0%,100%{filter:drop-shadow(0 0 2px rgba(255,214,130,.55)) drop-shadow(0 4px 6px rgba(120,80,40,.20)) brightness(1)}
-  50%    {filter:drop-shadow(0 0 7px rgba(255,232,172,.95)) drop-shadow(0 4px 9px rgba(120,80,40,.22)) brightness(1.055)}
+  0%,100%{filter:drop-shadow(0 0 1px rgba(255,196,84,.35)) drop-shadow(0 0 3px rgba(255,176,48,.18)) drop-shadow(0 4px 6px rgba(120,80,40,.20)) brightness(.99)}
+  50%    {filter:drop-shadow(0 0 5px rgba(255,220,130,1)) drop-shadow(0 0 17px rgba(255,176,48,.78)) drop-shadow(0 4px 9px rgba(120,80,40,.22)) brightness(1.07)}
 }
-img.skf.sk-sssr{animation:sfxGlow 3.4s ease-in-out infinite}
+img.skf.sk-sssr{animation:sfxGlow 4.2s ease-in-out infinite}
 
-/* HID：色随系列的呼吸光 + 极轻浮动，像纱在飘 */
+/* HID：色随系列的呼吸光 + 极轻浮动、缩放与侧摆，像活着在轻轻喘 */
 @keyframes sfxHidGlow{
   0%,100%{filter:drop-shadow(0 0 3px var(--hidc,rgba(255,214,200,.72))) drop-shadow(0 4px 6px rgba(120,80,40,.18)) saturate(1)}
-  50%    {filter:drop-shadow(0 0 10px var(--hidc2,rgba(255,236,220,.98))) drop-shadow(0 4px 10px rgba(120,80,40,.2)) saturate(1.14)}
+  50%    {filter:drop-shadow(0 0 12px var(--hidc2,rgba(255,236,220,.98))) drop-shadow(0 4px 10px rgba(120,80,40,.2)) saturate(1.16)}
 }
-@keyframes sfxFloat{
-  0%,100%{transform:translateY(0) scale(1)}
-  50%    {transform:translateY(-2.5px) scale(1.012)}
+@keyframes sfxHidBody{
+  0%,100%{transform:translateY(0) scale(1) rotate(0deg)}
+  25%    {transform:translateY(-1.2px) scale(1.014) rotate(-.55deg)}
+  50%    {transform:translateY(-2.4px) scale(1.021) rotate(0deg)}
+  75%    {transform:translateY(-1.2px) scale(1.014) rotate(.55deg)}
 }
-img.skf.sk-hid{animation:sfxHidGlow 2.6s ease-in-out infinite,sfxFloat 4.4s ease-in-out infinite}
+img.skf.sk-hid{animation:sfxHidGlow 3.2s ease-in-out infinite,sfxHidBody 5.8s ease-in-out infinite}
 
 /* 特效层：铺在有 position:relative 的立绘容器里 */
 .fx{position:absolute;inset:0;pointer-events:none;z-index:1;border-radius:inherit;overflow:hidden}
-/* HID 光点飘落：六层大小不一的暖光点，像萤火与花瓣碎屑 */
+/* HID 樱花瓣飘落：画布大、瓣小、留白多，一层稀疏，两层错速斜落 */
 .fx-hid{
   background-image:
-    radial-gradient(circle,rgba(255,255,255,1) 0 2.4px,transparent 3.2px),
-    radial-gradient(circle,rgba(255,224,168,1) 0 3.2px,transparent 4.2px),
-    radial-gradient(circle,rgba(255,255,255,.95) 0 1.8px,transparent 2.6px),
-    radial-gradient(circle,rgba(255,206,150,.95) 0 2.8px,transparent 3.8px),
-    radial-gradient(circle,rgba(255,246,232,1) 0 2px,transparent 3px),
-    radial-gradient(circle,rgba(255,236,196,.9) 0 2.6px,transparent 3.4px);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cpath d='M22 26c3 0 5.2 2 5.2 4.6 0 1.4-.6 2.5-1.5 3.1 1 .3 2.7 1.5 2.7 3.3 0 2.5-2.7 4.8-6.4 4.8s-6.4-2.3-6.4-4.8c0-1.8 1.7-3 2.7-3.3-.9-.6-1.5-1.7-1.5-3.1 0-2.6 2.2-4.6 5.2-4.6z' fill='%23FFC2D4' fill-opacity='.92'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132'%3E%3Cpath d='M104 100c3.6 0 6.2 2.4 6.2 5.5 0 1.7-.7 3-1.8 3.7 1.2.3 3.2 1.8 3.2 4 0 3-3.2 5.7-7.6 5.7s-7.6-2.7-7.6-5.7c0-2.2 2-3.7 3.2-4-1.1-.7-1.8-2-1.8-3.7 0-3.1 2.6-5.5 6.2-5.5z' fill='%23FFFFFF' fill-opacity='.86'/%3E%3C/svg%3E");
   background-repeat:repeat;
-  background-size:46% 68%,37% 88%,58% 52%,31% 98%,66% 62%,42% 104%;
-  background-position:12% -30%,72% -62%,40% -18%,88% -88%,22% -108%,60% -44%;
-  animation:fxFall 5.4s linear infinite;
-  opacity:1;
-  filter:drop-shadow(0 0 3px rgba(255,226,180,.85));
+  background-size:82px 82px,118px 118px;
+  background-position:8% -30%,58% -66%;
+  animation:fxPetal 13s linear infinite;
+  opacity:.95;
 }
-@keyframes fxFall{
-  from{background-position:12% -30%,72% -62%,40% -18%,88% -88%,22% -108%,60% -44%}
-  to  {background-position:12% 130%,72% 162%,40% 118%,88% 188%,22% 208%,60% 144%}
+@keyframes fxPetal{
+  0%  {background-position:8% -30%,58% -66%}
+  50% {background-position:30% 52%,76% 88%}
+  100%{background-position:8% 134%,58% 242%}
 }
-/* SSSR 斜向扫光：overlay 叠在浅底和深色猫身上都能看出提亮 */
+/* SSSR 斜向扫光：更宽、更慢，约 7 秒扫一次 */
 .fx-sssr{
-  background:linear-gradient(104deg,transparent 38%,rgba(255,255,255,.55) 47%,rgba(255,248,214,.95) 50%,rgba(255,255,255,.55) 53%,transparent 62%);
+  background:linear-gradient(100deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.30) 34%,rgba(255,250,225,.70) 50%,rgba(255,255,255,.30) 66%,rgba(255,255,255,0) 80%);
   background-size:260% 100%;
   background-repeat:no-repeat;
-  animation:fxSweep 3.6s ease-in-out infinite;
-  mix-blend-mode:overlay;
+  animation:fxSweep 7s cubic-bezier(.42,0,.58,1) infinite;
+  mix-blend-mode:screen;
 }
 @keyframes fxSweep{
-  0%{background-position:165% 0}
-  46%,100%{background-position:-85% 0}
+  0%{background-position:168% 0}
+  100%{background-position:-88% 0}
 }
 
 </style>
@@ -1261,7 +1259,7 @@ img.skf.sk-hid{animation:sfxHidGlow 2.6s ease-in-out infinite,sfxFloat 4.4s ease
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-25.0';
+const BUILD = '2026-12-25.1';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -1705,6 +1703,22 @@ const CLOTH_KX = 1;      /* 衣服本身就是按猫体画的，横向不再放�
 /* 预载好的图片对象 + 合成结果缓存 */
 const preImg = {};
 const _compCache = {};
+/* 爪层顶置：衣服照常盖到腿上，再把“当前这只猫”的腿爪与尾巴重画到衣服上方。
+   这样袖子可以画长、衣摆可以盖腿，爪子照样露在衣服前面，且永远用本猫的毛色，
+   黑猫不会长出橘爪。mask 是 384×384 的软边蒙版。 */
+function _pawLayer(base){
+  const S0 = 384;
+  const mask = preImg['img/paw_mask.png'];
+  if(!mask) return null;
+  const cv = document.createElement('canvas');
+  cv.width = S0; cv.height = S0;
+  const g = cv.getContext('2d');
+  g.drawImage(base, 0, 0, S0, S0);
+  g.globalCompositeOperation = 'destination-in';
+  g.drawImage(mask, 0, 0, S0, S0);
+  g.globalCompositeOperation = 'source-over';
+  return cv;
+}
 function clothURL(ci, cloth){
   const key = ci + '|' + cloth.id;
   if(_compCache[key]) return _compCache[key];
@@ -1720,6 +1734,8 @@ function clothURL(ci, cloth){
   const f = CAT_FIT[ci] || { k:1, b:384 };
   const w = Math.round(S0 * f.k * CLOTH_KX), h = Math.round(S0 * f.k);
   g.drawImage(cl, Math.round((S0 - w) / 2), Math.round(f.b - 376 * f.k), w, h);
+  const paw = _pawLayer(base);
+  if(paw) g.drawImage(paw, 0, 0, S0, S0);
   let url = '';
   try{ url = cv.toDataURL('image/webp', 0.92); }catch(e){ url = ''; }
   if(!url || url.indexOf('data:image') !== 0){
@@ -5836,6 +5852,7 @@ function initIntro(){
   Object.keys(IMG).filter(k => !!IMG[k] && LATE_KEYS.indexOf(k) < 0).forEach(k => addKey(IMG[k]));
   CLOTHES.forEach(c => addKey(c.img));            /* 12 件衣服的图层也要就位，才能合成穿装图 */
   curCuisineArt().forEach(addKey);                /* 当前菜系的菜图一起预载 */
+  addKey('img/paw_mask.png');                     /* 爪层顶置用的软边蒙版（9KB） */
   const total = keys.length || 1;
   let done = 0, ready = false;
   const bar = document.getElementById('iBar');
