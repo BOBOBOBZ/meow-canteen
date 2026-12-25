@@ -359,11 +359,23 @@ body.fuse .bubble .bico{width:23px;height:23px}
 body.fuse .bico2{width:20px!important;height:20px!important;margin-left:-4px}
 body.fuse .bubble .binfo b{font-size:11px}
 body.fuse .bubble .binfo span{font-size:8.5px;white-space:nowrap}   /* 不换行：气泡高度被订单文案撑高会让整块版式跳 */
+/* 菜名给 binfo 留出图标那一格：长菜名（如「松鼠鳜鱼大拼」）把 binfo 撑宽到刚好挤满一行时，
+   图标会被折到上一行、爱心再折一行，气泡 47→74，整条猫栏跟着高 27px。卡住宽度让它走省略号 */
+body.fuse .bubble .binfo{max-width:calc(100% - 28px)}
 body.fuse .bubble.done{min-height:36px}
 body.fuse .ctlbar{height:44px;gap:6px}
 body.fuse .tnum,body.fuse .tord b{font-size:15px}
 body.fuse .tord span{font-size:9px}
 body.fuse .dog{width:46px}
+/* 旺财状态标签：横排单行小胶囊，固定在旺财左边脚边，不压狗脸/狗身/尾巴；锁与收养共用这套位置 */
+.dogtag{flex:0 0 auto;white-space:nowrap;font-size:9.5px;font-weight:700;line-height:17px;padding:0 6px;margin-right:-2px;
+  border-radius:999px;border:1px solid #e9d5b6;background:rgba(255,251,243,.94);color:#8a5a3b;
+  box-shadow:0 1px 2px rgba(150,110,60,.14);display:none}
+.dogtag:not(:empty){display:inline-block}
+.dogtag[data-st="lock"]{color:#9a8a76;border-color:#e0d8cb;background:rgba(250,247,242,.94)}
+.dogtag[data-st="buy"]{color:#8a5a3b;border-color:#f0c98a;background:rgba(255,244,214,.97);animation:tagblink 2.2s ease-in-out infinite}
+.dogtag[data-st="cd"]{color:#a4703f;background:rgba(255,249,238,.96)}
+@keyframes tagblink{0%,100%{box-shadow:0 1px 2px rgba(150,110,60,.14)}50%{box-shadow:0 0 0 2px rgba(240,176,74,.45)}}
 body.fuse .stockbtn{min-width:64px;font-size:13px;padding:0 10px}
 body.fuse .board{gap:4px}
 body.fuse .boardwrap{padding:5px}
@@ -1224,6 +1236,50 @@ img.skf.sk-hid{animation:sfxHidGlow 3.2s ease-in-out infinite,sfxHidBody 5.8s ea
   100%{background-position:-88% 0}
 }
 
+
+/* ================= 方案 V1：猫大 · 棋盘贴底 ================= */
+.app{height:100svh;min-height:100svh;padding:6px 8px calc(70px + env(safe-area-inset-bottom));gap:6px}
+.stage{flex:1 1 auto;min-height:0;gap:8px}
+.topbar{padding:2px 9px}
+.crewbar{flex:0 0 auto;padding:6px 8px 5px}
+body.fuse .catbody img{height:110px}
+body.fuse .bubble{min-height:38px;padding:2px 4px;justify-content:center;gap:4px;flex-wrap:nowrap;width:100%}
+body.fuse .bubble .hearts{flex:0 0 auto;font-size:9.5px;letter-spacing:0;margin-top:0}
+body.fuse .bubble .binfo{min-width:0;flex:1 1 auto;align-items:center}
+body.fuse .bubble .binfo b{font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+body.fuse .bubble .binfo b.sk{color:#2f6a12;font-weight:800;letter-spacing:1px}
+body.fuse .bubble .binfo span,body.fuse .bubble .pairtip{display:none}   /* 单行：不要"还要 N 件 / 还差 N 道 / 菜A+菜B" */
+body.fuse .bubble .bico{width:22px;height:22px}
+/* 手机上一行里要塞"菜名 + 心心"，菜名优先可读：手机藏掉气泡里的小菜图，把宽度让给文字（桌面仍保留） */
+@media (max-width:900px){ body.fuse .bubble .bico{display:none} }
+/* 粤卷双拼要看清是哪两道菜，这两张小图留着（其余单菜气泡仍只放文字） */
+@media (max-width:900px){ body.fuse .bubble.dual .bico{display:block;width:18px;height:18px} }
+/* 川卷急火倒计时贴在气泡角上，不额外占行高 —— 九卷（含川、粤）气泡一律同高，换卷不跳 */
+body.fuse .bubble .binfo .ttl{position:absolute;top:-9px;right:-8px;font-size:9px;line-height:1.5;padding:0 5px;
+  border-radius:999px;background:#e2573f;color:#fff;box-shadow:0 1px 3px rgba(90,40,20,.25)}
+body.fuse .bubble .binfo .ttl.out{background:#8d7f72}
+body.fuse .bubble.done{min-height:38px}
+/* 中段：只留本卷场景条（3:1 横幅）。条上方的高清、条下方用同一张图的柔焦延展，
+   既没有文字也没有木纹留白，整块看起来就是一张后厨实景 */
+.deck{flex:1 1 auto;min-height:0;position:relative;border-radius:20px;border:2px solid #eed3a6;
+  background:#f4e3c4;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;padding:6px}
+.deck::before{content:"";position:absolute;inset:-16px;background-image:var(--scene,none);
+  background-position:center center;background-size:cover;filter:blur(9px) saturate(1.06) brightness(1.03);opacity:.82}
+.deck::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(252,236,208,0) 0,rgba(252,236,208,0) 132px,rgba(252,236,208,.62) 172px,rgba(251,232,201,.95) 100%)}
+.deck .scn{position:relative;z-index:1;flex:0 0 auto;width:100%;aspect-ratio:2 / 1;
+  max-height:min(200px,100%);border-radius:14px;background-color:#f2e0c0;
+  background-position:center center;background-size:cover;background-repeat:no-repeat;
+  box-shadow:0 4px 12px rgba(120,80,36,.22)}
+.deck.thin{padding:4px}
+.deck.thin .scn{max-height:min(140px,100%)}
+.deck.noscene .scn{display:none}
+@media (max-height:740px){ body.fuse .catbody img{height:104px} }
+@media (max-height:620px){ body.fuse .catbody img{height:100px} }
+/* 桌面猫放到 100 而不是 110：把 2px 还给格子，保住桌面格子 106 */
+@media (min-width:901px){ body.fuse .catbody img{height:100px} }
+.boardwrap{flex:0 0 auto}
+.ctlbar{margin-top:0}
+
 </style>
 </head>
 <body>
@@ -1251,6 +1307,8 @@ img.skf.sk-hid{animation:sfxHidGlow 3.2s ease-in-out infinite,sfxHidBody 5.8s ea
       <div class="crew" id="crew"></div>
     </section>
 
+    <div class="deck"><div class="scn" id="scn"></div></div>
+
     <div class="boardwrap">
       <div class="board" id="board"></div>
     </div>
@@ -1261,10 +1319,10 @@ img.skf.sk-hid{animation:sfxHidGlow 3.2s ease-in-out infinite,sfxHidBody 5.8s ea
         <i class="tsep"></i>
         <div class="tord"><span id="hudOrderLabel">订单</span><b id="hudOrder">0/3</b></div>
       </div>
+      <span class="dogtag" id="dogCd" data-st="lock"></span>
       <div class="dog" id="dogBox" data-st="lock" data-act="feed" title="把不想要的货拖给旺财">
         <span class="dogtip" id="dogTip"></span>
         <img class="dogimg" id="dogImg" alt="">
-        <span class="dogcd" id="dogCd"></span>
       </div>
       <button class="stockbtn" id="stockBtn" data-act="stock">上货</button>
     </div>
@@ -1286,7 +1344,7 @@ img.skf.sk-hid{animation:sfxHidGlow 3.2s ease-in-out infinite,sfxHidBody 5.8s ea
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-25.6';
+const BUILD = '2026-12-25.8';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -1505,6 +1563,43 @@ function curCuisine(){
   if(isFuse()) return { k:'fuse', name:'融汇', full:'融汇贯通', area:'八系合流', dishes:[] };
   return CUISINES[cuisineIdx(S.level)];
 }
+/* ---- 中段场景条：每一卷一张 3:1 横幅，换了卷就换图 ----
+   苏/鲁/川/粤/闽/浙/湘/徽 各一张，第 241 关起（融汇段）用八系合流那张。
+   不进首屏门禁白名单，只提前把"下一卷"那一张预载好。 */
+const SCENE = {
+  su:'img/scene_su.webp', lu:'img/scene_lu.webp', chuan:'img/scene_chuan.webp',
+  yue:'img/scene_yue.webp', min:'img/scene_min.webp', zhe:'img/scene_zhe.webp',
+  xiang:'img/scene_xiang.webp', hui:'img/scene_hui.webp', fuse:'img/scene_fuse.webp'
+};
+function sceneKeyOf(L){
+  if(isFuse(L)) return 'fuse';
+  const cu = CUISINES[cuisineIdx(L)];
+  return (cu && SCENE[cu.k]) ? cu.k : 'su';
+}
+/** 下一卷（或融汇段）的图，换卷前只预载这一张 */
+function nextSceneKey(){
+  const v = cuisineIdx(S.level);
+  if(v < 0) return 'fuse';
+  return v >= CUISINES.length - 1 ? 'fuse' : CUISINES[v + 1].k;
+}
+let sceneNow = '', scenePre = '';
+function applyScene(){
+  const k = sceneKeyOf(S.level);
+  const d = document.getElementById('scn');
+  if(d && k !== sceneNow){
+    d.style.backgroundImage = 'url("' + SCENE[k] + '")';
+    const deck = document.querySelector('.deck');
+    if(deck) deck.style.setProperty('--scene', 'url("' + SCENE[k] + '")');
+    sceneNow = k;
+  }
+  return k;
+}
+function preloadScene(){
+  const k = nextSceneKey();
+  if(!k || scenePre === k) return;
+  scenePre = k;
+  try{ const im = new Image(); im.src = SCENE[k]; }catch(e){}
+}
 /** 当前菜系里第 c 条链第 t 级的菜名 */
 function cname(c, t, L){ return cuOfChain(c, L).dishes[chainOf(c, L)][t - 1]; }
 const MAXT = 4;
@@ -1581,24 +1676,41 @@ function pinCells(cap){
   b.style.justifyContent = '';
   w.style.flex = '0 0 auto';
   const frameH = function(r){ return (r * cellNow() + (r - 1) * gap + 2 * pad); };
+  /* 贴底版式专用：除了不纵向滚动，还要求控制条不能被底栏吃掉（固定底栏在 flex 里量不出来） */
+  const ctlEl = document.querySelector('.ctlbar'), navEl = document.querySelector('.bottombar');
+  const fits = function(){
+    if(document.documentElement.scrollHeight > vh) return false;
+    if(ctlEl && navEl && ctlEl.getBoundingClientRect().bottom > navEl.getBoundingClientRect().top - 2) return false;
+    return true;
+  };
   let W = cap;
   w.style.maxWidth = W + 'px';
   for(let i = 0; i < 40; i++){
     w.style.height = frameH(worstRows) + 'px';                        // 先按 5 行占位试：5 行都不溢，4 行必然不溢
-    if(document.documentElement.scrollHeight <= vh || W <= minW) break;   /* 严格不溢出 */
+    if(fits() || W <= minW) break;   /* 严格不溢出，且控制条不被底栏压住 */
     W = Math.max(minW, W - 6);
     w.style.maxWidth = W + 'px';
   }
   w.style.height = frameH(rows) + 'px';
   w.style.flex = '0 0 auto';
   window.PIN_CELL = Math.round(cellNow());
+  if(typeof decoFit === 'function') setTimeout(decoFit, 0);
 }
-fitBoard.again = function(){ setTimeout(fitBoard, 60); };
+/* 装饰带（后厨一览）两态自适应：≥200px 照片+操作提示；不足 200px 只留后厨照片，提示收起 */
+function decoFit(){
+  const d = document.querySelector('.deck');
+  if(!d) return;
+  const dh = d.getBoundingClientRect().height;
+  d.classList.toggle('thin', dh < 200);
+  /* 极矮屏（如 320×568 第 241 关 5 行棋盘吃满）场景条只剩几像素，不如整块收成米色带，别留一条碎图 */
+  d.classList.toggle('noscene', dh < 58);
+}
+fitBoard.again = function(){ setTimeout(function(){ fitBoard(); decoFit(); }, 60); };
 window.addEventListener('resize', fitBoard);
 window.addEventListener('orientationchange', function(){ setTimeout(fitBoard, 140); });
 if(window.visualViewport){ window.visualViewport.addEventListener('resize', fitBoard); }
 /* 首屏多打几枪：图到齐、猫栏高度定型、微信视口从临时值切到真值，任何一个时间点都可能改高度 */
-[0, 90, 280, 700, 1400, 2600].forEach(function(t){ setTimeout(fitBoard, t); });
+[0, 90, 280, 700, 1400, 2600].forEach(function(t){ setTimeout(function(){ applyScene(); fitBoard(); decoFit(); }, t); });
 /* 每日时长奖励：累计在线满档即可领，四档合计 2000 金币，次日零点重置 */
 const DAILY_TIERS = [
   { min: 5,  coin: 200 },
@@ -2689,6 +2801,8 @@ function newLevel(L){
   S.feast = null;
   const prevCu = cuisineIdx(S.level), nextCu = cuisineIdx(L);
   S.level = L;
+  applyScene();                       /* 换了卷，中段场景条跟着换 */
+  preloadScene();                     /* 只预载下一卷那一张 */
   S.lockCells = [];
   if(volOf(L) === 8){                       // 徽卷：开场随机压住 3 格，交齐一单就挪开一件
     const pool = [];
@@ -2883,7 +2997,10 @@ function renderDog(eat){
     box.dataset.st = 'lock';
     box.classList.toggle('buyable', S.best > 15);
     if(els.dogImg && els.dogImg.dataset.k !== 'd1'){ els.dogImg.src = IMG.dog1; els.dogImg.dataset.k = 'd1'; }
-    if(els.dogCd) els.dogCd.textContent = S.best > 15 ? '收养' : '锁';
+    if(els.dogCd){
+      els.dogCd.textContent = S.best > 15 ? '收养' : '锁';
+      els.dogCd.dataset.st = S.best > 15 ? 'buy' : 'lock';
+    }
     if(els.dogTip) els.dogTip.classList.remove('on');
     box.classList.remove('fulltalk');
     return;
@@ -2895,7 +3012,7 @@ function renderDog(eat){
   if(els.dogImg && els.dogImg.dataset.k !== key){ els.dogImg.src = full ? IMG.dog2 : IMG.dog1; els.dogImg.dataset.k = key; }
   const w = dogReady();
   const txt = full ? '' : (S.started ? (w > 0 ? w + 's' : '') : '');
-  if(els.dogCd && els.dogCd.textContent !== txt) els.dogCd.textContent = txt;
+  if(els.dogCd && els.dogCd.textContent !== txt){ els.dogCd.textContent = txt; els.dogCd.dataset.st = full ? 'idle' : ((S.dogCd || 0) > 0 ? 'cd' : 'idle'); }
   if(els.dogTip){
     els.dogTip.textContent = full ? '🥴' : '';
     els.dogTip.classList.toggle('on', full);
@@ -2994,7 +3111,7 @@ function renderCrew(){
     if(d.className !== cls) d.className = cls;
 
     const bEl = d.children[0], cbEl = d.children[1], nEl = d.children[2];
-    const bCls = 'bubble' + (done ? ' done' : '') + (canServe ? ' serve' : '');
+    const bCls = 'bubble' + (done ? ' done' : '') + (canServe ? ' serve' : '') + (dual ? ' dual' : '');
     if(bEl.className !== bCls) bEl.className = bCls;
     let inner = '';
     if(done){
@@ -3002,9 +3119,9 @@ function renderCrew(){
     } else {
       inner = '<img class="bico' + (dual && sl.gotA ? ' done1' : '') + '" src="' + cartURL(o.c, o.t) + '" alt="" draggable="false">' +
         (dual ? '<img class="bico bico2' + (dual && sl.gotB ? ' done1' : '') + '" src="' + cartURL(o.c2, o.t2) + '" alt="" draggable="false">' : '') +
-        '<div class="binfo"><b>' + (dual ? '双拼' : cname(o.c, o.t)) + '</b><span' + (canServe ? ' class="ok"' : '') + '>' +
-          (canServe ? '可以上菜 ↑' : (dual ? ('还差 ' + (2 - (sl.got || 0)) + ' 道') : ('还要 ' + (need - (sl.got || 0)) + ' 件'))) + '</span>' +
-          (dual ? '<i class="pairtip">' + cname(o.c, o.t) + ' + ' + cname(o.c2, o.t2) + '</i>' : '') +
+        /* 单行气泡：未达成显示菜名，达成可上菜就在同一行换成"上菜"；进度只靠心心，不再有第二三行 */
+        '<div class="binfo"><b' + (canServe ? ' class="sk"' : '') + '>' +
+          (canServe ? '上菜' : (dual ? '双拼' : cname(o.c, o.t))) + '</b>' +
           (isFire ? '<i class="ttl' + (fireLeft > 0 ? '' : ' out') + '" data-slot="' + pos + '">' +
             (fireLeft > 0 ? ('⚡ ' + Math.ceil(fireLeft) + 's') : '火过了') + '</i>' : '') + '</div>' +
         '<div class="hearts">' + heartsHTML(sl.got || 0, need) + '</div>';
@@ -5869,8 +5986,8 @@ function initIntro(){
       '</div>' +
       '<div class="iline">「今天的菜还没备齐呢。」<br>先把食材摆上桌，再开门迎客吧。</div>' +
       '<div class="ibar"><i id="iBar"></i></div>' +
-      '<div class="itip" id="iTip">正在备菜 0 / 1</div>' +
-      '<button class="igo" id="iGo" type="button">开门营业</button>' +
+      '<div class="itip" id="iTip">正在备货 0%</div>' +
+      '<button class="igo" id="iGo" type="button" disabled aria-disabled="true">备货中…</button>' +
     '</div>';
   document.body.appendChild(wrap);
 
@@ -5906,61 +6023,122 @@ function initIntro(){
   CLOTHES.forEach(c => addKey(c.img));            /* 12 件衣服的图层也要就位，才能合成穿装图 */
   curCuisineArt().forEach(addKey);                /* 当前菜系的菜图一起预载 */
   addKey('img/paw_mask.png');                     /* 爪层顶置用的软边蒙版（9KB） */
-  const total = keys.length || 1;
-  let done = 0, ready = false;
   const bar = document.getElementById('iBar');
   const tip = document.getElementById('iTip');
   const go = document.getElementById('iGo');
 
-  const enable = ()=>{
+  /* ---- 真·加载门禁 ----
+     只等首屏必需：游戏底板、开门页背景、上工的三只猫、当前卷 1–2 级菜品、爪子蒙版、旺财，
+     外加身上正穿着的衣服图层。衣服库、其余菜级、二级页面用图，开门之后在后台按顺序补。
+     单张图失败先重试两次（换带随机参数的 URL 绕缓存），还不行就跳过计数，不让几张图把整局卡死。 */
+  const ESS = [];
+  const addEss = function(u){ if(u && ESS.indexOf(u) < 0) ESS.push(u); };
+  addEss('img/splash.webp');                        /* 游戏底板（body 背景） */
+  (S.team || [0,1,2]).forEach(function(i){ const c = CATS[i]; if(c) addEss(IMG[c.img]); });   /* 上工的三只猫 */
+  const tierTop = (S.level || 1) >= 6 ? 3 : 2;      /* 第 1–5 关只会用到 1–2 级 */
+  (function(){
+    const cu = curCuisine();
+    for(let c = 0; c < 8; c++){
+      const row = (CU_ART[cu.k] || [])[c] || [];
+      row.slice(0, tierTop).forEach(function(tok){ if(tok) addEss(CU_CDN + tok); });
+    }
+  })();
+  Object.keys(S.wear || {}).forEach(function(ci){
+    const cl = CLOTHES.filter(function(x){ return x.id === S.wear[ci]; })[0];
+    if(cl) addEss(cl.img);
+  });
+  addEss(IMG.dog1);
+  addEss('img/paw_mask.png');
+
+  const total = ESS.length || 1;
+  let done = 0, ready = false, fails = 0;
+  const left = {};
+  ESS.forEach(function(u){ left[u] = 1; });
+  const pct = function(){ return done >= total ? 100 : Math.max(0, Math.round(done / total * 100)); };
+  const paint = function(){
+    if(bar) bar.style.width = pct() + '%';
+    if(tip && !ready) tip.textContent = '正在备货 ' + pct() + '%（' + done + '/' + total + '）';
+  };
+
+  function finish(){
     if(ready) return;
     ready = true;
     if(bar) bar.style.width = '100%';
-    if(go) go.classList.add('on');
-    try{ render(); }catch(e){}      /* 图都到齐了，重绘一次让穿装合成图生效 */
-    setTimeout(()=>{ try{ fitBoard(); }catch(e){} }, 80);   /* 图到齐后猫咪栏高度才定型，重新量一次棋盘 */
-    /* 开门之后闲时补拉二级页面的图：一条一条来，不跟第一关抢带宽 */
-    setTimeout(function(){
-      const rest = LATE_KEYS.map(k => IMG[k]).filter(Boolean);
-      let li = 0;
-      const pull = function(){
-        while(li < rest.length && preImg[rest[li]]) li++;
-        if(li >= rest.length) return;
-        const u = rest[li++];
-        const im = new Image();
-        im.decoding = 'async';
-        im.onload = im.onerror = function(){ preImg[u] = im; setTimeout(pull, 60); };
-        im.src = u;
-      };
-      pull();
-    }, 1600);
-  };
-  const step = ()=>{
+    if(tip) tip.textContent = fails ? ('有 ' + fails + ' 样食材没取到，已跳过，先开门') : '备货完成，可以开门了';
+    if(go){ go.disabled = false; go.removeAttribute('disabled'); go.textContent = '开门营业'; go.classList.add('on'); }
+    window.GATE = { total: total, done: done, fails: fails, readyMs: Math.round(performance.now()) };
+    try{ render(); }catch(e){}          /* 图到齐了，重绘一次让穿装合成图生效 */
+    try{ applyScene(); }catch(e){}
+    try{ preloadScene(); }catch(e){}
+    setTimeout(function(){ try{ fitBoard(); }catch(e){} }, 80);
+    backgroundLoad();
+  }
+
+  function settle(u, im, ok){
+    if(!left[u]) return;
+    delete left[u];
+    if(ok && im) preImg[u] = im; else fails++;
     done++;
-    if(done > total) done = total;
-    if(bar) bar.style.width = Math.round(done / total * 100) + '%';
-    if(tip && !ready) tip.textContent = '正在备菜 ' + done + ' / ' + total;
-    if(done >= total){
-      if(tip) tip.textContent = '备菜完成，可以开门了';
-      enable();
-    }
-  };
-  keys.forEach(u=>{
+    paint();
+    if(done >= total) finish();
+  }
+
+  /* 单张图：15 秒还没落地才算这次失败（弱网下一张图要跨好几波才下完，别提前判死）；
+     真失败最多重试两次，然后跳过，不让几张图把整局卡在门口 */
+  function pullOne(u, n){
+    if(n > 2){ settle(u, null, false); return; }
+    let used = false;
     const im = new Image();
     im.decoding = 'async';
-    im.onload = ()=>{ preImg[u] = im; step(); };
-    im.onerror = step;
-    im.src = u;
-  });
-  /* 素材都在本地，正常一两秒就绪；万一有文件缺失，10 秒应急放人，不让玩家卡在开门页 */
-  setTimeout(()=>{
-    if(!ready){
-      if(tip) tip.textContent = '有几样食材没取到，先开门吧';
-      enable();
-    }
-  }, 10000);
+    const tm = setTimeout(function(){ if(!used){ used = true; pullOne(u, n + 1); } }, 15000);
+    im.onload = function(){ if(used) return; used = true; clearTimeout(tm); settle(u, im, true); };
+    im.onerror = function(){
+      if(used) return; used = true; clearTimeout(tm);
+      setTimeout(function(){ pullOne(u, n + 1); }, 300 + 200 * n);
+    };
+    im.src = n ? (u + (u.indexOf('?') >= 0 ? '&' : '?') + 'g=' + n + '.' + Math.random().toString(36).slice(2, 7)) : u;
+  }
 
-  if(go) go.addEventListener('click', goIntro);
+  ESS.forEach(function(u){ pullOne(u, 0); });
+  paint();
+  /* 兜底：万一某几张图连超时回调都没回来（极少见），22 秒把剩下的记成跳过，门禁照样放人 */
+  setTimeout(function(){
+    Object.keys(left).forEach(function(u){ settle(u, null, false); });
+  }, 22000);
+
+  /* 开门之后闲时补图：序幕背景优先，然后衣服库 → 其余菜级 → 其它二级页面 */
+  function backgroundLoad(){
+    const late = LATE_KEYS.map(function(k){ return IMG[k]; }).filter(Boolean);
+    const queue = [];
+    const push = function(u){ if(u && queue.indexOf(u) < 0 && ESS.indexOf(u) < 0 && !preImg[u]) queue.push(u); };
+    push(IMG.ktnight);                                /* 开门页背景：不影响开局，开门后先补它 */
+    late.forEach(push);
+    (S.team && S.team.length ? S.team : [0,1,2]).forEach(function(){});
+    CATS.forEach(function(c){ push(IMG[c.img]); });
+    CLOTHES.forEach(function(c){ push(c.img); });
+    (function(){
+      const cu = curCuisine();
+      for(let c = 0; c < 8; c++){
+        ((CU_ART[cu.k] || [])[c] || []).forEach(function(tok){ if(tok) push(CU_CDN + tok); });
+      }
+    })();
+    Object.keys(IMG).forEach(function(k){ if(LATE_KEYS.indexOf(k) < 0) push(IMG[k]); });
+    push(IMG.dog2);
+    let at = 0;
+    const worker = function(){
+      if(at >= queue.length) return;
+      const u = queue[at++];
+      const im = new Image();
+      im.decoding = 'async';
+      const nx = function(){ setTimeout(worker, 40); };
+      im.onload = function(){ preImg[u] = im; nx(); };
+      im.onerror = nx;
+      im.src = u;
+    };
+    worker(); worker();
+  }
+
+  if(go) go.addEventListener('click', function(){ if(!ready) return; goIntro(); });
 }
 
 function goIntro(){
