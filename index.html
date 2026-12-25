@@ -25,7 +25,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
   background:radial-gradient(125% 95% at 50% 0%,rgba(255,246,224,.44),rgba(252,230,192,.86) 60%,rgba(247,220,179,.95));}
 
 /* ===== 布局 ===== */
-.app{max-width:1120px;width:100%;margin:0 auto;padding:10px 12px 76px;display:flex;flex-direction:column;gap:10px;min-height:100vh;box-sizing:border-box}
+.app{max-width:1120px;width:100%;margin:0 auto;padding:10px 12px 76px;display:flex;flex-direction:column;gap:10px;min-height:var(--vhpx,100vh);box-sizing:border-box}
 
 /* ===== 顶栏 ===== */
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;
@@ -96,7 +96,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .tr span{font-size:8.5px;color:#a4886a;letter-spacing:.5px}
 
 /* 棋盘 */
-.boardwrap{max-width:min(740px,calc((100vh - 424px) * var(--bratio,1.5)),96vw);margin:0 auto;width:100%;background:linear-gradient(180deg,rgba(255,248,233,.94),rgba(249,228,195,.94));
+.boardwrap{max-width:min(740px,calc((var(--vhpx,100vh) - 424px) * var(--bratio,1.5)),96vw);margin:0 auto;width:100%;background:linear-gradient(180deg,rgba(255,248,233,.94),rgba(249,228,195,.94));
   border:2px solid #e9cda0;border-radius:22px;padding:10px;box-shadow:var(--shadow)}
 .board{display:grid;grid-template-columns:repeat(var(--bcols,6),minmax(0,1fr));max-width:100%;gap:7px;touch-action:none}
 .cell.lock{background:rgba(120,90,60,.13);border:1.5px dashed rgba(122,63,34,.26)}
@@ -271,7 +271,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;
 .order.hot{border-color:#f0b04a;box-shadow:0 0 0 3px rgba(240,176,74,.45);transform:translateX(-3px)}
 
 /* ===== 底栏 ===== */
-.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:4px;
+.bottombar{position:relative;left:0;right:0;bottom:0;z-index:40;flex:0 0 auto;display:flex;justify-content:center;gap:4px;margin-top:4px;
   padding:7px 10px calc(7px + env(safe-area-inset-bottom));
   background:linear-gradient(180deg,rgba(255,251,242,.80),rgba(252,241,222,.98));
   border-top:2px solid #ecd9bd;backdrop-filter:blur(10px)}
@@ -363,7 +363,7 @@ body.fuse .bubble .binfo span{font-size:8.5px;white-space:nowrap}   /* 不换行
    图标会被折到上一行、爱心再折一行，气泡 47→74，整条猫栏跟着高 27px。卡住宽度让它走省略号 */
 body.fuse .bubble .binfo{max-width:calc(100% - 28px)}
 body.fuse .bubble.done{min-height:36px}
-body.fuse .ctlbar{height:44px;gap:6px}
+body.fuse .ctlbar{height:48px;gap:6px}
 body.fuse .tnum,body.fuse .tord b{font-size:15px}
 body.fuse .tord span{font-size:9px}
 body.fuse .dog{width:46px}
@@ -377,20 +377,21 @@ body.fuse .dog{width:46px}
 .dogtag[data-st="cd"]{color:#a4703f;background:rgba(255,249,238,.96)}
 @keyframes tagblink{0%,100%{box-shadow:0 1px 2px rgba(150,110,60,.14)}50%{box-shadow:0 0 0 2px rgba(240,176,74,.45)}}
 body.fuse .stockbtn{min-width:64px;font-size:13px;padding:0 10px}
-body.fuse .board{gap:4px}
-body.fuse .boardwrap{padding:5px}
+body.fuse .board{gap:3px}
+body.fuse .boardwrap{padding:3px}
+@media (min-width:901px){ body.fuse .board{gap:4px} body.fuse .boardwrap{padding:5px} }
 body.fuse .stage{gap:6px}
 
 /* ===== 窄屏降级（≤339，iPhone SE 老安卓）======
    紧凑皮肤已经全程生效，这一档再压一档，先把格子 44px 的可点下限保住 */
 @media (max-width:339px){
-  body.fuse .app{padding:5px 7px calc(64px + env(safe-area-inset-bottom))}
+  body.fuse .app{padding:5px 7px calc(6px + env(safe-area-inset-bottom))}
   body.fuse .topbar{padding:2px 8px}
   body.fuse .brand b{font-size:14px}
   body.fuse .chip{padding:1px 6px;font-size:10px}
   body.fuse .chip b{font-size:11.5px}
   body.fuse .crewbar{padding:2px 5px 0;border-radius:14px}
-  body.fuse .catbody img{height:44px}
+  body.fuse .catbody img{height:52px}
   body.fuse .bubble{min-height:26px;padding:1px 4px;gap:3px;border-radius:11px}
   body.fuse .bubble.serve .binfo span.ok{font-size:8px}
   body.fuse .bubble::after{width:8px;height:8px;bottom:-5px}
@@ -398,7 +399,7 @@ body.fuse .stage{gap:6px}
   body.fuse .bubble .binfo b{font-size:10px}
   body.fuse .bubble .binfo span{font-size:8px}
   body.fuse .bubble.done{min-height:32px}
-  body.fuse .ctlbar{height:40px;gap:5px}
+  body.fuse .ctlbar{height:44px;gap:5px}
   body.fuse .tnum,body.fuse .tord b{font-size:14px}
   body.fuse .tnum{min-width:40px}
   body.fuse .dog{width:38px}
@@ -1238,27 +1239,47 @@ img.skf.sk-hid{animation:sfxHidGlow 3.2s ease-in-out infinite,sfxHidBody 5.8s ea
 
 
 /* ================= 方案 V1：猫大 · 棋盘贴底 ================= */
-.app{height:100svh;min-height:100svh;padding:6px 8px calc(70px + env(safe-area-inset-bottom));gap:6px}
-.stage{flex:1 1 auto;min-height:0;gap:8px}
+/* 高度基准听真机的：--vhpx 由 visualViewport.height 实时写入（Safari 带工具栏约 730–760）；
+   底栏改成正常流里的最后一项，不再用 position:fixed 赌工具栏位置 */
+.app{height:var(--vhpx,100svh);min-height:var(--vhpx,100svh);
+  padding:6px 8px calc(8px + env(safe-area-inset-bottom));gap:6px}
+.stage{flex:1 1 auto;min-height:0;gap:7px;max-width:none}   /* 手机竖屏铺满，靠 .app 的 8px 内距留白 */
+@media (min-width:901px){ body.fuse .stage{max-width:780px} }
 .topbar{padding:2px 9px}
 .crewbar{flex:0 0 auto;padding:6px 8px 5px}
-body.fuse .catbody img{height:110px}
-body.fuse .bubble{min-height:38px;padding:2px 4px;justify-content:center;gap:4px;flex-wrap:nowrap;width:100%}
-body.fuse .bubble .hearts{flex:0 0 auto;font-size:9.5px;letter-spacing:0;margin-top:0}
-body.fuse .bubble .binfo{min-width:0;flex:1 1 auto;align-items:center}
-body.fuse .bubble .binfo b{font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-body.fuse .bubble .binfo b.sk{color:#2f6a12;font-weight:800;letter-spacing:1px}
-body.fuse .bubble .binfo span,body.fuse .bubble .pairtip{display:none}   /* 单行：不要"还要 N 件 / 还差 N 道 / 菜A+菜B" */
-body.fuse .bubble .bico{width:22px;height:22px}
-/* 手机上一行里要塞"菜名 + 心心"，菜名优先可读：手机藏掉气泡里的小菜图，把宽度让给文字（桌面仍保留） */
-@media (max-width:900px){ body.fuse .bubble .bico{display:none} }
-/* 粤卷双拼要看清是哪两道菜，这两张小图留着（其余单菜气泡仍只放文字） */
-@media (max-width:900px){ body.fuse .bubble.dual .bico{display:block;width:18px;height:18px} }
+body.fuse .catbody img{height:118px}
+/* 气泡：不写菜名、不写「上菜」，只显示这道菜的食物图（32px）+ 右下角小心心；高度 42 */
+/* 气泡：不画框、不画尖角，直接就是食物图；占位高度不变（42/320 档 40），拖拽命中区仍是整块矩形 */
+body.fuse .bubble{min-height:42px;padding:0;justify-content:center;align-items:center;gap:0;flex-wrap:nowrap;width:100%;
+  overflow:visible;background:none;border:0;box-shadow:none;border-radius:0}
+body.fuse .bubble::after{display:none}
+/* 食物图正下方的小箭头：只做「这单属于这只猫」的指示，8–12×4–6，奶白，可上菜时跟绿环一起转绿；
+   绝对定位不占高，气泡占位仍是 42/40，箭头压进猫栏上沿几像素，不碰猫脸 */
+body.fuse .bubble::before{content:'';position:absolute;left:50%;bottom:-5px;width:0;height:0;
+  transform:translateX(-50%);border-left:5px solid transparent;border-right:5px solid transparent;
+  border-top:5px solid #efdcb6;filter:drop-shadow(0 1px 1px rgba(150,110,60,.14));pointer-events:none}
+body.fuse .bubble.dual::before{transform:translateX(calc(-50% - 13px))}   /* 双拼：箭头对主图中心 */
+body.fuse .bubble.serve::before{border-top-color:#6fae45}
+body.fuse .bubble.serve,body.fuse .bubble.done{background:none;border:0;box-shadow:none}
+body.fuse .crewcat.hot .bubble{border:0;box-shadow:none;transform:translateY(-2px)}
+body.fuse .bubble .hearts{position:absolute;left:50%;bottom:-1px;transform:translateX(15px);font-size:10px;letter-spacing:0;line-height:1;margin:0;color:#d9604c;opacity:.9}
+body.fuse .bubble.dual .hearts{transform:translateX(25px)}   /* 双拼两张图更宽，心心跟着往外挪 */
+body.fuse .bubble .binfo,body.fuse .bubble .pairtip{display:none}   /* 气泡里不再有任何文字 */
+body.fuse .bubble .bico{width:40px;height:40px;filter:drop-shadow(0 3px 7px rgba(120,80,40,.22))}
+body.fuse .bubble .bico.bico2{width:32px;height:32px;margin-left:-6px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,252,242,.95)}   /* 粤卷双拼：第二张略小叠放，白细边分层 */
+/* 可上菜：食物图外圈转绿 + 轻微呼吸上浮，不出文字不出角标 */
+body.fuse .bubble.serve .bico{border-radius:50%;box-shadow:0 0 0 2px #6fae45,0 4px 10px rgba(110,160,70,.28);
+  animation:serveFloat 1.7s ease-in-out infinite}
+body.fuse .bubble.serve .bico.bico2{border-radius:50%;animation-delay:.35s;box-shadow:0 0 0 2px rgba(255,252,242,.95),0 2px 6px rgba(120,80,40,.22)}
+@keyframes serveFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.05)}}
+@media (max-width:340px){ body.fuse .bubble{min-height:40px} body.fuse .bubble .bico{width:36px;height:36px}
+  body.fuse .bubble .bico.bico2{width:28px;height:28px;margin-left:-5px} }
 /* 川卷急火倒计时贴在气泡角上，不额外占行高 —— 九卷（含川、粤）气泡一律同高，换卷不跳 */
-body.fuse .bubble .binfo .ttl{position:absolute;top:-9px;right:-8px;font-size:9px;line-height:1.5;padding:0 5px;
+body.fuse .bubble .ttl{position:absolute;top:-5px;right:-3px;font-size:9px;line-height:1.5;padding:0 5px;
   border-radius:999px;background:#e2573f;color:#fff;box-shadow:0 1px 3px rgba(90,40,20,.25)}
-body.fuse .bubble .binfo .ttl.out{background:#8d7f72}
-body.fuse .bubble.done{min-height:38px}
+body.fuse .bubble .ttl.out{background:#8d7f72}
+body.fuse .bubble.done{min-height:42px}
+body.fuse .bubble.done .hearts{position:static;font-size:13px;letter-spacing:1px}
 /* 中段：只留本卷场景条（3:1 横幅）。条上方的高清、条下方用同一张图的柔焦延展，
    既没有文字也没有木纹留白，整块看起来就是一张后厨实景 */
 .deck{flex:1 1 auto;min-height:0;position:relative;border-radius:20px;border:2px solid #eed3a6;
@@ -1266,17 +1287,19 @@ body.fuse .bubble.done{min-height:38px}
 .deck::before{content:"";position:absolute;inset:-16px;background-image:var(--scene,none);
   background-position:center center;background-size:cover;filter:blur(9px) saturate(1.06) brightness(1.03);opacity:.82}
 .deck::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(252,236,208,0) 0,rgba(252,236,208,0) 132px,rgba(252,236,208,.62) 172px,rgba(251,232,201,.95) 100%)}
-.deck .scn{position:relative;z-index:1;flex:0 0 auto;width:100%;aspect-ratio:2 / 1;
-  max-height:min(200px,100%);border-radius:14px;background-color:#f2e0c0;
+.deck .scn{position:relative;z-index:1;flex:1 1 auto;width:100%;height:auto;
+  border-radius:14px;background-color:#f2e0c0;
   background-position:center center;background-size:cover;background-repeat:no-repeat;
   box-shadow:0 4px 12px rgba(120,80,36,.22)}
 .deck.thin{padding:4px}
-.deck.thin .scn{max-height:min(140px,100%)}
 .deck.noscene .scn{display:none}
-@media (max-height:740px){ body.fuse .catbody img{height:104px} }
-@media (max-height:620px){ body.fuse .catbody img{height:100px} }
-/* 桌面猫放到 100 而不是 110：把 2px 还给格子，保住桌面格子 106 */
-@media (min-width:901px){ body.fuse .catbody img{height:100px} }
+body.fuse .catbody img{height:var(--catH,112px)}   /* 猫高由 layFit 按余高算，宽度仍收在列宽内 */
+/* 场景条不再靠媒体查询封顶：高度 = 图按屏宽铺满后的自然高（layFit 写 --bandH），
+   条里用 cover 裁切填满，图高恒等于条高，不会出现"图下面一条没图的空白" */
+body.fuse .deck{flex:0 0 auto}
+body.fuse .deck .scn{height:var(--bandH,119px);max-height:none;flex:0 0 auto}
+body.fuse .deck::after{display:none}   /* 旧的米色渐隐会把下半张图糊掉，条内已有真图就撤掉 */
+body.fuse .stage{gap:var(--stageGap,7px)}
 .boardwrap{flex:0 0 auto}
 .ctlbar{margin-top:0}
 
@@ -1303,11 +1326,11 @@ body.fuse .bubble.done{min-height:38px}
   <div class="verbar" id="verBar" hidden></div>
 
   <main class="stage">
+    <div class="deck"><div class="scn" id="scn"></div></div>
+
     <section class="crewbar">
       <div class="crew" id="crew"></div>
     </section>
-
-    <div class="deck"><div class="scn" id="scn"></div></div>
 
     <div class="boardwrap">
       <div class="board" id="board"></div>
@@ -1326,17 +1349,17 @@ body.fuse .bubble.done{min-height:38px}
       </div>
       <button class="stockbtn" id="stockBtn" data-act="stock">上货</button>
     </div>
-  </main>
 
-  <nav class="bottombar">
-    <button class="navbtn" data-page="roster"><span class="ic">册</span>名册</button>
-    <button class="navbtn" data-page="rank"><span class="ic">榜</span>排行</button>
-    <button class="navbtn" data-page="gacha"><span class="ic">抽</span>抽卡</button>
-    <button class="navbtn" data-page="achv"><span class="ic">成</span>成就</button>
-    <button class="navbtn" data-page="room"><span class="ic">屋</span>猫屋</button>
-    <button class="navbtn" data-page="save"><span class="ic">档</span>存档</button>
-    <button class="navbtn" data-page="help"><span class="ic">问</span>玩法</button>
-  </nav>
+    <nav class="bottombar">
+      <button class="navbtn" data-page="roster"><span class="ic">册</span>名册</button>
+      <button class="navbtn" data-page="rank"><span class="ic">榜</span>排行</button>
+      <button class="navbtn" data-page="gacha"><span class="ic">抽</span>抽卡</button>
+      <button class="navbtn" data-page="achv"><span class="ic">成</span>成就</button>
+      <button class="navbtn" data-page="room"><span class="ic">屋</span>猫屋</button>
+      <button class="navbtn" data-page="save"><span class="ic">档</span>存档</button>
+      <button class="navbtn" data-page="help"><span class="ic">问</span>玩法</button>
+    </nav>
+  </main>
 </div>
 
 <div class="modal-layer" id="modalLayer"><div class="sheet" id="sheet"></div></div>
@@ -1344,7 +1367,7 @@ body.fuse .bubble.done{min-height:38px}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-25.8';
+const BUILD = '2026-12-25.12';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -1659,7 +1682,7 @@ function pinCells(cap){
   if(!w || !b) return;
   const pad = parseFloat(getComputedStyle(w).paddingTop) || 5;      // 紧凑皮肤 5，窄屏 4
   const gap = parseFloat(getComputedStyle(b).columnGap) || 4;       // 紧凑皮肤 4，窄屏 3
-  const vh = window.innerHeight || 0;
+  const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 0;
   const floorC = vwMin() <= 340 ? 44 : 46;                          // 可点下限：窄屏必须保住 44
   const minW = 6 * floorC + 5 * gap + 2 * pad + 4;                  // 含左右边框
   const cellNow = function(){ return (b.getBoundingClientRect().width - 5 * gap) / 6; };
@@ -1680,13 +1703,14 @@ function pinCells(cap){
   const ctlEl = document.querySelector('.ctlbar'), navEl = document.querySelector('.bottombar');
   const fits = function(){
     if(document.documentElement.scrollHeight > vh) return false;
-    if(ctlEl && navEl && ctlEl.getBoundingClientRect().bottom > navEl.getBoundingClientRect().top - 2) return false;
+    if(ctlEl && navEl && ctlEl.getBoundingClientRect().bottom > navEl.getBoundingClientRect().top - 6) return false;
     return true;
   };
   let W = cap;
   w.style.maxWidth = W + 'px';
   for(let i = 0; i < 40; i++){
     w.style.height = frameH(worstRows) + 'px';                        // 先按 5 行占位试：5 行都不溢，4 行必然不溢
+    if(typeof layFit === 'function') layFit();                        // 竖向空间先分好，fits() 才量得准
     if(fits() || W <= minW) break;   /* 严格不溢出，且控制条不被底栏压住 */
     W = Math.max(minW, W - 6);
     w.style.maxWidth = W + 'px';
@@ -1694,8 +1718,76 @@ function pinCells(cap){
   w.style.height = frameH(rows) + 'px';
   w.style.flex = '0 0 auto';
   window.PIN_CELL = Math.round(cellNow());
+  if(typeof layFit === 'function') layFit();
   if(typeof decoFit === 'function') setTimeout(decoFit, 0);
 }
+/* 竖向分配：场景条高度 = 图按屏宽铺满后的自然高（3:1），条内 cover 填满、图高恒等于条高；
+   余高先给猫栏（猫高受列宽限制，最多再放大一档），剩下的才回流到场景条（同样 cover，不留空白）。
+   关键：控制条与底栏之间永远留 ≥10px，底栏不被 Safari 工具栏压住；最后再自检一次纵向溢出。 */
+function layFit(){
+  const deck = document.querySelector('.deck'), scn = document.querySelector('.scn');
+  const crewbar = document.querySelector('.crewbar'), boardwrap = document.querySelector('.boardwrap');
+  const ctl = document.querySelector('.ctlbar'), nav = document.querySelector('.bottombar'), head = document.querySelector('.topbar');
+  const app = document.querySelector('.app'), stage = document.querySelector('.stage');
+  if(!deck || !scn || !crewbar || !boardwrap || !ctl || !nav || !head || !app || !stage) return;
+  const rs = document.documentElement.style;
+  /* 量之前先清掉上一步可能留下的 thin/noscene（noscene 会把 .scn 藏掉，导致条高恒为 0 卡死） */
+  deck.classList.remove('noscene');
+  deck.classList.remove('thin');
+  const vh = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight || 0);
+  const cs = getComputedStyle(app), ds = getComputedStyle(deck);
+  /* 参考量：先把猫设成 100，量出「猫栏里除猫以外的固定部分」（气泡 42 + 内距 + 间距） */
+  rs.setProperty('--catH', '100px');
+  rs.setProperty('--bandH', '119px');
+  rs.setProperty('--stageGap', '7px');
+  const crewExtra = Math.max(0, Math.round(crewbar.offsetHeight - 100));
+  const innerW = Math.max(120, Math.round(deck.clientWidth - (parseFloat(ds.paddingLeft) || 0) - (parseFloat(ds.paddingRight) || 0)));
+  const bandNat = Math.round(innerW / 3);                       // 3:1 图铺满屏宽后的自然高
+  const vw = vwMin();
+  const catBase = vw >= 901 ? 100 : (vh <= 620 ? 100 : (vh <= 740 ? 112 : 118));
+  const deckFrame = (parseFloat(ds.paddingTop) || 0) + (parseFloat(ds.paddingBottom) || 0) +
+                    (parseFloat(ds.borderTopWidth) || 0) + (parseFloat(ds.borderBottomWidth) || 0);
+  const navMargin = parseFloat(getComputedStyle(nav).marginTop) || 0;
+  const RESERVE = 10;                                            // 控制条底边到顶栏的呼吸（真机要求 ≥8）
+  const fixed = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) +
+                head.offsetHeight + ctl.offsetHeight + nav.offsetHeight + navMargin + RESERVE +
+                boardwrap.offsetHeight + deckFrame + 21;
+  const free = vh - fixed - crewExtra;                           // 留给「场景条 + 猫」
+  let band = bandNat, cat = catBase;
+  const extra = free - (bandNat + catBase);
+  if(extra > 0){
+    cat += Math.min(extra, 14);                                  // 猫最多再放大一档
+    band += Math.max(0, extra - 14);                              // 其余回流场景条（cover 填满）
+  }else if(extra < 0){
+    band += extra;                                                // 先压场景条
+    if(band < 0){ cat += band; band = 0; }                        // 还不够才压猫
+  }
+  cat = Math.max(64, Math.round(cat));
+  band = Math.round(band);
+  if(band < 26) band = 0;                                         // 太薄就整块收成米色带（decoFit 会挂 noscene）
+  rs.setProperty('--catH', cat + 'px');
+  rs.setProperty('--bandH', band + 'px');
+  /* 自检：万一仍有纵向溢出，先砍场景条，砍到底再砍猫 */
+  let guard = 0;
+  while(document.documentElement.scrollHeight > vh && guard++ < 8){
+    const over = document.documentElement.scrollHeight - vh;
+    if(band > 0){ band = Math.max(0, band - over - 1); }
+    else { cat = Math.max(64, cat - Math.max(2, over)); }
+    rs.setProperty('--bandH', band + 'px');
+    rs.setProperty('--catH', cat + 'px');
+  }
+  /* 收口自愈：按真实底栏位置回填，余高一律给场景条（cover 填满），避免估算漂移留下底部空白 */
+  let heal = 0;
+  while(heal++ < 5){
+    const slack = Math.round(vh - nav.getBoundingClientRect().bottom - (parseFloat(cs.paddingBottom) || 0));
+    if(slack < 3) break;
+    if(document.documentElement.scrollHeight > vh) break;
+    band += slack;
+    rs.setProperty('--bandH', band + 'px');
+  }
+  window.LAY = { band: band, cat: cat, free: Math.round(free), bandNat: bandNat, vh: vh };
+}
+
 /* 装饰带（后厨一览）两态自适应：≥200px 照片+操作提示；不足 200px 只留后厨照片，提示收起 */
 function decoFit(){
   const d = document.querySelector('.deck');
@@ -1705,12 +1797,28 @@ function decoFit(){
   /* 极矮屏（如 320×568 第 241 关 5 行棋盘吃满）场景条只剩几像素，不如整块收成米色带，别留一条碎图 */
   d.classList.toggle('noscene', dh < 58);
 }
-fitBoard.again = function(){ setTimeout(function(){ fitBoard(); decoFit(); }, 60); };
+/* 真机高度基准：iPhone Safari 带底部工具栏时可视高度只有 730–760，用 100vh/100svh 都会算高被工具栏压住。
+   --vhpx 直接吃 visualViewport.height（工具栏伸缩、旋屏、地址栏收起都会刷新），版式跟着它走。 */
+function syncVH(){
+  var vv = window.visualViewport;
+  var h = Math.round((vv && vv.height) || window.innerHeight || 0);
+  if(h > 0) document.documentElement.style.setProperty('--vhpx', h + 'px');
+  return h;
+}
+syncVH();
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize', function(){ syncVH(); fitBoard(); if(typeof layFit==='function') layFit(); decoFit(); });
+  window.visualViewport.addEventListener('scroll', function(){ syncVH(); });
+}
+window.addEventListener('orientationchange', function(){ setTimeout(function(){ syncVH(); fitBoard(); if(typeof layFit==='function') layFit(); decoFit(); }, 160); });
+window.addEventListener('resize', function(){ syncVH(); });
+
+fitBoard.again = function(){ setTimeout(function(){ fitBoard(); if(typeof layFit==='function') layFit(); decoFit(); }, 60); };
 window.addEventListener('resize', fitBoard);
 window.addEventListener('orientationchange', function(){ setTimeout(fitBoard, 140); });
 if(window.visualViewport){ window.visualViewport.addEventListener('resize', fitBoard); }
 /* 首屏多打几枪：图到齐、猫栏高度定型、微信视口从临时值切到真值，任何一个时间点都可能改高度 */
-[0, 90, 280, 700, 1400, 2600].forEach(function(t){ setTimeout(function(){ applyScene(); fitBoard(); decoFit(); }, t); });
+[0, 90, 280, 700, 1400, 2600].forEach(function(t){ setTimeout(function(){ syncVH(); applyScene(); fitBoard(); if(typeof layFit==='function') layFit(); decoFit(); }, t); });
 /* 每日时长奖励：累计在线满档即可领，四档合计 2000 金币，次日零点重置 */
 const DAILY_TIERS = [
   { min: 5,  coin: 200 },
@@ -3114,16 +3222,14 @@ function renderCrew(){
     const bCls = 'bubble' + (done ? ' done' : '') + (canServe ? ' serve' : '') + (dual ? ' dual' : '');
     if(bEl.className !== bCls) bEl.className = bCls;
     let inner = '';
+    /* 气泡里只放食物图 + 小心心，一个文字都不写（菜名/「上菜」全部去掉） */
     if(done){
       inner = '<div class="hearts">' + '❤'.repeat(need) + '</div>';
     } else {
       inner = '<img class="bico' + (dual && sl.gotA ? ' done1' : '') + '" src="' + cartURL(o.c, o.t) + '" alt="" draggable="false">' +
         (dual ? '<img class="bico bico2' + (dual && sl.gotB ? ' done1' : '') + '" src="' + cartURL(o.c2, o.t2) + '" alt="" draggable="false">' : '') +
-        /* 单行气泡：未达成显示菜名，达成可上菜就在同一行换成"上菜"；进度只靠心心，不再有第二三行 */
-        '<div class="binfo"><b' + (canServe ? ' class="sk"' : '') + '>' +
-          (canServe ? '上菜' : (dual ? '双拼' : cname(o.c, o.t))) + '</b>' +
-          (isFire ? '<i class="ttl' + (fireLeft > 0 ? '' : ' out') + '" data-slot="' + pos + '">' +
-            (fireLeft > 0 ? ('⚡ ' + Math.ceil(fireLeft) + 's') : '火过了') + '</i>' : '') + '</div>' +
+        (isFire ? '<i class="ttl' + (fireLeft > 0 ? '' : ' out') + '" data-slot="' + pos + '">' +
+          (fireLeft > 0 ? ('⚡ ' + Math.ceil(fireLeft) + 's') : '火过了') + '</i>' : '') +
         '<div class="hearts">' + heartsHTML(sl.got || 0, need) + '</div>';
     }
     bEl.innerHTML = inner;
