@@ -516,6 +516,54 @@ body.fuse .stage{gap:6px}
 .res2btn{margin-top:14px}
 .res2btn .btn{min-width:118px;padding:10px 22px;font-size:14px}
 .res2foot{margin-top:11px;font-size:11px;color:#b08a5f;letter-spacing:1px}
+.fstrk{position:absolute;right:-9px;top:-9px;z-index:3;font-style:normal;line-height:1.4;
+  padding:0 5px;border-radius:999px;background:linear-gradient(180deg,#ffe6c8,#ffd28f);
+  box-shadow:0 1px 4px rgba(160,100,40,.35);pointer-events:none}
+.fstrk b{font-size:10px;letter-spacing:.3px;color:#a8551f;white-space:nowrap}
+.fstrk.flash{animation:streakFlash .9s ease-out forwards}
+@keyframes streakFlash{0%{transform:scale(1.12);opacity:1}35%{transform:scale(1);opacity:1}
+  100%{transform:scale(.86);opacity:0}}
+.res2rows{margin:6px 2px 2px;border-radius:12px;background:rgba(255,252,244,.86);
+  border:1px solid rgba(224,205,175,.7);overflow:hidden}
+.res2rows .rrow{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:4px 9px;font-size:12px;color:#6f5a45;line-height:1.35}
+.res2rows .rrow + .rrow{border-top:1px dashed rgba(224,205,175,.65)}
+.res2rows .rrow span{opacity:.85}
+.res2rows .rrow b{color:#8a5a2c;font-size:12.5px}
+.res2rows .rrow.dimrow b{color:#a99a88;font-weight:500}
+.res2rows .rrow.total{background:rgba(255,238,208,.9)}
+.res2rows .rrow.total b{color:#c9622c;font-size:14px}
+/* 矮屏（≤720 高）与窄屏（≤400 宽）：结算弹窗收紧，逐项仍拆开，按钮永远够得着 */
+@media (max-height:720px){
+  .res2art{height:118px} .res2art.small{height:104px}
+  .res2cat{height:118px} .res2art.small .res2cat{height:104px}
+  .res2title{font-size:22px;letter-spacing:5px}
+  .res2stars{font-size:17px;letter-spacing:4px}
+  .res2foot{margin-top:6px}
+  .res2rows .rrow{padding:3px 8px;font-size:11px}
+  .res2btn{position:sticky;bottom:-6px;z-index:4;padding:6px 0 2px;
+    background:linear-gradient(180deg,rgba(253,236,202,0),rgba(253,236,202,.97) 44%)}
+}
+@media (max-width:400px){
+  .res2rows{display:grid;grid-template-columns:1fr 1fr;column-gap:0}
+  .res2rows .rrow{border-top:1px dashed rgba(224,205,175,.55)}
+  .res2rows .rrow + .rrow{border-top:1px dashed rgba(224,205,175,.55)}
+  .res2rows .rrow:nth-child(1),.res2rows .rrow:nth-child(2){border-top:0}
+  .res2rows .rrow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .res2rows .rrow.total{grid-column:1 / -1;border-top:1px solid rgba(224,205,175,.75)}
+}
+/* 320 档：结算弹窗收紧，逐项拆开后仍要一屏放得下（不靠滚动） */
+@media (max-width:360px){
+  .res2title{font-size:21px;letter-spacing:4px}
+  .res2stars{font-size:16px;letter-spacing:3px}
+  .res2art{height:92px} .res2art.small{height:84px}
+  .res2cat{height:92px} .res2art.small .res2cat{height:84px}
+  .res2rows{margin:4px 2px 2px;display:block}      /* 320 档回到单列，别把「交货」标签挤成省略号 */
+  .res2rows .rrow{padding:2px 8px;font-size:10.5px}
+  .res2rows .rrow b{font-size:11px}
+  .res2rows .rrow.total{border-top:1px solid rgba(224,205,175,.75)}
+  .res2rows .rrow.total b{font-size:13px}
+}
 .res2foot span{cursor:pointer;border-bottom:1px dashed #dcc09a;padding-bottom:1px}
 .sheet h2:empty,.sheet .sub:empty{display:none}
 
@@ -1311,7 +1359,8 @@ body.fuse .stage{gap:6px}
     </div>
     <div class="hud">
       <div class="chip"><span>关卡</span><b id="hudLevel">1</b></div>
-      <div class="chip gold"><span>金币</span><b id="hudCoin">0</b></div>
+      <div class="chip gold" style="position:relative"><span>金币</span><b id="hudCoin">0</b>
+        <em class="fstrk" id="hudStreakBox" style="display:none"><b id="hudStreak">🔥×0</b></em></div>
       <div class="chip"><span>完美</span><b id="hudPerfect">0</b></div>
       <button class="giftbtn" id="giftBtn" title="每日时长奖励"><span>时</span><i class="gdot" id="giftDot" style="display:none"></i></button>
       <button class="giftbtn" id="muteBtn" title="声音开关">音</button>
@@ -1360,7 +1409,7 @@ body.fuse .stage{gap:6px}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-25.14';
+const BUILD = '2026-12-25.15';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -1529,6 +1578,48 @@ const CU_ART = {
 };
 /** 每系 30 关；300 关封顶（8 系 240 + 融汇贯通 60） */
 const SEC_LV = 30, FUSE_LV = 240, LAST_LV = 300;
+
+/* ===================== 结算金币规则（全表集中，改这里就能一键调） ===================== */
+/* 一关结算 = 基础 + 交货 + 完美 + 剩余时长 + 收藏 + 连胜（卷章特例另行叠加/扣减） */
+const COIN_RULE = {
+  base: 40,              /* 基础金币：每关固定发 40，通关就发 */
+  perDish: 10,           /* 交货金币：实际提交菜数 × 10，提交本身不发币 */
+  perfect: 5,            /* 完美通关：满足完美条件固定 +5 */
+  perfectZhe: 12,        /* 浙卷（精细）完美奖励抬到 12，沿用旧规则 */
+  timeCoin: 5,           /* 剩余时长奖励的金额 */
+  timePct: 0.30,         /* 剩余时长占总时长 ≥ 30% 才给这 5 枚（浙卷完美门槛 55% 另算） */
+  collectTop: 10,        /* 收藏加成上限：一关最多 +10 */
+  collectK: 10,          /* 收藏加成 = 图鉴收集度 × 10，向下取整 */
+  streakTiers: [         /* 连胜档位：累进不叠加，≥10 关封顶 +20 */
+    { n: 10, coin: 20 },
+    { n: 5,  coin: 10 },
+    { n: 3,  coin: 5  }
+  ],
+  streakKeep: true       /* true = 连胜写进存档 S.perfectStreak，断线/重开不清零，只有"没打出完美"才清零 */
+};
+/* 菜品图鉴口径：8 系 × 6 链 × 4 级 = 192 道。
+   开卷即解锁该系 1-2 级；本卷打到第 5 桌解锁 3 级；打到第 11 桌解锁 4 级。 */
+const DISH_TIER_GATE = [0, 0, 5, 11];
+function dishStat(){
+  let got = 0, all = 0;
+  CUISINES.forEach(function(cu, i){
+    all += CHAINS.length * 4;
+    if(!cuUnlocked(i)) return;                       /* 菜谱还没翻到的卷，一道都不算解锁 */
+    const tables = Math.max(0, Math.min(SEC_LV, (S.best || 1) - i * SEC_LV));
+    for(let t = 1; t <= 4; t++) if(tables >= DISH_TIER_GATE[t - 1]) got += CHAINS.length;
+  });
+  return { got: got, all: all, ratio: all ? got / all : 0 };
+}
+function collectCoin(){ return Math.min(COIN_RULE.collectTop, Math.floor(dishStat().ratio * COIN_RULE.collectK)); }
+function streakCoin(n){
+  for(let i = 0; i < COIN_RULE.streakTiers.length; i++) if(n >= COIN_RULE.streakTiers[i].n) return COIN_RULE.streakTiers[i].coin;
+  return 0;
+}
+function streakNeed(n){                              /* 还差几关到下一档（弹窗里显示「连胜 n/3」用） */
+  const t = COIN_RULE.streakTiers.slice().sort(function(a, b){ return a.n - b.n; });
+  for(let i = 0; i < t.length; i++) if(n < t[i].n) return t[i].n;
+  return t[t.length - 1].n;
+}
 function isFuse(L){
   const lv = Math.max(1, L || (typeof S !== 'undefined' && S ? S.level : 1));
   return lv > FUSE_LV;
@@ -2283,7 +2374,7 @@ function migrateSave(d){
 function defaultState(){
   return {
     saveVer:SAVE_VER, pity:{ sr:0, sssr:0 }, revive:false,
-    level:1, best:1, coins:120, perfect:0,
+    level:1, best:1, coins:120, perfect:0, perfectStreak:0,
     board:new Array(BCELLS).fill(null), spots:[], orders:[], slots:[],
     needed:3, done:0, timeLeft:0, timeTotal:0, started:false, ruined:false, pending:false,
     merges:0, playSec:0, claimed:0, dogCd:0, stockMiss:false,
@@ -2367,6 +2458,7 @@ function normalizeState(d){
   if(typeof out.owed !== 'number' || out.owed < 0) out.owed = 0;
   if(!Array.isArray(out.lockCells)) out.lockCells = [];
   out.coins = Math.max(0, Math.round(+out.coins || 0));
+  out.perfectStreak = Math.max(0, Math.round(+out.perfectStreak || 0));   /* 连续完美关数：跨会话保留，只有"没打出完美"才清零 */
   out.saveVer = Math.min(SAVE_VER, Math.max(1, Math.round(+out.saveVer || SAVE_VER)));
   if(!out.pity || typeof out.pity !== 'object') out.pity = { sr:0, sssr:0 };
   out.pity.sr   = Math.max(0, Math.round(+out.pity.sr   || 0));
@@ -2413,7 +2505,7 @@ function load(){
 const $ = id => document.getElementById(id);
 const els = {};
 function bindEls(){
-  ['board','hudLevel','hudCoin','hudPerfect','hudTime','hudOrder','hudOrderLabel',
+  ['board','hudLevel','hudCoin','hudPerfect','hudStreak','hudStreakBox','hudTime','hudOrder','hudOrderLabel',
    'crew','dogBox','dogImg','dogCd','dogTip',
    'modalLayer','sheet','toast'].forEach(k => els[k] = $(k));
 }
@@ -3022,7 +3114,28 @@ function heartsHTML(got, need){
   for(let i=0;i<need;i++) h += '<i class="' + (i < got ? '' : 'off') + '">' + (i < got ? '❤' : '♡') + '</i>';
   return h;
 }
+let lastStreakShown = 0;        /* 页头连胜标：>=2 才出现，中断时闪一下再消失 */
+function renderStreak(){
+  if(!els.hudStreakBox) return;
+  const st = S.perfectStreak || 0;
+  if(st >= 2){
+    els.hudStreakBox.style.display = '';
+    els.hudStreakBox.classList.remove('flash');
+    els.hudStreak.textContent = '🔥×' + st;
+  } else if(lastStreakShown >= 2 && els.hudStreakBox.style.display !== 'none'){
+    /* 中断：先闪一下 ×0 再收起，不弹窗打扰 */
+    els.hudStreak.textContent = '×0';
+    els.hudStreakBox.classList.remove('flash');
+    void els.hudStreakBox.offsetWidth;
+    els.hudStreakBox.classList.add('flash');
+    setTimeout(function(){ els.hudStreakBox.style.display = 'none'; }, 900);
+  } else {
+    els.hudStreakBox.style.display = 'none';
+  }
+  lastStreakShown = st;
+}
 function renderHud(){
+  renderStreak();
   if(S.feast){
     els.hudLevel.textContent = '宴';
     els.hudCoin.textContent = S.coins;
@@ -4543,22 +4656,29 @@ function levelClear(){
     slotsOf().forEach(sl=>{ if(sl.late){ S.fireLate = (S.fireLate || 0) + sl.late; sl.late = 0; } });
   }
   const perfect = pct >= need && !S.ruined && !(vol === 3 && S.fireBurned);
-  const per = 10;
-  const bonus = Math.round(S.done * per);        // 每交货 1 件 = 10 金币
-  const timeCoin = 0;                            // 剩余时间不再直接换币，只作为完美判定
-  const cb = coinBonus();
-  let extra = 0;
-  if(perfect){ extra = vol === 6 ? 12 : 5; S.perfect++; }   // 浙卷完美奖励翻倍
-  const fireCoin = vol === 3 ? (S.fireGot || 0) * 5 : 0;   /* 川卷：抢火每单 +5 */
-  const fireLateCoin = vol === 3 ? Math.round(S.fireLate || 0) : 0;   /* 过火每秒 -1 */
-  let base = Math.max(0, bonus + extra + timeCoin + fireCoin - fireLateCoin);
-  if(vol === 7) base = Math.round(base * 1.1);               // 湘卷：鼠客更凶，菜更值钱
+  /* 连胜：完美 +1，本关不完美清零（计数进存档 perfectStreak，断线/重开都不清） */
+  if(perfect){ S.perfect++; S.perfectStreak = Math.max(0, Math.round((S.perfectStreak || 0) + 1)); }
+  else S.perfectStreak = 0;
+  const streak = S.perfectStreak || 0;
+  /* 逐项拆开算（顺序即弹窗里显示的顺序） */
+  const ds = dishStat();
+  const cBase    = COIN_RULE.base;                                   /* 基础 */
+  const cDish    = Math.round(S.done * COIN_RULE.perDish);           /* 交货 ×N */
+  const cPerfect = perfect ? (vol === 6 ? COIN_RULE.perfectZhe : COIN_RULE.perfect) : 0;
+  const cTime    = pct >= COIN_RULE.timePct ? COIN_RULE.timeCoin : 0;
+  const cCollect = collectCoin();                                    /* 收藏：收集度×10 取整，上限 10 */
+  const cStreak  = streakCoin(streak);                               /* 连胜：3/5/10 档，累进不叠加 */
+  const fireCoin = vol === 3 ? (S.fireGot || 0) * 5 : 0;             /* 川卷：抢火每单 +5 */
+  const fireLateCoin = vol === 3 ? Math.round(S.fireLate || 0) : 0;   /* 川卷：过火每秒 -1 */
+  /* 卷章特例单独算成"差额"，这样弹窗里逐项相加一定等于合计，玩家不会觉得数字对不上 */
+  const core = Math.max(0, cBase + cDish + cPerfect + cTime + cCollect + cStreak + fireCoin - fireLateCoin);
+  let gain = core, dVol = 0, dEnd = 0;
+  if(vol === 7){ dVol = Math.round(gain * 1.1) - gain; gain += dVol; }   // 湘卷：鼠客更凶，菜更值钱
   const pay = volPay(S.level);                               // 后期卷次补偿，最多 +40%
-  if(pay > 0) base = Math.round(base * (1 + pay / 100));
-  const addBonus = Math.round(base * cb.total / 100);   // 收藏加成
-  let gain = base + addBonus;
+  let dPay = 0;
+  if(pay > 0){ dPay = Math.round(gain * (1 + pay / 100)) - gain; gain += dPay; }
   if(S.endless){                                        // 无尽席面：金币加倍，并记最高席数
-    gain = gain * 2;
+    dEnd = gain; gain = gain * 2;
     if(S.level > LAST_LV) S.st.endless = Math.max(S.st.endless || 0, S.level - LAST_LV);
   }
   S.coins += gain;
@@ -4577,9 +4697,21 @@ function levelClear(){
   html += '<div class="res2stars">' + (perfect ? '★★★' : '★★☆') + '</div>';
   html += '<div class="res2art"><div class="res2glow"></div><img class="res2cat" src="' + IMG[(CATS[ci] || CATS[0]).img] + '" alt="" draggable="false"></div>';
   html += '<div class="res2meta">第 ' + S.level + ' 关 · 用时 ' + Math.max(0, S.timeTotal - S.timeLeft).toFixed(1) + ' 秒' + (S.ruined ? ' · 被偷吃过' : '') + '</div>';
-  html += '<div class="res2pile"><span class="coin"></span>本关进账<b>+' + (base + addBonus) + '</b></div>';
-  html += '<div class="res2detail">交货 ' + S.done + '×' + per + '=' + bonus + ' · 完美+' + extra + ' · 剩余 ' + Math.round(S.timeLeft) + 's' +
-    (fireCoin > 0 ? ' · 抢火+' + fireCoin : '') + (fireLateCoin > 0 ? ' · 过火-' + fireLateCoin : '') + (cb.total > 0 ? ' · 收藏+' + cb.total + '%' : '') + (pay > 0 ? ' · 卷次+' + pay + '%' : (vol === 7 ? ' · 辣手+' + 10 + '%' : '')) + '</div>';
+  html += '<div class="res2pile"><span class="coin"></span>本关进账<b>+' + gain + '</b></div>';
+  html += '<div class="res2rows">';
+  html += '<div class="rrow"><span>基础</span><b>+' + cBase + '</b></div>';
+  html += '<div class="rrow"><span>交货</span><b>' + S.done + ' 道 × ' + COIN_RULE.perDish + ' = +' + cDish + '</b></div>';
+  html += '<div class="rrow' + (cPerfect ? '' : ' dimrow') + '"><span>完美通关</span><b>' + (cPerfect ? '+' + cPerfect : (perfect ? '+0' : '未达成')) + '</b></div>';
+  html += '<div class="rrow' + (cTime ? '' : ' dimrow') + '"><span>剩余时长 ' + Math.round(pct * 100) + '%</span><b>' + (cTime ? '+' + cTime : '不足 ' + Math.round(COIN_RULE.timePct * 100) + '%') + '</b></div>';
+  html += '<div class="rrow' + (cCollect ? '' : ' dimrow') + '"><span>收藏 ' + ds.got + '/' + ds.all + '</span><b>' + (cCollect ? '+' + cCollect : '+0') + '</b></div>';
+  html += '<div class="rrow' + (cStreak ? '' : ' dimrow') + '"><span>连胜</span><b>' + (cStreak ? '🔥 ' + streak + ' 关 +' + cStreak : '连胜 ' + streak + '/' + streakNeed(streak) + '（不够档）') + '</b></div>';
+  if(fireCoin > 0)     html += '<div class="rrow"><span>川卷抢火</span><b>+' + fireCoin + '</b></div>';
+  if(fireLateCoin > 0) html += '<div class="rrow"><span>川卷过火</span><b>-' + fireLateCoin + '</b></div>';
+  if(dVol > 0) html += '<div class="rrow"><span>湘卷加成</span><b>+' + dVol + '</b></div>';
+  if(dPay > 0) html += '<div class="rrow"><span>卷次加成 ' + pay + '%</span><b>+' + dPay + '</b></div>';
+  if(dEnd > 0) html += '<div class="rrow"><span>无尽加倍</span><b>+' + dEnd + '</b></div>';
+  html += '<div class="rrow total"><span>本关合计</span><b>+' + gain + '</b></div>';
+  html += '</div>';
   html += '<div class="res2detail2">余额 ' + S.coins + ' 枚 · 可抽 ' + Math.floor(S.coins / PULL_COST) + ' 次' + (newCats.length ? ' · 新伙伴 ' + newCats.join('、') : '') + '</div>';
   html += '<div class="btnrow res2btn">';
   html += '<button class="btn ghostbtn" data-act="gacha">去抽卡</button>';
@@ -5821,11 +5953,12 @@ function pageHelp(){
   h += '<li><b>本关要交几件</b>：第 1 关 3 件，每过 5 关 +1 件，<b>50 件封顶</b>。每只猫最多接 3 单，交满了它就走，新猫（可能是同一个品种）顶上接着接。</li>';
   h += '<li><b>关卡时间</b>：第 1 关 45 秒，每过 5 关同时 +1 件订单、+5 秒，一直累加不回退。菜品等级按关卡段位固定给，不会因为时间紧就自动降档。</li>';
   h += '<li><b>完美</b>：交完时剩余时间还在三成以上、且没被老鼠偷吃过，就是完美，多拿 5 金币。</li>';
+  h += '<li><b>连胜</b>：连着打出完美就攒连胜，满 3 关本关 +5、满 5 关 +10、满 10 关 +20（后面一直 +20，不叠加）；哪一关没打出完美，连胜立刻清零，要重新从 3 关爬。连胜存在本地存档里，关掉页面、断线重开都还在，页头会显示 🔥×N。</li>';
   h += '<li><b>关卡节奏</b>：件数只增不减、50 件封顶，开新卷也不回退。菜品等级 1-5 关 1-2 级，6-10 关 2-3 级，11-20 关 2-4 级（2/3 为主 4 级为辅），21-30 关 3 级为主 2/4 级为辅，每卷开卷前 5 关缓回 2-4 级（2/3 为主），31 关往后 3/4 级为主、2 级为辅。等级按段位固定给，不随手速降档。</li>';
   h += '<li><b>每一卷有自己的规矩</b>：第 2 卷鲁菜是大件席（四成订单点 3 级大件，件数少 1 件、单价 +15%）；第 3 卷川菜是急火单（每张单自带火光窗口，1 级 20 秒、4 级 50 秒，窗口内交货结算每单 +5；过火不换单，但这关拿不到完美，而且每超 1 秒扣 1 金币）；第 4 卷粤菜是双拼（一单要两道不同的菜各一件，两道上齐才算交单，等级压在 3 级以内）；第 5 卷闽菜是汤水（汤料出得更多，一半订单是汤）；第 6 卷浙菜是精细（完美门槛抬到 55%，完美奖励 +12）；第 7 卷湘菜是辣手（鼠客出现概率 ×1.5，这一卷金币 +10%）；第 8 卷徽菜是重器（开场上 3 件大器压住随机 3 格，每交齐一单挪开一件，最多解到全开）。</li>';
   h += '<li><b>没有步数限制</b>，也没有洗牌；手慢了只会超时，不会卡死。</li>';
   h += '<li><b>老鼠</b>：监工鼠限时内凑够 3 次合成会补 10 秒；馋嘴鼠会吃掉相邻货品，被吃过的这关不算完美，它连着两趟没吃到会自己走。</li>';
-  h += '<li><b>金币</b>：交货不给金币，按结算时的交货件数 ×10 结算，完美再 +5，各卷还有自己的加成；右上角「时」按当日累计在线时长发奖，5 / 10 / 30 / 60 分钟四档，分别 200 / 400 / 600 / 800 金币，每天最多 2000。成就也有奖励；100 金币抽一次卡面。</li>';
+  h += '<li><b>金币</b>：一关的进账 = 基础 40 + 交货件数×10 + 完美 +5 + 剩余时长够三成 +5 + 收藏 +x（图鉴收集度×10 向下取整，最多 +10）+ 连胜 +y（3/5/10 档）；结算弹窗会把每一行拆开给你看。右上角「时」按当日累计在线时长发奖，5 / 10 / 30 / 60 分钟四档，分别 200 / 400 / 600 / 800 金币，每天最多 2000。成就也有奖励；100 金币抽一次卡面。</li>';
   h += '<li><b>名册</b>：九只猫开局就能上阵，随时换人；它们各自的来历要等你做出成绩才肯讲。</li>';
   h += '<li><b>服装</b>：衣服和猫是两层，抽到一件衣服，九只猫都能穿（同一件同一时间只在一只猫身上，换给别的猫前一只会自动脱下来）。六季（春 / 夏 / 秋 / 冬 / 日 / 月）各 1 件，加生肖 3 件、星座 3 件，共 12 件；同一件抽到 2 / 4 / 6 / 10 次依次是铜、银、金、钻框，钻框再 +2%（最多 +10%）。</li>';
   h += '<li><b>宴会</b>：每卷末（第 30 桌）送来一张赴宴帖。点开先看帖，再花 60 秒给三只猫选装（可以点系列筛着挑），选完按衣装分、同系列、应景算出服装加成（最高 +60%）；旗手鼠把门，穿得体面才进得去。</li>';
