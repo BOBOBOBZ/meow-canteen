@@ -489,21 +489,21 @@ body.fuse .stage{gap:6px}
 
 /* ===== 结算 · 通关卡 ===== */
 .res2{text-align:center;position:relative;padding:0 0 2px}
-.res2title{font-family:"Noto Serif SC",serif;font-weight:900;font-size:31px;letter-spacing:9px;color:#d9501c;
-  text-shadow:0 3px 0 #fff3dc,0 6px 14px rgba(220,120,50,.22)}
-.res2title.lose{color:#9a6a45;text-shadow:0 3px 0 #fff3dc}
-.res2stars{font-size:25px;letter-spacing:7px;color:#f2a52a;margin:2px 0 0;text-shadow:0 2px 0 #fff2d2}
+.res2title{position:relative;z-index:3;font-family:"Noto Serif SC",serif;font-weight:900;font-size:31px;letter-spacing:9px;color:#d9501c;
+  text-shadow:0 2px 4px rgba(160,90,40,.30),0 1px 1px rgba(120,62,24,.34)}
+.res2title.lose{color:#9a6a45;text-shadow:0 2px 4px rgba(150,100,50,.26)}
+.res2stars{position:relative;z-index:3;font-size:25px;letter-spacing:7px;color:#f2a52a;margin:2px 0 0;text-shadow:0 2px 3px rgba(160,90,40,.32)}
 .res2art{position:relative;height:206px;display:flex;align-items:flex-end;justify-content:center;margin-top:-2px}
 .res2art.small{height:168px}
-.res2glow{position:absolute;left:50%;bottom:2px;width:300px;height:300px;transform:translateX(-50%);
-  background:repeating-conic-gradient(from 0deg,rgba(255,213,138,.62) 0 8deg,rgba(255,240,205,0) 8deg 16deg);
+.res2glow{position:absolute;left:50%;bottom:0;height:100%;aspect-ratio:1/1;width:auto;transform:translateX(-50%);z-index:0;
+  background:repeating-conic-gradient(from 0deg,rgba(255,205,120,.56) 0 7deg,rgba(255,240,205,0) 7deg 15deg);
   border-radius:50%;
-  -webkit-mask:radial-gradient(circle at 50% 50%,#000 24%,transparent 66%);
-  mask:radial-gradient(circle at 50% 50%,#000 24%,transparent 66%);
+  -webkit-mask:radial-gradient(circle at 50% 52%,transparent 0 12%,rgba(0,0,0,.42) 34%,#000 52%,rgba(0,0,0,.55) 74%,transparent 96%);
+  mask:radial-gradient(circle at 50% 52%,transparent 0 12%,rgba(0,0,0,.42) 34%,#000 52%,rgba(0,0,0,.55) 74%,transparent 96%);
   animation:res2spin 28s linear infinite;pointer-events:none}
 .res2glow.dim{opacity:.4;filter:grayscale(.45)}
 @keyframes res2spin{to{transform:translateX(-50%) rotate(360deg)}}
-.res2cat{position:relative;height:200px;width:auto;object-fit:contain;
+.res2cat{position:relative;z-index:1;height:200px;width:auto;object-fit:contain;
   filter:drop-shadow(0 12px 20px rgba(150,100,50,.26));animation:res2in .5s cubic-bezier(.2,1.4,.4,1) both}
 .res2art.small .res2cat{height:160px}
 @keyframes res2in{from{transform:translateY(16px) scale(.9);opacity:0}to{transform:none;opacity:1}}
@@ -536,6 +536,9 @@ body.fuse .stage{gap:6px}
 .res2rows .rrow span{opacity:.85}
 .res2rows .rrow b{color:#8a5a2c;font-size:12.5px}
 .res2rows .rrow.dimrow b{color:#a99a88;font-weight:500}
+.res2rows .rrow.streak{flex-wrap:wrap}
+.res2rows .rrow.streak i.hi{flex:1 1 100%;font-style:normal;font-size:10px;color:#b3a08b;letter-spacing:.3px;
+  text-align:left;line-height:1.25;margin-top:-1px}
 .res2rows .rrow.total{background:rgba(255,238,208,.9)}
 .res2rows .rrow.total b{color:#c9622c;font-size:14px}
 /* 矮屏（≤720 高）与窄屏（≤400 宽）：结算弹窗收紧，逐项仍拆开，按钮永远够得着 */
@@ -548,8 +551,15 @@ body.fuse .stage{gap:6px}
   .res2rows .rrow{padding:3px 8px;font-size:11px}
   .res2btn{position:sticky;bottom:-6px;z-index:4;padding:6px 0 2px;
     background:linear-gradient(180deg,rgba(253,236,202,0),rgba(253,236,202,.97) 44%)}
+  .res2btn .btn{min-width:96px;padding:9px 13px;font-size:13px}
+}
+@media (max-width:440px){                 /* 412 这种窄桌面/大屏机：三颗按钮也要一行 */
+  .res2btn .btn{min-width:92px;padding:9px 10px;font-size:13px}
+  .res2btn{gap:8px}
 }
 @media (max-width:400px){
+  .res2btn .btn{min-width:88px;padding:9px 9px;font-size:12.5px}
+  .res2btn{gap:8px}
   .res2rows{display:grid;grid-template-columns:1fr 1fr;column-gap:0}
   .res2rows .rrow{border-top:1px dashed rgba(224,205,175,.55)}
   .res2rows .rrow + .rrow{border-top:1px dashed rgba(224,205,175,.55)}
@@ -1338,7 +1348,9 @@ body.fuse .bubble.serve .bico{border-radius:50%;box-shadow:0 0 0 2px #6fae45,0 4
   animation:serveFloat 1.7s ease-in-out infinite}
 body.fuse .bubble.serve .bico.bico2{border-radius:50%;animation-delay:.35s;box-shadow:0 0 0 2px rgba(255,252,242,.95),0 2px 6px rgba(120,80,40,.22)}
 @keyframes serveFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.05)}}
-@media (max-width:340px){ body.fuse .bubble{min-height:52px} body.fuse .bubble .bico{width:50px;height:50px}
+@media (max-width:340px){
+  .res2btn{gap:6px}
+  .res2btn .btn{min-width:80px;padding:9px 5px;font-size:12px} body.fuse .bubble{min-height:52px} body.fuse .bubble .bico{width:50px;height:50px}
   body.fuse .bubble .bico.bico2{width:38px;height:38px;margin-left:-7px}
   body.fuse .bubble .hearts{transform:translateX(19px)} body.fuse .bubble.dual .hearts{transform:translateX(28px)} }
 /* 川卷急火倒计时贴在气泡角上，不额外占行高 —— 九卷（含川、粤）气泡一律同高，换卷不跳 */
@@ -1415,7 +1427,7 @@ body.fuse .stage{gap:6px}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-25.17';
+const BUILD = '2026-12-25.18';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -1625,6 +1637,11 @@ function streakNeed(n){                              /* 还差几关到下一档
   const t = COIN_RULE.streakTiers.slice().sort(function(a, b){ return a.n - b.n; });
   for(let i = 0; i < t.length; i++) if(n < t[i].n) return t[i].n;
   return t[t.length - 1].n;
+}
+function streakNextTier(n){                          /* 下一档（n 与 coin），封顶了返回 null */
+  const t = COIN_RULE.streakTiers.slice().sort(function(a, b){ return a.n - b.n; });
+  for(let i = 0; i < t.length; i++) if(n < t[i].n) return t[i];
+  return null;
 }
 function isFuse(L){
   const lv = Math.max(1, L || (typeof S !== 'undefined' && S ? S.level : 1));
@@ -4711,7 +4728,11 @@ function levelClear(){
   html += '<div class="rrow' + (cPerfect ? '' : ' dimrow') + '"><span>完美通关</span><b>' + (cPerfect ? '+' + cPerfect : (perfect ? '+0' : '未达成')) + '</b></div>';
   html += '<div class="rrow' + (cTime ? '' : ' dimrow') + '"><span>剩余时长 ' + Math.round(pct * 100) + '%</span><b>' + (cTime ? '+' + cTime : '不足 ' + Math.round(COIN_RULE.timePct * 100) + '%') + '</b></div>';
   html += '<div class="rrow' + (cCollect ? '' : ' dimrow') + '"><span>收藏 ' + ds.got + '/' + ds.all + '</span><b>' + (cCollect ? '+' + cCollect : '+0') + '</b></div>';
-  html += '<div class="rrow' + (cStreak ? '' : ' dimrow') + '"><span>连胜</span><b>' + (cStreak ? '🔥 ' + streak + ' 关 +' + cStreak : streak + '/' + streakNeed(streak) + ' · 未达标') + '</b></div>';
+  if(streak >= 3){
+    const nx = streakNextTier(streak);
+    const hint = nx ? ('再连 ' + (nx.n - streak) + ' 关 +' + nx.coin) : '已达上限';
+    html += '<div class="rrow streak"><span>连胜 ' + streak + ' · 已得</span><b>+' + cStreak + '</b><i class="hi">' + hint + '</i></div>';
+  }
   if(fireCoin > 0)     html += '<div class="rrow"><span>川卷抢火</span><b>+' + fireCoin + '</b></div>';
   if(fireLateCoin > 0) html += '<div class="rrow"><span>川卷过火</span><b>-' + fireLateCoin + '</b></div>';
   if(dVol > 0) html += '<div class="rrow"><span>湘卷加成</span><b>+' + dVol + '</b></div>';
@@ -4722,6 +4743,7 @@ function levelClear(){
   html += '<div class="res2detail2">余额 ' + S.coins + ' 枚 · 可抽 ' + Math.floor(S.coins / PULL_COST) + ' 次' + (newCats.length ? ' · 新伙伴 ' + newCats.join('、') : '') + '</div>';
   html += '<div class="btnrow res2btn">';
   html += '<button class="btn ghostbtn" data-act="gacha">去抽卡</button>';
+  if(!perfect) html += '<button class="btn ghostbtn" data-act="retry">再来一次</button>';
   if(feastGate()){
     html += '<button class="btn" data-act="feast">赴宴 · 开下一卷</button>';
   } else if(S.level >= LAST_LV){
