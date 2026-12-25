@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,shrink-to-fit=no,viewport-fit=cover">
-<title>喵喵桃桃宴 · 猫咪备货铺</title>
+<title>猫咪小食堂</title>
+<meta name="apple-mobile-web-app-title" content="猫咪小食堂">
+<meta property="og:title" content="猫咪小食堂">
+<meta property="og:description" content="Q 版三猫合成小游戏：合成菜品、上菜给猫，八系三百桌。">
+<meta name="twitter:title" content="猫咪小食堂">
+<meta name="twitter:description" content="Q 版三猫合成小游戏：合成菜品、上菜给猫，八系三百桌。">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
 <style>
 :root{
@@ -549,7 +554,8 @@ body.fuse .stage{gap:6px}
   .res2rows .rrow{border-top:1px dashed rgba(224,205,175,.55)}
   .res2rows .rrow + .rrow{border-top:1px dashed rgba(224,205,175,.55)}
   .res2rows .rrow:nth-child(1),.res2rows .rrow:nth-child(2){border-top:0}
-  .res2rows .rrow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .res2rows .rrow span{white-space:nowrap;flex:0 0 auto}
+  .res2rows .rrow b{min-width:0;text-align:right}
   .res2rows .rrow.total{grid-column:1 / -1;border-top:1px solid rgba(224,205,175,.75)}
 }
 /* 320 档：结算弹窗收紧，逐项拆开后仍要一屏放得下（不靠滚动） */
@@ -1354,7 +1360,7 @@ body.fuse .stage{gap:6px}
     <div class="brand">
       <div>
         <h1>猫咪小食堂</h1>
-        <p>合成上菜 · 小猫备货铺</p>
+        <p>合成上菜 · 八系三百桌</p>
       </div>
     </div>
     <div class="hud">
@@ -1409,7 +1415,7 @@ body.fuse .stage{gap:6px}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-25.16';
+const BUILD = '2026-12-25.17';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -4705,7 +4711,7 @@ function levelClear(){
   html += '<div class="rrow' + (cPerfect ? '' : ' dimrow') + '"><span>完美通关</span><b>' + (cPerfect ? '+' + cPerfect : (perfect ? '+0' : '未达成')) + '</b></div>';
   html += '<div class="rrow' + (cTime ? '' : ' dimrow') + '"><span>剩余时长 ' + Math.round(pct * 100) + '%</span><b>' + (cTime ? '+' + cTime : '不足 ' + Math.round(COIN_RULE.timePct * 100) + '%') + '</b></div>';
   html += '<div class="rrow' + (cCollect ? '' : ' dimrow') + '"><span>收藏 ' + ds.got + '/' + ds.all + '</span><b>' + (cCollect ? '+' + cCollect : '+0') + '</b></div>';
-  html += '<div class="rrow' + (cStreak ? '' : ' dimrow') + '"><span>连胜</span><b>' + (cStreak ? '🔥 ' + streak + ' 关 +' + cStreak : '连胜 ' + streak + '/' + streakNeed(streak) + '（不够档）') + '</b></div>';
+  html += '<div class="rrow' + (cStreak ? '' : ' dimrow') + '"><span>连胜</span><b>' + (cStreak ? '🔥 ' + streak + ' 关 +' + cStreak : streak + '/' + streakNeed(streak) + ' · 未达标') + '</b></div>';
   if(fireCoin > 0)     html += '<div class="rrow"><span>川卷抢火</span><b>+' + fireCoin + '</b></div>';
   if(fireLateCoin > 0) html += '<div class="rrow"><span>川卷过火</span><b>-' + fireLateCoin + '</b></div>';
   if(dVol > 0) html += '<div class="rrow"><span>湘卷加成</span><b>+' + dVol + '</b></div>';
