@@ -1145,6 +1145,60 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 .dogsheet p.ds{font-size:11px;color:#96795a;background:#fffaf0;border:1px dashed #e6d2b2;border-radius:12px;padding:8px 10px}
 .dogsheet .btn{margin-top:4px;width:100%}
 
+/* ============ 稀有度光效 / 动效 ============ */
+/* SSSR：金边呼吸光，四档里唯一“会亮”的静态档 */
+@keyframes sfxGlow{
+  0%,100%{filter:drop-shadow(0 0 2px rgba(255,214,130,.55)) drop-shadow(0 4px 6px rgba(120,80,40,.20)) brightness(1)}
+  50%    {filter:drop-shadow(0 0 7px rgba(255,232,172,.95)) drop-shadow(0 4px 9px rgba(120,80,40,.22)) brightness(1.055)}
+}
+img.skf.sk-sssr{animation:sfxGlow 3.4s ease-in-out infinite}
+
+/* HID：色随系列的呼吸光 + 极轻浮动，像纱在飘 */
+@keyframes sfxHidGlow{
+  0%,100%{filter:drop-shadow(0 0 3px var(--hidc,rgba(255,214,200,.72))) drop-shadow(0 4px 6px rgba(120,80,40,.18)) saturate(1)}
+  50%    {filter:drop-shadow(0 0 10px var(--hidc2,rgba(255,236,220,.98))) drop-shadow(0 4px 10px rgba(120,80,40,.2)) saturate(1.14)}
+}
+@keyframes sfxFloat{
+  0%,100%{transform:translateY(0) scale(1)}
+  50%    {transform:translateY(-2.5px) scale(1.012)}
+}
+img.skf.sk-hid{animation:sfxHidGlow 2.6s ease-in-out infinite,sfxFloat 4.4s ease-in-out infinite}
+
+/* 特效层：铺在有 position:relative 的立绘容器里 */
+.fx{position:absolute;inset:0;pointer-events:none;z-index:1;border-radius:inherit;overflow:hidden}
+/* HID 光点飘落：六层大小不一的暖光点，像萤火与花瓣碎屑 */
+.fx-hid{
+  background-image:
+    radial-gradient(circle,rgba(255,255,255,1) 0 2.4px,transparent 3.2px),
+    radial-gradient(circle,rgba(255,224,168,1) 0 3.2px,transparent 4.2px),
+    radial-gradient(circle,rgba(255,255,255,.95) 0 1.8px,transparent 2.6px),
+    radial-gradient(circle,rgba(255,206,150,.95) 0 2.8px,transparent 3.8px),
+    radial-gradient(circle,rgba(255,246,232,1) 0 2px,transparent 3px),
+    radial-gradient(circle,rgba(255,236,196,.9) 0 2.6px,transparent 3.4px);
+  background-repeat:repeat;
+  background-size:46% 68%,37% 88%,58% 52%,31% 98%,66% 62%,42% 104%;
+  background-position:12% -30%,72% -62%,40% -18%,88% -88%,22% -108%,60% -44%;
+  animation:fxFall 5.4s linear infinite;
+  opacity:1;
+  filter:drop-shadow(0 0 3px rgba(255,226,180,.85));
+}
+@keyframes fxFall{
+  from{background-position:12% -30%,72% -62%,40% -18%,88% -88%,22% -108%,60% -44%}
+  to  {background-position:12% 130%,72% 162%,40% 118%,88% 188%,22% 208%,60% 144%}
+}
+/* SSSR 斜向扫光：overlay 叠在浅底和深色猫身上都能看出提亮 */
+.fx-sssr{
+  background:linear-gradient(104deg,transparent 38%,rgba(255,255,255,.55) 47%,rgba(255,248,214,.95) 50%,rgba(255,255,255,.55) 53%,transparent 62%);
+  background-size:260% 100%;
+  background-repeat:no-repeat;
+  animation:fxSweep 3.6s ease-in-out infinite;
+  mix-blend-mode:overlay;
+}
+@keyframes fxSweep{
+  0%{background-position:165% 0}
+  46%,100%{background-position:-85% 0}
+}
+
 </style>
 </head>
 <body>
@@ -1207,7 +1261,7 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-26.2';
+const BUILD = '2026-12-25.0';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -1674,12 +1728,32 @@ function clothURL(ci, cloth){
   if(url) _compCache[key] = url;
   return url || IMG[cat.img];
 }
-/* 统一的猫立绘标签：有衣服就是“本体＋衣服”的合成图，没衣服就是原猫 */
+/* HID 的呼吸光按系列换色，让四件隐藏款各有脾气 */
+const HID_GLOW = {
+  cherry:['rgba(255,200,222,.78)','rgba(255,236,244,.98)'],
+  willow:['rgba(198,236,152,.78)','rgba(238,255,220,.98)'],
+  maple: ['rgba(255,168,142,.78)','rgba(255,226,206,.98)'],
+  plum:  ['rgba(255,176,194,.78)','rgba(255,232,238,.98)']
+};
+/* 统一的猫立绘标签：有衣服就是“本体＋衣服”的合成图，没衣服就是原猫
+   SSSR 挂金边呼吸光 + 斜扫光，HID 挂系列色呼吸光 + 光点飘落，其余档不加动效 */
 function skinImgTag(cat, sk, gray){
   const ci = CATS.indexOf(cat);
+  let cls = '', fx = '', sty = '';
+  if(sk){
+    if(sk.r === 'HID'){
+      cls = ' class="skf sk-hid"';
+      const g = HID_GLOW[sk.img ? sk.img.replace(/^cloth\//,'').replace(/\.webp.*$/,'') : ''] || HID_GLOW.cherry;
+      sty = ' style="--hidc:' + g[0] + ';--hidc2:' + g[1] + '"';
+      fx = '<i class="fx fx-hid"></i>';
+    } else if(sk.r === 'SSSR'){
+      cls = ' class="skf sk-sssr"';
+      fx = '<i class="fx fx-sssr"></i>';
+    }
+  }
   if(sk && sk.img){
-    return '<img src="' + clothURL(ci, sk) + '" alt="" draggable="false"' +
-           (gray ? ' style="filter:grayscale(.85) brightness(1.02)"' : '') + '>';
+    return '<img' + cls + sty + ' src="' + clothURL(ci, sk) + '" alt="" draggable="false"' +
+           (gray ? ' style="filter:grayscale(.85) brightness(1.02)"' : '') + '>' + fx;
   }
   return '<img src="' + IMG[cat.img] + '" alt="" draggable="false"' +
          (gray ? ' style="filter:grayscale(.55) brightness(1.05)"' : '') + '>';
