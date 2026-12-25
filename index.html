@@ -351,6 +351,9 @@ body.fuse .crew{gap:5px;align-items:end}
 body.fuse .catbody img{height:50px}
 body.fuse .cname{display:none}
 body.fuse .bubble{min-height:34px;padding:2px 5px;gap:4px;border-width:2px;border-radius:12px}
+/* 可上菜状态原本会把字号抬到 9.5px，气泡随之高 1.2px，猫栏与棋盘会跟着跳 1px；
+   紧凑皮肤下把这一处字号锁死，保证第 1 关与融汇段逐项同高 */
+body.fuse .bubble.serve .binfo span.ok{font-size:8.5px}
 body.fuse .bubble::after{width:9px;height:9px;bottom:-6px;border-width:0 2px 2px 0}
 body.fuse .bubble .bico{width:23px;height:23px}
 body.fuse .bico2{width:20px!important;height:20px!important;margin-left:-4px}
@@ -376,7 +379,8 @@ body.fuse .stage{gap:6px}
   body.fuse .chip b{font-size:11.5px}
   body.fuse .crewbar{padding:2px 5px 0;border-radius:14px}
   body.fuse .catbody img{height:44px}
-  body.fuse .bubble{min-height:30px;padding:1px 4px;gap:3px;border-radius:11px}
+  body.fuse .bubble{min-height:26px;padding:1px 4px;gap:3px;border-radius:11px}
+  body.fuse .bubble.serve .binfo span.ok{font-size:8px}
   body.fuse .bubble::after{width:8px;height:8px;bottom:-5px}
   body.fuse .bubble .bico{width:20px;height:20px}
   body.fuse .bubble .binfo b{font-size:10px}
@@ -1282,7 +1286,7 @@ img.skf.sk-hid{animation:sfxHidGlow 3.2s ease-in-out infinite,sfxHidBody 5.8s ea
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-25.3';
+const BUILD = '2026-12-25.4';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -1560,30 +1564,29 @@ function pinCells(){
   const w = document.querySelector('.boardwrap');
   const b = document.querySelector('.board');
   if(!w || !b) return;
-  b.style.gridTemplateColumns = ''; b.style.gridAutoRows = '';
-  b.style.justifyContent = ''; b.style.width = '';
-  w.style.height = ''; w.style.flex = '';
-  const pad = parseFloat(getComputedStyle(w).paddingTop);
-  const gap = parseFloat(getComputedStyle(b).columnGap);
-  const innerW = (w.clientWidth || 0) - 2 * (pad || 5);
-  const g = gap || 4, p = pad || 5;
+  const pad = parseFloat(getComputedStyle(w).paddingTop) || 5;      // 紧凑皮肤 5，窄屏 4
+  const gap = parseFloat(getComputedStyle(b).columnGap) || 4;       // 紧凑皮肤 4，窄屏 3
+  const capW = (w.clientWidth || 0) - 2 * pad;                      // fitBoard 给的可用内宽
   const vh = window.innerHeight || 0;
-  const floorC = vwMin() <= 340 ? 44 : 46;          /* 可点下限：窄屏必须保住 44 */
-  let c = Math.floor((innerW - 5 * g) / 6);          /* 宽度能给到的最大格 */
+  const floorC = vwMin() <= 340 ? 44 : 46;                          // 可点下限：窄屏必须保住 44
+  let c = Math.floor((capW - 5 * gap) / 6);
   if(!(c > 0)) c = floorC;
   c = Math.max(floorC, c);
-  for(let i = 0; i < 48 && c > floorC; i++){
-    w.style.height = (5 * c + 4 * g + 2 * p) + 'px';
+  /* 棋盘和边框都贴着"6 列 × c"走，列用 1fr 均分，格子边长就等于 c（不是取整近似） */
+  const apply = function(){
+    b.style.gridTemplateColumns = 'repeat(6,minmax(0,1fr))';
+    b.style.gridAutoRows = c + 'px';
+    b.style.width = (6 * c + 5 * gap) + 'px';
+    w.style.maxWidth = (6 * c + 5 * gap + 2 * pad) + 'px';
+    w.style.height = (5 * c + 4 * gap + 2 * pad) + 'px';
     w.style.flex = '0 0 auto';
+  };
+  for(let i = 0; i < 48 && c > floorC; i++){
+    apply();
     if(document.documentElement.scrollHeight <= vh + 1) break;
     c -= 1;
   }
-  b.style.gridTemplateColumns = 'repeat(6,' + c + 'px)';
-  b.style.gridAutoRows = c + 'px';
-  b.style.justifyContent = 'center';
-  b.style.width = 'auto';
-  w.style.height = (5 * c + 4 * g + 2 * p) + 'px';
-  w.style.flex = '0 0 auto';
+  apply();
   window.PIN_CELL = c;
 }
 fitBoard.again = function(){ setTimeout(fitBoard, 60); };
