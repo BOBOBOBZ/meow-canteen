@@ -1339,15 +1339,15 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
   100%{background-position:6% 128%,70% 236%}
 }
 .fx-sssr{
-  background:linear-gradient(100deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.30) 34%,rgba(255,250,225,.70) 50%,rgba(255,255,255,.30) 66%,rgba(255,255,255,0) 80%);
-  background-size:260% 100%;
+  background:radial-gradient(circle at 50% 56%,rgba(255,214,124,.52) 0%,rgba(255,208,110,.30) 34%,rgba(255,200,100,.10) 52%,rgba(255,200,100,0) 68%);
   background-repeat:no-repeat;
-  animation:fxSweep 7s cubic-bezier(.42,0,.58,1) infinite;
-  mix-blend-mode:screen;
+  animation:fxSssrBreath 4.2s ease-in-out infinite;
 }
-@keyframes fxSweep{
-  0%{background-position:168% 0}
-  100%{background-position:-88% 0}
+@keyframes fxSssrBreath{
+  0%,100%{opacity:.35;transform:scale(.985)}
+  50%{opacity:1;transform:scale(1.015)}
+}
+
 }
 
 
@@ -1464,7 +1464,7 @@ body.fuse .stage{gap:6px}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-27.1';
+const BUILD = '2026-12-27.2';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -1992,7 +1992,7 @@ const CLOTHES = [
   { id:'cl_spring',  name:'立春',    series:'四季', r:'R',    img:'cloth/spring.webp?v=7' },
   { id:'cl_flower',  name:'清明',    series:'四季', r:'SR',   img:'cloth/flower.webp?v=7' },
   { id:'cl_grain',   name:'谷雨',    series:'四季', r:'SSR',  img:'cloth/grain.webp?v=7' },
-  { id:'cl_chunfen', name:'春分',    series:'四季', r:'SSSR', img:'cloth/chunfen.webp?v=7' },
+  { id:'cl_chunfen', name:'春分',    series:'四季', r:'SSSR', img:'', atlas:'spring_春分' },
   { id:'cl_cherry',  name:'春·樱',   series:'四季', r:'HID',  img:'cloth/cherry.webp?v=7' },
   /* 夏 */
   { id:'cl_summer',  name:'立夏',    series:'四季', r:'R',    img:'cloth/summer.webp?v=7' },
