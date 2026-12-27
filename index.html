@@ -690,7 +690,8 @@ body.fuse .stage{gap:6px}
 .minicard .pic .acc{position:absolute;left:50%;top:8%;transform:translateX(-50%);width:26%}
 .minicard .cn{font-size:9px;color:#8c7358;margin-top:2px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .minicard .own{position:absolute;right:2px;top:2px;font-size:8.5px;background:rgba(122,66,31,.82);color:#fff;border-radius:6px;padding:0 3px}
-.minicard.empty{opacity:.35;border-style:dashed;border-color:#d8c3a4}
+.minicard.empty{opacity:.62;border-style:dashed;border-color:#d8c3a4}
+.minicard.empty .pic img,.minicard.empty .pic .look{filter:grayscale(.65)}
 
 /* 边框等级 */
 .b0{border-color:#d9c6a8}
@@ -1471,7 +1472,7 @@ body.fuse .stage{gap:6px}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-27.3';
+const BUILD = '2026-12-27.4';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -2002,7 +2003,7 @@ const CLOTHES = [
   { id:'cl_chunfen', name:'春分',    series:'四季', r:'SSSR', img:'', atlas:'spring_春分' },
   { id:'cl_cherry',  name:'春·樱',   series:'四季', r:'HID',  img:'', atlas:'spring_春樱' },
   /* 夏 */
-  { id:'cl_summer',  name:'立夏',    series:'四季', r:'R',    img:'cloth/summer.webp?v=7' },
+  { id:'cl_summer',  name:'立夏',    series:'四季', r:'R',    img:'', atlas:'summer_新荷' },
   { id:'cl_melon',   name:'小满',    series:'四季', r:'SR',   img:'cloth/melon.webp?v=7' },
   { id:'cl_dashu',   name:'大暑',    series:'四季', r:'SSR',  img:'cloth/dashu.webp?v=7' },
   { id:'cl_xiazhi',  name:'夏至',    series:'四季', r:'SSR',  img:'', atlas:'summer_夏至' },
@@ -5286,7 +5287,9 @@ function skinGrid(){
         (n ? ' data-act="wearcard" data-skin="' + sk.id + '"' : '') + '>';
       if(worn) h += '<span class="own wornb">穿着中</span>';
       else if(n) h += '<span class="own">×' + n + '</span>';
-      h += '<div class="pic">' + (n ? skinImgTag(cat, sk)
+      /* 没拥有的款也要能预览「这只猫穿上什么样」，只是灰化压低，不能拿一张灰白底模糊弄 */
+      const hasArt = !!(sk.atlas || sk.img);
+      h += '<div class="pic">' + (n || hasArt ? skinImgTag(cat, sk)
         : '<img src="' + IMG[cat.img] + '" alt="" style="filter:grayscale(1) opacity(.5)">') + '</div>';
       h += '<div class="cn">' + sk.name + (stale ? '<i class="staletag">待重制</i>' : '') + '</div>';
       h += '<div class="cr" style="color:' + RARITY[sk.r].c + '">' + RARITY[sk.r].nm + '</div>';
@@ -6597,6 +6600,8 @@ function checkBuild(){
     clearTimeout(tm); _verBusy = false;
     const v = (txt || '').trim();
     if(!v || v === BUILD || v === 'dev') return;
+    /* 只在线上比本地新时才提醒；本地改得更新（正在开发）不打扰 */
+    if(v <= BUILD) return;
     showVerBar(v);
   }).catch(function(){ clearTimeout(tm); _verBusy = false; });
 }
