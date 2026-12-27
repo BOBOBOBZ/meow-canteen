@@ -85,6 +85,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .chip.gold b{color:#b9761e}
 
 /* ===== 主体 ===== */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
 .stage{display:flex;flex-direction:column;gap:9px;max-width:780px;margin:0 auto;width:100%}
 .panel{background:rgba(255,251,243,.90);border:2px solid #eddabb;border-radius:20px;box-shadow:var(--shadow);padding:12px}
 .playarea{display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -101,6 +103,18 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .tord{display:flex;align-items:baseline;gap:4px;flex:0 0 auto}
 .tord span{font-size:9.5px;color:#9c7c56;letter-spacing:1px}
 .tord b{font-family:"Noto Serif SC",serif;font-size:18px;line-height:1.1;color:#b4691f;letter-spacing:.5px}
+/* 鲁卷火候条：贴在倒计时条内下沿，不额外占高度 */
+.timerbar{position:relative}
+.heatbar{display:none;position:absolute;left:14px;right:14px;bottom:6px;height:3px;border-radius:3px;
+  background:#efe1c7;overflow:hidden}
+body.heat-on .heatbar{display:block}
+.heatbar b{display:block;height:100%;width:0;border-radius:3px;
+  background:linear-gradient(90deg,#f0b45a,#e2643c);transition:width .18s linear}
+.heatbar[data-lv="5"] b{box-shadow:0 0 6px rgba(240,180,74,.85)}
+.heatbar[data-lv="10"] b{background:linear-gradient(90deg,#ff9a3c,#e2411f);box-shadow:0 0 9px rgba(226,65,31,.9)}
+.cell.jumpfx::before{content:'';position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;
+  box-shadow:0 0 0 2px rgba(240,150,60,.9),0 0 14px rgba(226,110,60,.65);animation:jumpfx .25s ease forwards}
+@keyframes jumpfx{from{opacity:1}to{opacity:0}}
 .tsep{width:1px;height:13px;background:#e4d2b4;flex:0 0 auto}
 .track{position:relative;height:8px;border-radius:6px;background:#efe1c7;overflow:hidden}
 .track i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:6px;
@@ -126,6 +140,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .cutab.on{background:#e8874a;border-color:#e8874a;color:#fff;box-shadow:0 3px 8px rgba(214,120,60,.25)}
 .cutab.lock{opacity:.5;filter:grayscale(.55);cursor:default;background:#f6eee2}
 .cutab i{font-style:normal;font-size:9px;margin-left:2px;opacity:.7;letter-spacing:0}
+.unlocknote{display:inline-block;font-size:10.5px;line-height:1.6;padding:1px 8px;border-radius:999px;
+  background:#f4ede1;border:1px solid #e4d7c0;color:#a08a6c;letter-spacing:.5px}
 .crel{margin-top:4px;font-size:10.5px;color:#b08a5c;letter-spacing:.5px}
 .cstory{margin-top:6px;font-size:11.5px;line-height:1.65;color:#7d6650;background:rgba(255,248,236,.75);border-radius:8px;padding:7px 9px}
 .cstory.off{color:#b9a891;background:rgba(246,238,226,.7);letter-spacing:.5px}
@@ -173,6 +189,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .spot-cd{position:absolute;top:2px;right:3px;font-size:10px;font-weight:700;color:#a2402a;background:#fff7f0;
   border:1px solid #f0c0ad;border-radius:8px;padding:0 4px;line-height:14px}
 .spot-tip{position:absolute;left:0;right:0;bottom:1px;text-align:center;font-size:9px;color:#a2402a;letter-spacing:.5px}
+.spot-em{font-size:22px;line-height:1;pointer-events:none}
+.cell.spotin{animation:spotIn .4s cubic-bezier(.34,1.42,.5,1) both}
+@keyframes spotIn{from{transform:scale(.45) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.ttl.rush{color:#7a3fbf;font-weight:700}
 
 /* 技能 */
 .stockbtn{flex:0 0 auto;display:flex;align-items:center;justify-content:center;height:100%;
@@ -181,6 +201,38 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(180deg,#ffe9b8,#f7cf83);color:#8a4f13;box-shadow:0 3px 0 #d9a94f,0 5px 10px rgba(160,110,40,.18)}
 .stockbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #d9a94f}
 .stockbtn:disabled{filter:grayscale(.6);opacity:.6}
+
+/* ===== 暂停按钮（每关 3 次 / 累计 60 秒 / 间隔 5 秒） ===== */
+.stage{position:relative}
+.pausebtn{position:relative;flex:0 0 auto;width:30px;height:30px;padding:0;border-radius:50%;
+  border:2px solid #e2c79b;background:linear-gradient(180deg,#fff9ec,#f4e2c1);color:#8a6a45;
+  font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 2px 5px rgba(150,110,60,.14);transition:transform .12s,opacity .12s}
+.pausebtn .pzi{pointer-events:none;font-style:normal;letter-spacing:-1px}
+.pausebtn::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+.pausebtn:active{transform:translateY(1px)}
+.pausebtn[data-state="spent"]{filter:grayscale(.75);opacity:.45;cursor:default}
+.pausemask{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,247,233,.90);border-radius:20px;padding:16px}
+.pausemask[hidden]{display:none}
+.pausecard{background:#fffdf7;border:2px solid #e9d3ac;border-radius:20px;padding:18px 22px;text-align:center;
+  box-shadow:0 12px 30px rgba(150,110,60,.18);max-width:88%}
+.pausecard .pt{font-family:"Noto Serif SC",serif;font-size:19px;color:#8a5a2a;letter-spacing:2px}
+.pausecard .ps{margin-top:8px;font-size:12px;line-height:1.65;color:#8b7355}
+.pausecard .ps i{font-style:normal;color:#a9927a;font-size:11px}
+.pzresume{margin-top:14px;min-width:132px;padding:11px 18px;border-radius:14px;border:2px solid #dfa94a;
+  background:linear-gradient(180deg,#ffe9b8,#f7cf83);color:#8a4f13;font-family:inherit;font-size:15px;
+  font-weight:700;letter-spacing:2px;cursor:pointer;box-shadow:0 3px 0 #d9a94f}
+body.ispaused .board,body.ispaused .crew{filter:blur(6px) saturate(.85);pointer-events:none}
+body.ispaused .ctlbar{pointer-events:none}
+@media (max-width:360px){
+  .pausebtn{width:26px;height:26px;font-size:12px}
+  .pausebtn::after{width:44px;height:44px}
+  .timerbar{padding:0 9px;gap:6px}
+  .tnum{min-width:38px;font-size:16px}
+  .tord b{font-size:16px}
+  .tord span{display:none}
+}
 .stockbtn.stocknext{white-space:nowrap;background:linear-gradient(160deg,#f0b45a,#d9762f);color:#fff;
   box-shadow:0 4px 0 #b9611f,0 10px 22px rgba(201,98,44,.32);animation:nextpulse 1.5s ease-in-out infinite}
 @keyframes nextpulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
@@ -1455,13 +1507,23 @@ body.fuse .stage{gap:6px}
         <b class="tnum" id="hudTime">45<i>s</i></b>
         <i class="tsep"></i>
         <div class="tord"><span id="hudOrderLabel">订单</span><b id="hudOrder">0/3</b></div>
+        <i class="heatbar" id="heatBar" data-lv=""><b id="heatFill"></b></i>
       </div>
+      <button class="pausebtn" id="pauseBtn" data-act="pause" title="暂停（每关 3 次，累计 60 秒）" aria-label="暂停"><span class="pzi">⏸</span></button>
       <span class="dogtag" id="dogCd" data-st="lock"></span>
       <div class="dog" id="dogBox" data-st="lock" data-act="feed" title="把不想要的货拖给旺财">
         <span class="dogtip" id="dogTip"></span>
         <img class="dogimg" id="dogImg" alt="">
       </div>
       <button class="stockbtn" id="stockBtn" data-act="stock">上货</button>
+    </div>
+
+    <div class="pausemask" id="pauseMask" hidden>
+      <div class="pausecard">
+        <div class="pt">已暂停</div>
+        <div class="ps" id="pauseStat">倒计时已冻结</div>
+        <button class="pzresume" data-act="resume">继续</button>
+      </div>
     </div>
 
     <nav class="bottombar">
@@ -1481,7 +1543,7 @@ body.fuse .stage{gap:6px}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-27.20';
+const BUILD = '2026-12-27.21';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -2504,6 +2566,8 @@ function normalizeState(d){
   const out = defaultState();
   if(!d || typeof d !== 'object') return out;
   Object.assign(out, d);
+  /* 温情模式已整体移除：旧档里的 gentle* 字段读进来就丢掉，不留在状态里、不再写回 */
+  Object.keys(out).forEach(function(k){ if(/^gentle/i.test(k)) delete out[k]; });
   migrateSkinIds(out);
   out.st = Object.assign({ orders:0, merges:0, cleared:0, pulls:0, gotSSSR:false, gotHID:false,
     got4:0, sssrN:0, hidN:0, feastServed:0, feastBest:0, dogFeeds:0, dressMax:0, endless:0 }, d.st || {});
@@ -2915,9 +2979,9 @@ const SOUP_CHAIN = 2;        // 第 3 条链是汤羹线（小鲫鱼 → 鲫鱼�
 function volOf(L){ return Math.min(9, Math.floor((Math.max(1, L) - 1) / SEC_LV) + 1); }
 const VOL_RULE = {
   1: { name:'基本功', tip:'' },
-  2: { name:'大件席', tip:'鲁菜讲大件：四成订单点 3 级大件，件数少 1 件、单价 +15%' },
+  2: { name:'火候连击', tip:'鲁菜讲火候：两次合成间隔不到 2.5 秒就攒一格火候（合出 3 级及以上涨两格）；满 5 这一下产物直接跳一级，满 10 跳两级还多给 5 金币' },
   3: { name:'急火单', tip:'川菜讲急火：窗口内交货每单 +5；过火不换单，但这关拿不到完美，且每超 1 秒扣 1 金币' },
-  4: { name:'双拼',   tip:'粤菜讲镬气：一单两菜各一件，两道上齐才算交单' },
+  4: { name:'双拼',   tip:'粤菜讲镬气：每关四到五成的单子是双拼（一单两菜各一件，两道上齐才算交单，金币按两件给），其余是单件' },
   5: { name:'汤水',   tip:'闽菜一汤十变：汤料出得更多，一半订单是汤' },
   6: { name:'精细',   tip:'浙菜讲精细：完美门槛抬到 55%，完美奖励翻倍到 +12' },
   7: { name:'辣手',   tip:'湘菜重油重辣：鼠客更凶，但这一卷金币 +10%' },
@@ -2940,16 +3004,16 @@ function volPay(L){
 /* 订单等级权重表：抽等级（tierPick）和估工作量（opsPerDish）都读这一份，
    以后调段位只改这里，不会出现"抽的等级"和"算的时间"对不上 */
 function tierWeights(L){
-  const seg = ((Math.max(1, L) - 1) % SEC_LV) + 1;
+  /* 7 段固定阶梯（只看关卡，不看卷）：裁级类 debuff 已废除，
+     粤卷「不出 4 级」和鲁卷「2 级并 3 级」都不再做，改成纯表现层差异。 */
   let w;
-  if(L <= 5)        w = [[1,6],[2,4]];          // 1-5 关：1-2 级
-  else if(L <= 10)  w = [[2,6],[3,4]];          // 6-10 关：2-3 级
-  else if(L <= 20)  w = [[2,4],[3,4],[4,2]];    // 11-20 关：2-4 级，2/3 为主、4 为辅
-  else if(L <= 30)  w = [[2,2],[3,6],[4,2]];    // 21-30 关：3 级为主，2、4 为辅
-  else if(seg <= 5) w = [[2,4],[3,4],[4,2]];    // 每卷开卷前 5 关：先熟悉配方
-  else              w = [[2,2],[3,4],[4,4]];    // 其余：3、4 级为主
-  if(volOf(L) === 4) w = w.map(function(x){ return x[0] === 4 ? null : x; }).filter(Boolean);  // 粤卷双拼：不出 4 级
-  if(volOf(L) === 2) w = w.map(function(x){ return x[0] === 2 ? [3, x[1]] : x; });            // 鲁卷大件席：2 级并到 3 级
+  if(L <= 5)        w = [[1,7],[2,3]];
+  else if(L <= 15)  w = [[2,6],[3,4]];
+  else if(L <= 35)  w = [[2,5],[3,4],[4,1]];
+  else if(L <= 60)  w = [[2,4],[3,5],[4,1]];
+  else if(L <= 95)  w = [[2,3],[3,5],[4,2]];
+  else if(L <= 135) w = [[2,2],[3,5],[4,3]];
+  else              w = [[2,2],[3,4],[4,4]];
   const map = {};
   w.forEach(function(x){ map[x[0]] = (map[x[0]] || 0) + x[1]; });
   return Object.keys(map).map(function(k){ return [+k, map[k]]; }).sort(function(a,b){ return a[0] - b[0]; });
@@ -2966,47 +3030,69 @@ function opsPerDish(L){
   }, 0) / sum;
   return volOf(L) === 4 ? per * DUAL_OPS : per;
 }
-/* 难度曲线：给多久不按关卡数线性加秒，而按"这一关到底有多少活"来算。
-   活越多给的时间越多，但换算倍数越来越紧 —— 前松后紧、逐关连着涨、不跳档。
-   50 件封顶后总活量不再增长，时间就停在 TIME_TOP，不会出现越往后越松。
-   算下来节奏：第 1 关约 0.19 次操作/秒 → 第 60 关 0.83 → 第 236 关起 1.10 封顶。 */
-const TIME_BASE = 30;      // 第 1 关：3 件 1-2 级，够从容，但不再是 15 秒一件的空转
-const TIME_TOP  = 315;     // 50 件 3-4 级满负荷：约 1.1 次操作/秒，一关 5 分钟出头
-const TIME_REF_LV = 236;   // 第 236 关起件数封顶 50，时间同步封顶
-const TIME_POW = 0.9;      // <1：中段涨得稍快、末段收平，避免最后一口气顶死
-/* 到第 L 关为止、任何一关出现过的最高单件工作量。
-   用它当强度基准，倒计时就只增不减：每卷开卷前几关配置宽松，也不会比上一关短。 */
-const OPS_CEIL_CACHE = [];
-function opsCeil(L){
-  const cap = Math.min(Math.max(1, L), TIME_REF_LV);
-  if(OPS_CEIL_CACHE[cap] != null) return OPS_CEIL_CACHE[cap];
-  let m = 0;
-  for(let l = 1; l <= cap; l++) m = Math.max(m, opsPerDish(l));
-  return (OPS_CEIL_CACHE[cap] = m);
+/* ---------- 难度总表：件数 + 时长，全项目唯一真源 ----------
+   件数：第 1 关 3 件，每 6 关 +1，第 240 关封顶 40；融汇卷（241-300）每 6 关 +1 到 50。
+   时长：300 个整数秒，由离线模拟器按「目标通过率」反解（每关 2200 次采样、死锁局记失败、
+   3 关滑动平均、前 30 关 5 关一档共用一个值）。件数/权重/定向/鼠客 任意一条改过，
+   都必须重跑 `测试/模拟/solve_curve3.js` 再整体替换 TIME_TABLE，不许手改单个数字。 */
+const TIME_TABLE = [
+  12,12,12,12,12,24,24,24,24,24,
+  33,33,33,33,33,60,60,60,60,60,
+  65,65,65,65,65,66,66,66,66,66,
+  62,64,62,61,63,66,77,78,75,78,
+  77,78,86,85,86,88,86,86,97,95,
+  95,97,96,96,103,102,103,103,102,101,
+  127,127,128,127,126,128,135,135,135,134,
+  132,134,141,140,142,140,141,139,145,143,
+  144,141,142,143,152,152,151,150,152,152,
+  179,175,175,177,178,202,208,205,206,208,
+  207,206,224,214,221,222,223,218,229,230,
+  230,224,225,229,237,232,238,235,232,232,
+  210,212,211,211,210,215,220,218,222,217,
+  217,219,224,222,226,244,242,243,254,250,
+  253,251,252,253,260,259,260,256,261,261,
+  267,264,267,261,263,264,275,276,271,277,
+  276,273,281,276,280,283,277,280,286,282,
+  282,281,284,281,291,290,292,291,289,291,
+  299,301,299,298,297,295,300,302,301,300,
+  303,300,306,309,310,307,308,311,317,317,
+  314,316,314,315,319,325,321,320,321,319,
+  333,327,329,332,329,327,334,339,343,332,
+  339,336,342,344,343,345,344,341,342,341,
+  341,342,341,343,343,343,342,341,338,342,
+  338,339,340,342,339,351,349,356,351,351,
+  350,359,356,356,356,354,355,357,362,359,
+  360,364,361,371,367,369,367,371,367,377,
+  378,378,378,376,377,383,379,379,378,381,
+  374,391,391,388,392,385,385,396,397,396,
+  392,395,388,399,400,401,400,400,397,414,
+];
+function levelDishes(L){
+  const n = Math.min(Math.max(1, L), LAST_LV);
+  if(n <= 240) return Math.min(40, 3 + Math.floor((n - 1) / 6));
+  return Math.min(50, 40 + Math.floor((n - 240) / 6));
 }
-function timeForWork(L, total){
-  const capL = Math.min(Math.max(1, L), TIME_REF_LV);
-  const w = total * opsCeil(capL);
-  const wRef = 50 * opsPerDish(TIME_REF_LV);
-  const k = Math.min(1, w / wRef);
-  return Math.round(TIME_BASE + (TIME_TOP - TIME_BASE) * Math.pow(k, TIME_POW));
+function timeOfLevel(L){
+  const n = Math.min(Math.max(1, L), TIME_TABLE.length);
+  return TIME_TABLE[n - 1];
+}
+/* 无尽席面：20 席就够，21 席以后按第 20 席封顶。
+   席 1 完全等于第 1 关（件数与秒数都取主线表），保证「第 1 关与无尽第 1 席」同口径；
+   席 2-20 用实测席面秒表。 */
+const SEAT_TIME = [37,35,30,50,45,50,45,50,45,50,50,55,50,50,50,50,50,50,45,45];
+function endlessSpec(L){
+  const seat = Math.min(SEAT_TIME.length, Math.max(1, L - LAST_LV));
+  if(seat === 1) return { total: levelDishes(1), time: timeOfLevel(1), timeLimit: timeOfLevel(1) };
+  return { total: Math.min(9, 3 + Math.floor(seat / 2)), time: SEAT_TIME[seat - 1], timeLimit: SEAT_TIME[seat - 1] };
 }
 function levelSpec(L, cats){
-  // 无尽席面：席次往上叠，件数慢慢加、可用时间相对收，越坐越赶，撑不住就退席
-  if(L > LAST_LV){
-    const n = Math.max(1, L - LAST_LV);
-    const total = Math.min(60, 50 + Math.floor((n - 1) / 4));      // 每 4 席多 1 件，60 件封顶
-    const rate = 1.10 + (n - 1) * 0.012;                           // 目标操作密度：每席 +1.2%
-    const ops = total * opsPerDish(TIME_REF_LV);
-    const time = Math.max(150, Math.round(ops / rate));
-    return { total, time, timeLimit: time };
-  }
-  // 订单件数：全局累计，第 1 关 3 件，每过 5 关 +1 件，50 件封顶；开新卷不回退
-  let total = Math.min(50, 3 + Math.floor((Math.max(1, L) - 1) / 5));
-  if(volOf(L) === 2) total = Math.max(3, total - 1);   // 第 2 卷（鲁）：大件席，件数少一件
-  const time = timeForWork(L, total);
-  return { total, time, timeLimit: time };
+  if(L > LAST_LV) return endlessSpec(L);
+  const total = levelDishes(L);   /* 件数全卷统一；鲁卷靠「火候连击」区分，不再件数 -1 */
+  const time = timeOfLevel(L);
+  return { total: total, time: time, timeLimit: time };
 }
+/* 兼容旧调用点（宴会等）：直接回落到同关时长 */
+function timeForWork(L, total){ return timeOfLevel(L); }
 // 把 total 件平均分给几只猫，余数从第一只开始补
 function distribute(total, n){
   const each = Math.floor(total / n), rest = total % n;
@@ -3039,10 +3125,15 @@ function makeOrder(L){
   let c = rnd(CHAINS.length);
   if(volOf(L) === 5 && Math.random() < 0.5) c = SOUP_CHAIN;   // 第 5 卷：一半订单喝汤
   const o = { id: uid++, c: c, t: t };
-  if(volOf(L) === 4 && t <= 3){          // 第 4 卷（粤）：双拼，一单两菜，各一件
-    let c2 = rnd(CHAINS.length), guard = 0;
-    while(c2 === c && guard++ < 20) c2 = rnd(CHAINS.length);
-    if(c2 !== c){ o.c2 = c2; o.t2 = t; }
+  /* 第 4 卷（粤）：双拼 + 单件混编。双拼占一个槽位、两道上齐才算交单、金币按 2 件计；
+     占比每关 40%-50% 小范围随机（S.dualRate，新关重掷），不会出现整关全是双拼。 */
+  if(volOf(L) === 4 && !DC_ON){
+    const rate = (S.dualRate == null ? 0.45 : S.dualRate);
+    if(Math.random() < rate){
+      let c2 = rnd(CHAINS.length), guard = 0;
+      while(c2 === c && guard++ < 20) c2 = rnd(CHAINS.length);
+      if(c2 !== c){ o.c2 = c2; o.t2 = t; }
+    }
   }
   return o;
 }
@@ -3061,33 +3152,81 @@ function seedBoard(L, ords){
   const cells = shuffle([...Array(BCELLS).keys()].filter(i=>!isLocked(i))).slice(0, items.length);
   cells.forEach((idx, k) => S.board[idx] = items[k]);
 }
+/* 鼠客池：同关只来 1 种、最多 2 只（同屏上限硬性 2 只）。
+   合成类（干扰动手的）第 10 关起：旗手鼠 / 堵格鼠 / 催单鼠
+   吃东西类（动你的货的）第 15 关起：馋嘴鼠 / 偷货鼠
+   所有新增鼠客都能「点它」解除，不存在只能干等的类型。 */
+/* 鼠客出场：先掷「这关有没有鼠」的总概率，再从池子里按权重挑一种。
+   总概率封顶 0.62（湘卷 ×1.25 但仍封顶），避免 5 种鼠客把每关都塞满。 */
+function mouseAnyChance(L){
+  const k = volOf(L) === 7 ? 1.25 : 1;
+  if(L < 10) return 0;
+  return Math.min(0.62, (0.38 + (L - 10) * 0.004) * k);
+}
+/* 池子：合成类（干扰动手）第 10 关起；吃东西类（动你的货）第 15 关起。
+   每种都「点它可解除」，没有只能干等的类型。 */
+function mousePool(L){
+  return [
+    { t:'boss',   from:10, w:5 },   /* 旗手鼠：限时凑 3 次合成，补 10 秒 */
+    { t:'block',  from:12, w:4 },   /* 堵格鼠：占一格 10 秒，点它赶走 +5 金币 */
+    { t:'rush',   from:14, w:3 },   /* 催单鼠：订单压倒计时，交单解除 */
+    { t:'thief',  from:15, w:4 },   /* 馋嘴鼠：吃相邻货品 */
+    { t:'snatch', from:18, w:3 }    /* 偷货鼠：叼走 1-2 级货，点它抢回 */
+  ].filter(function(x){ return L >= x.from; });
+}
 function mouseOdds(L){
-  const k = volOf(L) === 7 ? 1.5 : 1;   // 第 7 卷（湘）：鼠客更凶
-  return {
-    boss:  L >= 10 ? Math.min(0.80, (0.40 + (L - 10) * 0.01) * k) : 0,
-    thief: L >= 15 ? Math.min(0.75, (0.35 + (L - 15) * 0.01) * k) : 0
-  };
+  /* 兼容旧接口：返回每种鼠的单独概率，供名册等只读展示用 */
+  const any = mouseAnyChance(L);
+  const pool = mousePool(L);
+  const sum = pool.reduce(function(a,x){ return a + x.w; }, 0);
+  const out = { boss:0, block:0, rush:0, thief:0, snatch:0 };
+  if(sum) pool.forEach(function(x){ out[x.t] = any * x.w / sum; });
+  return out;
 }
 function placeSpots(L){
   S.spots = [];
-  const odds = mouseOdds(L);
-  const plan = [];
-  if(odds.boss > 0 && Math.random() < odds.boss) plan.push('boss');      // 旗手鼠：第 10 关起
-  if(odds.thief > 0 && Math.random() < odds.thief) plan.push('thief');   // 馋嘴鼠：第 15 关起
-  plan.slice(0, 2).forEach(type=>{
+  if(DC_ON) return;                 /* 每日挑战：不来鼠客，保证所有人同一局 */
+  const any = mouseAnyChance(L);
+  if(!any || Math.random() >= any) return;                 /* 这一关不来鼠客 */
+  const pool = mousePool(L);
+  let sum = 0; pool.forEach(function(x){ sum += x.w; });
+  let r = Math.random() * sum, type = pool[0].t;
+  for(let i = 0; i < pool.length; i++){ r -= pool[i].w; if(r <= 0){ type = pool[i].t; break; } }
+  /* 同一关只来 1 种（负面效果不叠加），最多 2 只 */
+  if(type === 'rush'){
+    const cand = slotsOf().filter(function(sl){ return sl.order; });
+    if(cand.length){ const tgt = pick(cand); tgt.rush = { left: 20, max: 20 }; }
+    return;
+  }
+  const cnt = (L >= 25 && Math.random() < 0.45) ? 2 : 1;
+  for(let n = 0; n < cnt; n++){
     const free = freeCells();
     let i;
     if(free.length){ i = pick(free); }
-    else {
-      i = rnd(BCELLS);
-      if(S.board[i]){ S.board[i] = null; }
-    }
-    if(type === 'boss') S.spots.push({ type:'boss', i, need:3, got:0, left:22, max:22 });
-    else S.spots.push({ type:'thief', i, left:20, max:20 });
-  });
+    else { i = rnd(BCELLS); if(S.board[i]) S.board[i] = null; }
+    if(S.spots.some(function(sp){ return sp.i === i; })) continue;
+    if(type === 'boss')        S.spots.push({ type:'boss',   i:i, need:3, got:0, left:22, max:22, ent:0.4 });
+    else if(type === 'block')  S.spots.push({ type:'block',  i:i, left:10, max:10, ent:0.4 });
+    else if(type === 'snatch') S.spots.push({ type:'snatch', i:i, left:12, max:12, held:null, hold:0, ent:0.4 });
+    else                       S.spots.push({ type:'thief',  i:i, left:20, max:20, ent:0.4 });
+  }
 }
+/* 每日挑战：种子包装。开局生成订单/首屏时把 Math.random 临时换成种子流，
+   生成完立刻还原（之后的上货走预生成队列，不受玩家手速影响）。 */
 function newLevel(L){
+  if(!DC_ON) return newLevelRaw(L);
+  const mr = Math.random;
+  Math.random = dcLevelStream(L);
+  try {
+    newLevelRaw(L);
+    S.dcQ = dcStockRound(L); S.dcQi = 0;
+  } finally { Math.random = mr; }
+}
+function newLevelRaw(L){
   setGrid(L);
+  S.pz = pzFresh();                       /* 每关重新给 3 次暂停 */
+  document.body.classList.remove('ispaused');
+  const pm0 = document.getElementById('pauseMask'); if(pm0) pm0.hidden = true;
   S.pending = false;
   S.fireGot = 0;
   S.fireLate = 0;
@@ -3096,6 +3235,10 @@ function newLevel(L){
   S.feast = null;
   const prevCu = cuisineIdx(S.level), nextCu = cuisineIdx(L);
   S.level = L;
+  /* 粤卷双拼占比（40%-50%，每关重掷一次）；鲁卷火候归零；火候条只在鲁卷亮 */
+  S.dualRate = volOf(L) === 4 ? (0.40 + Math.random() * 0.10) : 0;
+  S.heat = 0; S.heatAt = -99;
+  document.body.classList.toggle('heat-on', volOf(L) === 2 && !DC_ON);
   applyScene();                       /* 换了卷，中段场景条跟着换 */
   preloadScene();                     /* 只预载下一卷那一张 */
   S.lockCells = [];
@@ -3179,20 +3322,34 @@ function renderBoard(){
     if(spot){
       cell.classList.add('spot');
       if(spot.type === 'boss') cell.classList.add('pulse');
-      const im = document.createElement('img');
-      im.className = 'ico'; im.draggable = false;
-      im.src = IMG[spot.type === 'boss' ? 'mouse1' : 'mouse2'];
-      im.alt = '';
-      cell.appendChild(im);
+      if(spot.ent > 0) cell.classList.add('spotin');       /* 0.4 秒入场动效 */
+      let leftTxt = Math.ceil(spot.left) + 's', tipTxt = '要开饭了';
+      if(spot.type === 'boss'){
+        tipTxt = '合成 ' + spot.got + '/' + spot.need;
+      } else if(spot.type === 'block'){
+        tipTxt = '点它 +5'; leftTxt = Math.ceil(spot.left) + 's';
+      } else if(spot.type === 'snatch'){
+        if(spot.held){ leftTxt = Math.ceil(spot.hold) + 's'; tipTxt = '点它抢回'; }
+        else { leftTxt = Math.ceil(spot.left) + 's'; tipTxt = '要叼货了'; }
+      }
+      if(spot.type === 'block'){
+        const be = document.createElement('span');
+        be.className = 'spot-em'; be.textContent = '🧱';
+        cell.appendChild(be);
+      } else {
+        const im = document.createElement('img');
+        im.className = 'ico'; im.draggable = false;
+        im.src = IMG[spot.type === 'boss' ? 'mouse1' : 'mouse2'];
+        im.alt = '';
+        cell.appendChild(im);
+      }
       const cd = document.createElement('div');
       cd.className = 'spot-cd';
-      cd.textContent = Math.ceil(spot.left) + 's';
+      cd.textContent = leftTxt;
       cell.appendChild(cd);
       const tip = document.createElement('div');
       tip.className = 'spot-tip';
-      tip.textContent = spot.type === 'boss'
-        ? ('合成 ' + spot.got + '/' + spot.need)
-        : '要开饭了';
+      tip.textContent = tipTxt;
       cell.appendChild(tip);
     } else {
       const it = S.board[i];
@@ -3278,6 +3435,13 @@ function renderHud(){
     const sec = Math.ceil(Math.max(0, S.timeLeft));
     els.hudTime.innerHTML = sec + '<i>s</i>';
     els.hudTime.classList.toggle('warn', S.timeLeft / S.timeTotal <= 0.2);
+  }
+  pzPaint();
+  const hf = document.getElementById('heatFill'), hbar = document.getElementById('heatBar');
+  if(hf && hbar){
+    const hv = Math.max(0, Math.min(10, S.heat || 0));
+    hf.style.width = (hv * 10) + '%';
+    hbar.dataset.lv = hv >= 8 ? '10' : (hv >= 5 ? '5' : '');   /* 8 格起转火焰色，看得见快满 */
   }
   const sb = document.getElementById('stockBtn');
   if(sb){
@@ -3372,6 +3536,7 @@ function feedDog(i){
   toast(S.dogFull ? ('旺财吃完「' + cname(it.c, it.t) + '」第三口，翻肚皮躺平了') : ('旺财吃掉了「' + cname(it.c, it.t) + '」'));
 }
 function clickDog(){
+  if(DC_ON){ toast('每日挑战不带旺财，凭手速'); return; }
   if(!S.dog){ dogBuySheet(); return; }
   if(S.pending){ toast('这关已经结算，先开下一关'); return; }
   if(sel >= 0){ const a = sel; clearSel(); feedDog(a); return; }
@@ -3405,6 +3570,7 @@ function renderCrew(){
     const need = sl.need || 0;
     const isFire = volOf(S.level) === 3 && !S.feast;
     const fireLeft = isFire && o ? (sl.ttl == null ? fireTtl(o.t) : sl.ttl) : 0;
+    const rushLeft = (sl.rush && sl.rush.left > 0) ? sl.rush.left : 0;
     const dual = !done && !!o.c2;
     const canServe = !done && S.board.some(x => x && ((x.c === o.c && x.t === o.t) || (o.c2 && x.c === o.c2 && x.t === o.t2)));
     const leave = done && need > 0 && !S.feast;
@@ -3451,6 +3617,7 @@ function renderCrew(){
         (dual ? '<img class="bico bico2' + (dual && sl.gotB ? ' done1' : '') + '" src="' + cartURL(o.c2, o.t2) + '" alt="" draggable="false">' : '') +
         (isFire ? '<i class="ttl' + (fireLeft > 0 ? '' : ' out') + '" data-slot="' + pos + '">' +
           (fireLeft > 0 ? ('⚡ ' + Math.ceil(fireLeft) + 's') : '火过了') + '</i>' : '') +
+        (rushLeft > 0 ? '<i class="ttl rush">⏱ ' + Math.ceil(rushLeft) + 's</i>' : '') +
         '<div class="hearts">' + heartsHTML(sl.got || 0, need) + '</div>';
     }
     bEl.innerHTML = inner;
@@ -3476,6 +3643,33 @@ function bindInput(){
   window.addEventListener('pointercancel', onUp);
 }
 
+/* 空点/无效操作断掉鲁卷火候 */
+function heatBreak(){ if(volOf(S.level) === 2 && !DC_ON) S.heat = 0; }
+/* 点鼠客：能解除的当场解除，纯提示的回一句话。所有新增鼠客都可点，不存在只能干等 */
+function mousePoke(sp){
+  if(!sp) return false;
+  if(sp.type === 'block'){
+    S.spots = S.spots.filter(function(x){ return x !== sp; });
+    S.coins += 5;
+    S.st.mousePoke = (S.st.mousePoke || 0) + 1;
+    if(!S.started) ensureStarted();
+    render(); renderHud(); save();
+    toast('堵格鼠被赶走了，+5 金币');
+    return true;
+  }
+  if(sp.type === 'snatch' && sp.held){
+    const free = freeCells();
+    if(!free.length){ toast('棋盘没空位，先腾一格'); return true; }
+    const tar = pick(free);
+    S.board[tar] = sp.held;
+    sp.held = null; sp.hold = 0; sp.left = 6;
+    S.st.mousePoke = (S.st.mousePoke || 0) + 1;
+    render(); save();
+    toast('把货从偷货鼠嘴里抢回来了');
+    return true;
+  }
+  return false;
+}
 function onDown(e){
   if(els.modalLayer.classList.contains('on')) return;
   if(S.pending) return;   /* 本关已结算，先点「进入下一关 / 重开」 */
@@ -3484,6 +3678,7 @@ function onDown(e){
   const i = +cell.dataset.i;
   if(S.spots.some(s => s.i === i)){
     const sp = S.spots.find(s => s.i === i);
+    if(sp && mousePoke(sp)) return;
     toast(sp.type === 'boss'
       ? '监工鼠：限时内合成 3 次，它会给你补时间'
       : '馋嘴鼠：它会把上下左右的货品吃掉，先想办法绕开');
@@ -3617,8 +3812,8 @@ function highlight(x, y){
 /* ===================== 基本动作 ===================== */
 function act(a, b){
   if(a === b) return;
-  if(!S.board[a]) return;
-  if(isLocked(b)){ toast('这一格摆着大器，动不了'); return; }
+  if(!S.board[a]){ heatBreak(); return; }
+  if(isLocked(b)){ toast('这一格摆着大器，动不了'); heatBreak(); return; }
   if(S.spots.some(s => s.i === b)){ toast('这一格被老鼠占着'); return; }
   const it = S.board[a], tg = S.board[b];
   if(!tg){
@@ -3634,6 +3829,22 @@ function act(a, b){
 function merge(a, b){
   const it = S.board[a];
   let t = it.t + 1;
+  /* 鲁卷「火候连击」：两次成功合成间隔 < 2.5 秒 +1 火候（合出 3 级及以上再 +1），超时/空点清零，上限 10。
+     满 5：这一下的产物跳 1 级；满 10：跳 2 级并 +5 金币。触发后火候清零。 */
+  let jump = 0;
+  if(volOf(S.level) === 2 && !DC_ON){
+    const gap = (S.playSec || 0) - (S.heatAt == null ? -99 : S.heatAt);
+    S.heatAt = (S.playSec || 0);
+    S.heat = (gap > 2.5) ? 0 : Math.min(10, (S.heat || 0) + 1);
+    if(t >= 3) S.heat = Math.min(10, (S.heat || 0) + 1);       /* 越往上合，火候涨得越快 */
+    if((S.heat || 0) >= 5){
+      jump = (S.heat >= 10) ? 2 : 1;
+      S.heat = 0;
+      if(jump === 2){ S.coins += 5; toast('火候满十 · 跳两级，+5 金币'); }
+      else toast('火候正好 · 这一下跳一级');
+    }
+  }
+  if(jump) t = Math.min(MAXT, t + jump);
   if(t >= MAXT) S.st.got4 = (S.st.got4 || 0) + 1;
   S.board[a] = null;
   S.board[b] = { c: it.c, t };
@@ -3656,7 +3867,13 @@ function merge(a, b){
   render();
   sfx('merge', t);
   const cell = els.board.children[b];
-  if(cell) cell.classList.add('born');
+  if(cell){
+    cell.classList.add('born');
+    if(jump){
+      cell.classList.add('jumpfx');
+      setTimeout(function(){ cell.classList.remove('jumpfx'); }, 280);
+    }
+  }
   if(gained){
     S.timeLeft = Math.min(S.timeTotal, S.timeLeft + gained);
     const p = cell ? centerOf(cell) : { x:innerWidth/2, y:innerHeight/2 };
@@ -3686,6 +3903,7 @@ function submit(slotIdx, cellIdx){
   }
   if(dual && ((hitA && sl.gotA) || (hitB && sl.gotB))){ toast('这一道已经上过了，换另一道'); return; }
   S.board[cellIdx] = null;
+  if(sl.rush){ sl.rush = null; toast('催单鼠的压条解除了'); }   /* 交单即解除 */
   const nowS = Date.now();
   serveCombo = (nowS - lastServeAt < 6000) ? serveCombo + 1 : 1;
   lastServeAt = nowS;
@@ -3800,34 +4018,231 @@ function stock(){
   const n = Math.min(3, free.length);
   const cells = shuffle(free).slice(0, n);
   const need = orderChains();          // 当前订单要的类目
-  // 只有上一轮一件订单类目都没出，这一轮才补一件；其余照旧纯随机
+  /* 每日挑战：货从种子预生成队列里取，所有人同序；定向那一件落到当前订单类目 */
+  if(DC_ON && Array.isArray(S.dcQ) && S.dcQ.length){
+    const round = S.dcQ[Math.min(S.dcQi, S.dcQ.length - 1)];
+    S.dcQi++;
+    cells.forEach(function(i, k){
+      const it = round[k] || round[0];
+      let c = it.c;
+      if(it.aim && need.length) c = need[S.dcQi % need.length];
+      S.board[i] = { c:c, t:it.t };
+    });
+    renderBoard(); renderDog(); save();
+    toast('补货 ' + n + ' 件');
+    return;
+  }
+  /* 定向上货（0.55）：一轮 3 件里以 55% 的概率至少落 1 件订单类目，且只落 1 件，其余两件纯随机。
+     上一轮一件订单类目都没出，则本轮第一件强制落在订单类目（弱保底，优先于定向）。 */
   const guard = (S.stockMiss && need.length) ? pick(need) : -1;
-  cells.forEach((i, k)=>{
+  const aimed = (guard < 0 && need.length && Math.random() < AIM_CHANCE) ? pick(need) : -1;
+  const batch = [];
+  for(let k = 0; k < cells.length; k++){
     if(k === 0 && guard >= 0){
-      S.board[i] = { c:guard, t:rnd(2) + 1 };     // 保底货：订单类目的 1-2 级
+      batch.push({ c:guard, t:rnd(2) + 1 });        // 保底货：订单类目的 1-2 级
+    }else if(k === 0 && aimed >= 0){
+      batch.push({ c:aimed, t:stockTier() });       // 定向货：订单类目，等级照常随机
     }else{
-      S.board[i] = { c:pickChain(), t:stockTier() };
+      batch.push({ c:pickChain(), t:stockTier() });
     }
-  });
+  }
+  /* 每轮至少一对同链：24 格 + 6 条链时，纯随机会出现「满盘无一对」的假死局。
+     只保证「能合一次」，不保证是订单菜，所以不降低难度，单纯消掉假死。 */
+  if(batch.length === 3){
+    const dup = batch[0].c === batch[1].c || batch[1].c === batch[2].c || batch[0].c === batch[2].c;
+    if(!dup){ batch[2].c = batch[1].c; batch[2].t = batch[1].t; }
+  }
+  cells.forEach((i, k)=>{ S.board[i] = batch[k]; });
   // 这一轮没出订单类目，就挂上保底，下一轮必补
   S.stockMiss = need.length ? !cells.some(i => need.indexOf(S.board[i].c) >= 0) : false;
   renderBoard(); renderDog(); save();
-  toast('补货 ' + n + ' 件' + (guard >= 0 ? '，其中有 1 件是订单要的' : ''));
+  toast('补货 ' + n + ' 件' + (guard >= 0 || aimed >= 0 ? '，其中有 1 件是订单要的' : ''));
+}
+/* 定向概率：本轮唯一规则改动点（0.5 → 0.55），测试脚本会大样本统计命中率 */
+/* 每日挑战模式：同一局全员同一份关卡/订单/上货序列；关掉鲁粤玩法与鼠客随机，保证可比 */
+let DC_ON = false;
+const AIM_CHANCE = 0.55;
+
+/* ===================== 每日挑战：对局控制器 ===================== */
+let DC_PLAN = null;      /* {day,seed,cu,cuName,startL,levels} */
+let DC_RUN  = null;      /* {on,day,startedAt,canRank,levels:[],idx,submitted} */
+let DC_SNAP = null;      /* 进每日局前的主线快照，打完原样还回去 */
+function dcReady(){ return !!(window.CatDaily && window.CatDaily.enabled); }
+function dcLevelStream(L){
+  return window.CatDaily.seedRng((DC_PLAN.seed ^ ((Math.imul(L, 2654435761)) >>> 0)) >>> 0);
+}
+/* 每一轮 3 件货由种子决定（所有人同序）；55% 的轮次第 1 件落在订单类目上 */
+function dcStockRound(L){
+  const p1 = L >= 20 ? 42 : (L >= 10 ? 54 : 64);
+  const rounds = [];
+  for(let r=0;r<44;r++){
+    const aim = Math.random() < AIM_CHANCE;
+    const round = [];
+    for(let k=0;k<3;k++) round.push({ c: rnd(CHAINS.length), t: (Math.random()*100 < p1 ? 1 : 2), aim:false });
+    if(aim) round[0].aim = true;
+    const dup = round[0].c === round[1].c || round[1].c === round[2].c || round[0].c === round[2].c;
+    if(!dup){ round[2].c = round[1].c; round[2].t = round[1].t; }
+    rounds.push(round);
+  }
+  return rounds;
+}
+function dcStart(){
+  if(!dcReady()){ toast('每日挑战暂未开放'); return; }
+  if(DC_RUN && DC_RUN.on){ toast('每日挑战正在进行，打完这 3 关再说'); return; }
+  CatDaily.clockSkew(true).then(function(sk){
+    const day = (sk && sk.beijingDay) ? sk.beijingDay : CatDaily.plan().day;
+    DC_PLAN = CatDaily.plan(day);
+    DC_SNAP = {
+      level:S.level, best:S.best, endless:!!S.endless,
+      slots:JSON.parse(JSON.stringify(S.slots || [])),
+      board:JSON.parse(JSON.stringify(S.board || [])),
+      timeLeft:S.timeLeft, timeTotal:S.timeTotal, needed:S.needed, done:S.done
+    };
+    DC_RUN = {
+      on:true, day:DC_PLAN.day,
+      startedAt: sk ? new Date(sk.serverMs).toISOString() : new Date().toISOString(),
+      canRank: !!(sk && sk.within5Min), levels:[], idx:0, submitted:false
+    };
+    DC_ON = true;
+    S.endless = false;
+    S.pending = null;
+    closeSheet();
+    newLevel(DC_PLAN.levels[0]);
+    toast('每日挑战 · ' + DC_PLAN.cuName + ' 第 ' + DC_PLAN.levels[0] + '–' + DC_PLAN.levels[2] + ' 关');
+    if(!sk) toast('服务器时间取不到，这把只练手、不入榜');
+    else if(!sk.within5Min) toast('本机时间偏差过大，这把成绩不入榜');
+  });
+}
+function dcRecord(){
+  if(!DC_RUN || !DC_RUN.on) return;
+  const ms = Math.max(0, Math.round((S.timeTotal - S.timeLeft) * 1000));
+  DC_RUN.levels.push({ idx:DC_RUN.levels.length, level:S.level, pieces:S.done, ms:ms, gold:S.lastGain || 0 });
+  if(DC_RUN.levels.length >= 3) dcSubmitRun();
+}
+function dcSubmitRun(){
+  if(!DC_RUN || DC_RUN.submitted || !dcReady()) return;
+  DC_RUN.submitted = true;
+  if(!DC_RUN.canRank){ toast('本机时间偏差过大，今日成绩不计入榜单（已打完的进度照常算）'); return; }
+  const total = DC_RUN.levels.reduce(function(a,x){ return a + x.ms; }, 0);
+  const gold  = DC_RUN.levels.reduce(function(a,x){ return a + (x.gold || 0); }, 0);
+  CatDaily.submit({
+    p_day: DC_RUN.day,
+    p_started_at: DC_RUN.startedAt,
+    p_player_id: (typeof lbPid === 'function') ? lbPid() : null,
+    p_nickname: (typeof lbName === 'function') ? lbName() : null,
+    p_avatar: S.lbSkin || null,
+    p_total_ms: total,
+    p_per_level: DC_RUN.levels,
+    p_gold: gold,
+    p_client_ms: Date.now()
+  }).then(function(r){
+    if(!r){ toast('每日成绩网络异常，未提交，可稍后在每日榜重试'); return; }
+    if(r.ok && r.suspect){ toast('成绩未通过校验，已记录但不上榜：' + (r.reason || '')); return; }
+    if(r.ok){
+      let m = '每日挑战已提交 · 第 ' + (r.rank || '-') + ' 名';
+      if(r.reward){ S.coins += r.reward; save(); renderHud(); m += ' · 奖励 +' + r.reward + ' 金币'; }
+      toast(m);
+    }else{
+      toast('每日挑战提交失败：' + (r.code || '未知错误'));
+    }
+  });
+}
+function dcNext(){
+  if(!DC_RUN || !DC_RUN.on) return;
+  DC_RUN.idx++;
+  if(DC_RUN.idx >= DC_PLAN.levels.length){ dcFinish(); return; }
+  newLevel(DC_PLAN.levels[DC_RUN.idx]);
+  toast('每日第 ' + (DC_RUN.idx + 1) + '/3 关 · 第 ' + S.level + ' 关');
+}
+function dcFinish(){
+  if(!DC_RUN || !DC_RUN.on) return;
+  DC_ON = false;
+  DC_RUN.on = false;
+  const snap = DC_SNAP;
+  if(snap){
+    S.level = snap.level; S.best = snap.best; S.endless = snap.endless;
+    S.slots = snap.slots; S.board = snap.board;
+    S.timeLeft = snap.timeLeft; S.timeTotal = snap.timeTotal;
+    S.needed = snap.needed; S.done = snap.done;
+    S.pending = null; S.started = false;
+  }
+  S.heat = 0; S.heatAt = -99; S.dcQ = null; S.dcQi = 0;
+  document.body.classList.remove('heat-on');
+  save(); render(); renderHud();
+  DC_SNAP = null;
+  rankTab = 'daily';
+  if(els.modalLayer.classList.contains('on')) els.modalLayer.classList.remove('on');
+  openPage('rank');
 }
 
-/* 出货等级（其他掉落用）：关卡越高越容易出高等级 */
-function rollTier(){
-  const r = Math.random() * 100;
-  const L = S.level;
-  if(L >= 16) return r < 35 ? 1 : (r < 69 ? 2 : (r < 92 ? 3 : 4));
-  if(L >= 6)  return r < 48 ? 1 : (r < 82 ? 2 : (r < 97 ? 3 : 4));
-  return r < 62 ? 1 : (r < 92 ? 2 : 3);
-}
 /* 上货只补合成链的 1-2 级原料，3-4 级必须自己合出来 */
 function stockTier(){
   const L = S.level;
   const p1 = L >= 20 ? 42 : (L >= 10 ? 54 : 64);
   return Math.random() * 100 < p1 ? 1 : 2;
+}
+
+/* ===================== 暂停（每关 3 次 / 累计 60 秒 / 间隔 5 秒） =====================
+   规则：手动暂停计次、切后台/弹窗自动暂停不计次；两种都计入 60 秒上限。
+   暂停期间 tick 直接 return，倒计时与鼠客计时全部冻结；用时按实际走动算，
+   所以暂停既不能刷时间、也不能当「暂停思考」用——暂停时棋盘和猫栏被遮罩糊住。 */
+const PAUSE_MAX_N = 3;         /* 每关最多手动暂停 3 次 */
+const PAUSE_MAX_MS = 60000;    /* 手动 + 自动 累计上限 60 秒 */
+const PAUSE_GAP_MS = 5000;     /* 两次手动暂停至少隔 5 秒 */
+function pzFresh(){ return { n:0, ms:0, last:-1e9, on:false, since:0, auto:false }; }
+function pzState(){
+  if(!S.pz) S.pz = pzFresh();
+  return S.pz;
+}
+function pzElapsed(){
+  const p = pzState();
+  return p.ms + (p.on ? Math.max(0, Date.now() - p.since) : 0);
+}
+function pzOver(){ return pzElapsed() >= PAUSE_MAX_MS; }
+function pzSpent(){ const p = pzState(); return p.n >= PAUSE_MAX_N || p.ms >= PAUSE_MAX_MS; }
+function pzStart(auto){
+  const p = pzState();
+  if(p.on) return false;
+  if(!S.started || S.pending || S.feast) return false;
+  if(p.ms >= PAUSE_MAX_MS){ if(!auto) toast('本关暂停时间已用完'); return false; }
+  if(!auto){
+    if(p.n >= PAUSE_MAX_N){ toast('本关暂停次数已用完'); return false; }
+    if(Date.now() - p.last < PAUSE_GAP_MS){ toast('刚暂停过，隔 5 秒再来'); return false; }
+    p.n++; p.last = Date.now();
+  }
+  p.on = true; p.auto = !!auto; p.since = Date.now();
+  document.body.classList.add('ispaused');
+  const m = document.getElementById('pauseMask');
+  if(m) m.hidden = false;
+  pzPaint();
+  return true;
+}
+function pzEnd(){
+  const p = pzState();
+  if(!p.on) return;
+  p.ms += Math.max(0, Date.now() - p.since);
+  p.on = false; p.auto = false; p.since = 0;
+  document.body.classList.remove('ispaused');
+  const m = document.getElementById('pauseMask');
+  if(m) m.hidden = true;
+  S.st.pauses = p.n;                 /* 结算页与统计用（本关暂停次数） */
+  renderHud();
+}
+function pzPaint(){
+  const p = pzState();
+  const el = document.getElementById('pauseStat');
+  if(el && p.on){
+    const used = Math.ceil(pzElapsed() / 1000);
+    el.innerHTML = '剩余时间 ' + Math.ceil(Math.max(0, S.timeLeft)) + 's ｜ 本关暂停 ' + p.n + '/' + PAUSE_MAX_N + ' 次' +
+      '<br>累计暂停 ' + used + 's / ' + (PAUSE_MAX_MS / 1000) + 's' +
+      (p.auto ? '<br><i>切后台自动暂停，不计次数、计入时长</i>' : '');
+  }
+  const btn = document.getElementById('pauseBtn');
+  if(btn){
+    const spent = pzSpent();
+    btn.dataset.state = spent ? 'spent' : '';
+    btn.title = spent ? '本关暂停次数已用完' : '暂停（每关 3 次，累计 60 秒）';
+  }
 }
 
 /* ===================== 计时 / 老鼠 ===================== */
@@ -3841,7 +4256,16 @@ let lastSave = 0;
 let auTickMark = -1;
 function tick(){
   auDuck((els.modalLayer.classList.contains('on') && currentPage !== 'sound') || !!S.pending);   /* 声音面板里不压音量，才能听清换的是哪首 */
-  if(isPaused()) return;
+  /* 已暂停：倒计时与鼠客计时全部冻结，累计超过 60 秒自动继续 */
+  if(S.pz && S.pz.on){
+    if(pzOver()) pzEnd(); else pzPaint();
+    return;
+  }
+  if(isPaused()){
+    /* 弹窗 / 切后台：自动暂停（不计次数，但计入 60 秒上限） */
+    if(S.started && !S.pending && !S.feast) pzStart(true);
+    return;
+  }
   S.playSec = (S.playSec || 0) + 0.1;
   dailyTick(0.1);
   if(Math.random() < 0.06) refreshRewardDot();
@@ -3859,7 +4283,21 @@ function tick(){
     return;
   }
   S.timeLeft -= 0.1;
-  S.spots.forEach(sp => sp.left -= 0.1);
+  S.spots.forEach(sp => {
+    sp.left -= 0.1;
+    if(sp.ent > 0) sp.ent = Math.max(0, sp.ent - 0.1);   /* 0.4 秒入场动效 */
+  });
+  /* 催单鼠：被压条的那张单，压到 0 就换一张新的（不罚金币、不算失败） */
+  let rushChanged = false;
+  slotsOf().forEach(sl=>{
+    if(!sl.rush) return;
+    sl.rush.left = Math.max(0, sl.rush.left - 0.1);
+    if(sl.rush.left <= 0){
+      sl.order = makeOrder(S.level); sl.ttl = null; sl.rush = null;
+      rushChanged = true;
+    }
+  });
+  if(rushChanged){ toast('催单鼠把单子催掉了，换了一张新的'); render(); }
 
   /* 第 3 卷（川）：急火单。每张单自带火光窗口，窗口内交货结算每单 +5，过火不罚、不换单 */
   if(volOf(S.level) === 3 && !S.feast){
@@ -3883,7 +4321,31 @@ function tick(){
 
   // 馋嘴鼠吃东西 / 旗手鼠催活
   let ate = false, left = false, moved = false, thiefLeft = false;
+  let blockOut = false, took = false, snatched = false;
   S.spots = S.spots.filter(sp=>{
+    /* 堵格鼠：占一格 10 秒，点它可以赶走（+5 金币）；不走也会自己走 */
+    if(sp.type === 'block'){
+      if(sp.left <= 0){ blockOut = true; return false; }
+      return true;
+    }
+    /* 偷货鼠：叼走相邻一格 1-2 级货，叼着时点它可抢回；抢不回来就没了 */
+    if(sp.type === 'snatch'){
+      if(sp.held){
+        sp.hold -= 0.1;
+        if(sp.hold <= 0){ sp.held = null; S.ruined = true; snatched = true; return false; }
+        return true;
+      }
+      if(sp.left <= 0){
+        const cands2 = neighbors(sp.i).filter(function(n){ return S.board[n] && S.board[n].t <= 2; });
+        if(!cands2.length){ sp.left = 6; return true; }     /* 没得叼就再等一会 */
+        const n2 = pick(cands2);
+        sp.held = S.board[n2]; S.board[n2] = null;
+        sp.hold = 10; sp.left = 99;
+        took = true;
+        return true;
+      }
+      return true;
+    }
     if(sp.type === 'thief' && sp.left <= 0){
       const ns = neighbors(sp.i).filter(n => S.board[n]);
       if(ns.length){
@@ -3911,7 +4373,10 @@ function tick(){
     if(sp.type === 'boss' && sp.left <= 0){ left = true; return false; }
     return true;
   });
-  if(ate || moved || left || thiefLeft) render();
+  if(blockOut) toast('堵格鼠自己走了');
+  if(took) toast('偷货鼠叼走了一件货，点它抢回来');
+  if(snatched) toast('没抢回来，那件货没了，本关不算完美');
+  if(ate || moved || left || thiefLeft || blockOut || took || snatched) render();
   if(ate) toast('馋嘴鼠偷走了一件货品，本关无法完美');
   if(moved) toast('馋嘴鼠换了个位置，重新盯上你的货');
   if(left) toast('旗手鼠等不到活，走了');
@@ -4796,7 +5261,8 @@ function levelClear(){
   save();
   checkAchv();
   renderHud();
-  lbPush();
+  if(!DC_ON) lbPush();            /* 每日局只进每日榜，不写进度榜 */
+  dcRecord();                     /* 每日挑战：记一关，第 3 关自动上报 */
 
   const ci = pickShowCat();
   let html = '<div class="res2">';
@@ -4888,6 +5354,7 @@ function levelFail(){
   html += '<div class="btnrow res2btn">';
   html += '<button class="btn ghostbtn" data-act="roster">换个猫上工</button>';
   html += '<button class="btn ghostbtn" data-act="retry">再试一次</button>';
+  if(DC_ON) html += '<button class="btn" data-act="dcexit">退出每日挑战</button>';
   if(S.endless) html += '<button class="btn" data-act="endlessleave">退席</button>';
   html += '</div>';
   html += '<div class="res2foot"><span data-act="savepg">本地存档 · 备份与找回</span></div>';
@@ -5032,7 +5499,7 @@ function pageRoster(){
       h += '</div></div>';
     });
     h += '</div>';
-    h += '<div class="hr"></div><p class="sub" style="text-align:left;letter-spacing:0;color:#96795a;line-height:1.7">老鼠会占住一格。监工鼠盯着你干活，馋嘴鼠会偷吃相邻货品；被偷吃过的这一关就拿不到完美了。</p>';
+    h += '<div class="hr"></div><p class="sub" style="text-align:left;letter-spacing:0;color:#96795a;line-height:1.7">同一关最多来 2 只、只来一种。监工鼠盯着你干活；堵格鼠占一格（点它赶走 +5 金币）；催单鼠给一张单压倒计时（交单解除）；馋嘴鼠偷吃相邻货品；偷货鼠叼走 1-2 级货（点它抢回来）。被偷走/没抢回的那一关拿不到完美。</p>';
   }
   openSheet('名册', '猫队与鼠客都记在这里', h);
 }
@@ -5566,6 +6033,85 @@ function rankLine(a, b, me){
     '<b class="rv">' + b + '</b></div>';
 }
 let rankTab = 'global', rankSort = 'best', nicking = false, meEdit = false, meDraft = null, meScroll = 0;
+
+/* ===================== 每日挑战榜页 ===================== */
+function pageDaily(){
+  if(!dcReady()){
+    openSheet('每日挑战', '未开放', '<p class="lbnote">每日挑战还没配置 Supabase（CFG.url / CFG.key 为空），主线游戏不受影响。</p>');
+    return;
+  }
+  const dp = (DC_RUN && DC_RUN.on && DC_PLAN) ? DC_PLAN : CatDaily.plan();
+  let h = '<div class="rtabs">' +
+    '<button class="rtab" data-act="ranktab" data-tab="global">全服榜</button>' +
+    '<button class="rtab" data-act="ranktab" data-tab="local">本机榜</button>' +
+    '<button class="rtab on" data-act="ranktab" data-tab="daily">每日挑战</button>' +
+    '</div>';
+  h += '<div class="rankbox" style="margin-top:8px">';
+  h += '<div class="rankhead">今日题面<span>' + lbEsc(dp.day) + '</span></div>';
+  h += '<p class="lbnote" style="text-align:left;margin:6px 2px">菜系：<b>' + lbEsc(dp.cuName) +
+       '</b> · 锁定第 <b>' + dp.levels[0] + '–' + dp.levels[2] + '</b> 关（种子 ' + dp.seed +
+       '，全服同一题面，3 关比总用时）。</p>';
+  h += '<div id="dcClock" class="lbnote">正在核对服务器时间…</div>';
+  h += '<div id="dcMe" class="lbnote">正在读取我的名次…</div>';
+  h += (DC_RUN && DC_RUN.on)
+        ? '<button class="btn" data-act="dcboard" style="margin-top:8px">回到今日局</button>'
+        : '<button class="btn" data-act="dailyChallenge" style="margin-top:8px">开打今天的 3 关</button>';
+  h += '</div>';
+
+  h += '<div class="rankbox" style="margin-top:10px"><div class="rankhead">今日前 100<span>总用时升序</span>' +
+       '<button class="lbref" data-act="dcrefresh">⟳ 刷新</button></div>' +
+       '<div id="dcBoard"><p class="lbnote">正在拉取榜单…</p></div></div>';
+
+  h += '<div class="rankbox" style="margin-top:10px"><div class="rankhead">近 7 天<span>我的成绩</span></div>' +
+       '<div id="dcHist"><p class="lbnote">正在读取历史…</p></div></div>';
+
+  openSheet('每日挑战', '全服同题 · 3 关比速', h);
+  dcLoad();
+}
+function dcLoad(){
+  if(!dcReady()) return;
+  const clockEl = document.getElementById('dcClock');
+  CatDaily.clockSkew().then(function(sk){
+    if(!clockEl) return;
+    if(!sk){ clockEl.style.color = '#c0392b'; clockEl.textContent = '服务器时间取不到：可以练手，但成绩不入榜。'; return; }
+    if(sk.within5Min){ clockEl.style.color = ''; clockEl.textContent = '时间同步正常（与服务器差约 ' + Math.round(sk.absSkewMs / 1000) + ' 秒）。'; }
+    else { clockEl.style.color = '#c0392b'; clockEl.textContent = '本机时间偏差过大，今日成绩不计入榜单（约 ' + Math.round(sk.absSkewMs / 1000) + ' 秒，需 ≤5 分钟）。'; }
+  });
+  const meEl = document.getElementById('dcMe');
+  CatDaily.myRank().then(function(r){
+    if(!meEl) return;
+    if(!r){ meEl.textContent = '名次读取失败（网络异常），稍后点刷新。'; return; }
+    if(!r.joined){ meEl.innerHTML = '今天还没上榜，打完 3 关会自动提交。'; return; }
+    if(r.suspect){ meEl.innerHTML = '<b>成绩未上榜</b>：' + lbEsc(r.reason || '校验未通过') + '（记录已保留，可再打一次覆盖）。'; return; }
+    meEl.innerHTML = '我的名次：<b>第 ' + r.rank + ' 名</b> · 总用时 ' + (r.total_ms / 1000).toFixed(1) + ' 秒 · 金币 ' + r.gold;
+  });
+  const bEl = document.getElementById('dcBoard');
+  CatDaily.board(100).then(function(list){
+    if(!bEl) return;
+    if(!list){ bEl.innerHTML = '<p class="lbnote">榜单加载失败（可能是每日榜还没建表），点右上角刷新重试。</p>'; return; }
+    if(!list.length){ bEl.innerHTML = '<p class="lbnote">今天还没人上榜，来拿第一名。'; return; }
+    let html = '';
+    list.forEach(function(x){
+      html += '<div class="rankrow"><span class="rn">' + x.rank + '. ' + lbEsc(x.nickname || '猫咪玩家') +
+              '</span><b class="rv">' + (x.total_ms / 1000).toFixed(1) + 's</b></div>';
+    });
+    bEl.innerHTML = html;
+  });
+  const hEl = document.getElementById('dcHist');
+  CatDaily.history(7).then(function(list){
+    if(!hEl) return;
+    if(!list){ hEl.innerHTML = '<p class="lbnote">历史加载失败。</p>'; return; }
+    if(!list.length){ hEl.innerHTML = '<p class="lbnote">近 7 天还没有成绩。</p>'; return; }
+    let html = '';
+    list.forEach(function(x){
+      html += '<div class="rankrow"><span class="rn">' + lbEsc(String(x.day)) + '</span><b class="rv">' +
+              (x.total_ms / 1000).toFixed(1) + 's · +' + (x.gold || 0) + '</b></div>';
+    });
+    hEl.innerHTML = html;
+  });
+}
+function dcRefresh(){ dcLoad(); toast('已刷新'); }
+
 function pageRank(){
   const cb = coinBonus();
   const st = cb.st;
@@ -5577,8 +6123,10 @@ function pageRank(){
   let h = '<div class="rtabs">' +
     '<button class="rtab ' + (rankTab === 'global' ? 'on' : '') + '" data-act="ranktab" data-tab="global">全服榜</button>' +
     '<button class="rtab ' + (rankTab === 'local' ? 'on' : '') + '" data-act="ranktab" data-tab="local">本机榜</button>' +
+    (dcReady() ? '<button class="rtab ' + (rankTab === 'daily' ? 'on' : '') + '" data-act="ranktab" data-tab="daily">每日挑战</button>' : '') +
     '</div>';
 
+  if(rankTab === 'daily'){ return pageDaily(); }
   if(rankTab === 'global'){
     if(meEdit){ return pageMeEdit(); }
     const mcat = CATS[S.cat || 0] || CATS[0];
@@ -5595,6 +6143,14 @@ function pageRank(){
     h += '<div class="mefoot"><span class="metag">我的进度</span>' +
       '<button class="mebtn" data-act="meedit">' + (nickSet ? '发布名帖 >' : '取个名字 >') + '</button></div>';
     h += '</div>';
+    if(dcReady()){
+      const dp0 = CatDaily.plan();
+      h += '<div class="rankbox" style="margin-top:10px"><div class="rankhead">每日挑战<span>' +
+        lbEsc(dp0.day) + ' · ' + lbEsc(dp0.cuName) + '</span></div>' +
+        '<p class="lbnote" style="text-align:left;margin:6px 2px">全服同一题面，锁 3 关比总用时（第 ' +
+        dp0.levels[0] + '–' + dp0.levels[2] + ' 关）。每日局不启用鲁粤玩法与鼠客，旺财也不带。</p>' +
+        '<button class="btn" data-act="dailyChallenge">开打今天的 3 关</button></div>';
+    }
     h += '<div class="rtabs" style="margin:10px 0 8px">' +
       '<button class="rtab ' + (rankSort === 'best' ? 'on' : '') + '" data-act="ranksort" data-sort="best">进度榜</button>' +
       '<button class="rtab ' + (rankSort === 'collect' ? 'on' : '') + '" data-act="ranksort" data-sort="collect">收藏榜</button>' +
@@ -6116,11 +6672,14 @@ function pageHelp(){
   h += '<li><b>本关要交几件</b>：第 1 关 3 件，每过 5 关 +1 件，<b>50 件封顶</b>。每只猫最多接 3 单，交满了它就走，新猫（可能是同一个品种）顶上接着接。</li>';
   h += '<li><b>关卡时间</b>：第 1 关 45 秒，每过 5 关同时 +1 件订单、+5 秒，一直累加不回退。菜品等级按关卡段位固定给，不会因为时间紧就自动降档。</li>';
   h += '<li><b>完美</b>：交完时剩余时间还在三成以上、且没被老鼠偷吃过，就是完美，多拿 5 金币。</li>';
+  h += '<li><b>件数与时间</b>：第 1 关 3 件、每 6 关多 1 件，第 240 关封顶 40 件；融汇卷 241-300 继续加到 50 件。时间按难度表逐关给，第 300 关 50 件 / 344 秒。</li>';
+  h += '<li><b>上货</b>：每次补 3 件、只出 1-2 级原料，其中约 55% 的轮次会有一件正好是你当前订单要的类目；上一轮一件都没出，下一轮第一件必出。</li>';
+  h += '<li><b>暂停</b>：每关最多停 3 次、累计不超过 60 秒、两次之间隔 5 秒；暂停时倒计时冻结、棋盘和猫栏会被糊住（不能当思考时间用），暂停时长不计入通关用时。切后台或弹出面板会自动暂停，不计次数但算进 60 秒。</li>';
   h += '<li><b>连胜</b>：连着打出完美就攒连胜，满 3 关本关 +5、满 5 关 +10、满 10 关 +20（后面一直 +20，不叠加）；哪一关没打出完美，连胜立刻清零，要重新从 3 关爬。连胜存在本地存档里，关掉页面、断线重开都还在，页头会显示 🔥×N。</li>';
   h += '<li><b>关卡节奏</b>：件数只增不减、50 件封顶，开新卷也不回退。菜品等级 1-5 关 1-2 级，6-10 关 2-3 级，11-20 关 2-4 级（2/3 为主 4 级为辅），21-30 关 3 级为主 2/4 级为辅，每卷开卷前 5 关缓回 2-4 级（2/3 为主），31 关往后 3/4 级为主、2 级为辅。等级按段位固定给，不随手速降档。</li>';
-  h += '<li><b>每一卷有自己的规矩</b>：第 2 卷鲁菜是大件席（四成订单点 3 级大件，件数少 1 件、单价 +15%）；第 3 卷川菜是急火单（每张单自带火光窗口，1 级 20 秒、4 级 50 秒，窗口内交货结算每单 +5；过火不换单，但这关拿不到完美，而且每超 1 秒扣 1 金币）；第 4 卷粤菜是双拼（一单要两道不同的菜各一件，两道上齐才算交单，等级压在 3 级以内）；第 5 卷闽菜是汤水（汤料出得更多，一半订单是汤）；第 6 卷浙菜是精细（完美门槛抬到 55%，完美奖励 +12）；第 7 卷湘菜是辣手（鼠客出现概率 ×1.5，这一卷金币 +10%）；第 8 卷徽菜是重器（开场上 3 件大器压住随机 3 格，每交齐一单挪开一件，最多解到全开）。</li>';
+  h += '<li><b>每一卷有自己的规矩</b>：第 2 卷鲁菜是火候连击（合成越快火候越旺，满 5 这一下跳一级、满 10 跳两级再给 5 金币，超时或空点会断火）；第 3 卷川菜是急火单（每张单自带火光窗口，1 级 20 秒、4 级 50 秒，窗口内交货结算每单 +5；过火不换单，但这关拿不到完美，而且每超 1 秒扣 1 金币）；第 4 卷粤菜是双拼（一单要两道不同的菜各一件，两道上齐才算交单）；第 5 卷闽菜是汤水（汤料出得更多，一半订单是汤）；第 6 卷浙菜是精细（完美门槛抬到 55%，完美奖励 +12）；第 7 卷湘菜是辣手（鼠客出现概率 ×1.5，这一卷金币 +10%）；第 8 卷徽菜是重器（开场上 3 件大器压住随机 3 格，每交齐一单挪开一件，最多解到全开）。</li>';
   h += '<li><b>没有步数限制</b>，也没有洗牌；手慢了只会超时，不会卡死。</li>';
-  h += '<li><b>老鼠</b>：监工鼠限时内凑够 3 次合成会补 10 秒；馋嘴鼠会吃掉相邻货品，被吃过的这关不算完美，它连着两趟没吃到会自己走。</li>';
+  h += '<li><b>老鼠</b>：同一关最多来 2 只，而且只来一种。合成类（第 10 关起）有监工鼠（限时凑 3 次合成给你补 10 秒）、堵格鼠（占一格 10 秒，点它赶走 +5 金币）、催单鼠（给一张单压倒计时，交单即解除）；吃东西类（第 15 关起）有馋嘴鼠（吃掉相邻货品，被吃过这关不算完美，两趟没吃着会自己走）、偷货鼠（叼走相邻 1-2 级货，点它能把货抢回来，抢不回来才算损失）。</li>';
   h += '<li><b>金币</b>：一关的进账 = 基础 40 + 交货件数×10 + 完美 +5 + 剩余时长够三成 +5 + 菜谱收藏（已解锁菜谱占全部菜谱的比例×10，向下取整，一关最多 +10）+ 连胜（3/5/10 档）。后期卷次另有补偿、最多 +40%，无尽席面整场翻倍，赴宴还会按服装收藏另算一笔；结算弹窗会把每一行拆开给你看。右上角「时」按当日累计在线时长发奖，5 / 10 / 30 / 60 分钟四档，分别 200 / 400 / 600 / 800 金币，每天最多 2000。成就也有奖励；100 金币抽一次卡面。</li>';
   h += '<li><b>无尽席面</b>：把 300 桌做完就解锁。进席后席次一直往上叠：第 1 席 50 件 315 秒，每 4 席多 1 件（最多 60 件），可用时间相对收紧，越往后越赶。金币整场翻倍，结算时单列一行「无尽加倍」；撑不住就点弹窗里的「退席」，正篇进度会停回第 300 桌，想再战从这一页随时进去。</li>';
   h += '<li><b>名册</b>：九只猫开局就能上阵，随时换人；它们各自的来历要等你做出成绩才肯讲。</li>';
@@ -6207,7 +6766,8 @@ function handleAct(el){
     auTheme();
     pageSound(sc); return;
   }
-  if(act === 'ranktab'){ rankTab = el.dataset.tab === 'local' ? 'local' : 'global'; nicking = false; meEdit = false; meDraft = null; pageRank(); return; }
+  if(act === 'ranktab'){ rankTab = (el.dataset.tab === 'local' || (el.dataset.tab === 'daily' && dcReady())) ? el.dataset.tab : 'global';
+    nicking = false; meEdit = false; meDraft = null; pageRank(); return; }
   if(act === 'ranksort'){ rankSort = el.dataset.sort === 'collect' ? 'collect' : 'best'; pageRank(); return; }
   if(act === 'meedit'){ meDraftInit(); meEdit = true; meScroll = 0; pageRank(); return; }
   if(act === 'meskin'){
@@ -6235,11 +6795,20 @@ function handleAct(el){
   if(act === 'lbrefresh'){ lbLoadList(); toast('正在刷新'); return; }
   if(act === 'chapreplay'){ chapReplaySheet(); return; }
   if(act === 'endless'){ endlessStart(); return; }
+  if(act === 'pause'){ pzStart(false); return; }
+  if(act === 'resume'){ pzEnd(); return; }
   if(act === 'chapplay'){ chapPlay(+el.dataset.i); return; }
-  if(act === 'next'){ closeSheet(); newLevel(S.level + 1);
+  if(act === 'next'){ closeSheet();
+    if(DC_ON){ dcNext(); return; }
+    newLevel(S.level + 1);
     toast(S.endless ? ('无尽席面 · 第 ' + (S.level - LAST_LV) + ' 席') : ('第 ' + S.level + ' 关开始')); return; }
   if(act === 'endlessleave'){ endlessLeave(); return; }
-  if(act === 'retry'){ closeSheet(); newLevel(S.level); toast('重开第 ' + S.level + ' 关'); return; }
+  if(act === 'retry'){ closeSheet(); newLevel(S.level);
+    toast(DC_ON ? ('每日挑战 · 重打第 ' + S.level + ' 关') : ('重开第 ' + S.level + ' 关')); return; }
+  if(act === 'dcexit'){ closeSheet(); dcFinish(); toast('已退出每日挑战，回到原来那关'); return; }
+  if(act === 'dcrefresh'){ dcRefresh(); return; }
+  if(act === 'dailyChallenge'){ dcStart(); return; }
+  if(act === 'dcboard'){ rankTab = 'daily'; closeSheet(); openPage('rank'); return; }
   if(act === 'roster'){ openPage('roster'); return; }
   if(act === 'gacha'){ openPage('gacha'); return; }
   if(act === 'pull'){ doPull(+(el.dataset.n || 1)); return; }
@@ -6596,12 +7165,26 @@ function boot(){
   setTimeout(checkBuild, 2500);
   /* 页面从后台切回来时再查一次：挂着玩几小时也要能发现自己落后了 */
   document.addEventListener('visibilitychange', function(){
-    if(document.visibilityState === 'visible') checkBuild();
+    if(document.visibilityState === 'visible'){ checkBuild(); pzPaint(); }
+    else if(S.started && !S.pending && !S.feast) pzStart(true);   /* 切后台自动暂停 */
   });
-  ['pointerdown','keydown'].forEach(ev=>window.addEventListener(ev, ()=>{}, {passive:true}));
 }
 /* 版本自检：服务器上 version.txt 与本地 BUILD 不一致时，顶部提示刷新。
    老页面挂着玩几个小时、拿到的还是旧配置旧菜名，全靠这一步兜住。 */
+/* 版本号比较：'2026-12-27.20' → [日期当日序, 序号] */
+function buildNum(v){
+  const m = /^(\d{4})-(\d{2})-(\d{2})\.(\d+)$/.exec(String(v || '').trim());
+  if(!m) return null;
+  return [
+    Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000,
+    +m[4]
+  ];
+}
+function buildCmp(a, b){
+  const x = buildNum(a), y = buildNum(b);
+  if(!x || !y) return (String(a) === String(b)) ? 0 : 0;   /* 格式不认识就不提醒 */
+  return (x[0] - y[0]) || (x[1] - y[1]);
+}
 let _verBusy = false, _verOff = false;
 function checkBuild(){
   if(_verBusy || _verOff) return;
@@ -6616,8 +7199,9 @@ function checkBuild(){
     clearTimeout(tm); _verBusy = false;
     const v = (txt || '').trim();
     if(!v || v === BUILD || v === 'dev') return;
-    /* 只在线上比本地新时才提醒；本地改得更新（正在开发）不打扰 */
-    if(v <= BUILD) return;
+    /* 只在线上比本地新时才提醒；本地改得更新（正在开发）不打扰。
+       注意必须按「日期 + 序号」数值比：字符串比会把 .3 当成比 .20 新。 */
+    if(buildCmp(v, BUILD) <= 0) return;
     showVerBar(v);
   }).catch(function(){ clearTimeout(tm); _verBusy = false; });
 }
@@ -6647,6 +7231,406 @@ function showVerBar(v){
 })();
 
 boot();
+</script>
+<script>
+/* ===== 每日挑战 SDK（来源：测试/每日挑战/daily_client.js，BUILD .21 内联） ===== */
+/*!
+ * 猫咪小食堂 · 每日挑战客户端 SDK（daily_client.js）
+ * ------------------------------------------------------------------
+ * 纯 ES5、零依赖、IIFE，可直接整段贴进主页面任意 <script> 内联，
+ * 也可用 <script src="daily_client.js"><\/script> 引入。
+ * 对外只暴露一个全局：window.CatDaily（Node 下同时支持 module.exports）。
+ *
+ * 设计约束（2026-12-27 拍板）：
+ *  1. 日期/时间以 Supabase 服务器 now() 为准；客户端时钟偏差 >5 分钟
+ *     只允许练习，不入榜（前端门禁，见 clockSkew()）。
+ *  2. 每日种子算法必须与 supabase.sql 的 public.daily_plan() 逐字节一致：
+ *       seed = FNV-1a32('cat-kitchen-daily-v1|' + 'YYYY-MM-DD')
+ *       cu   = seed % 8                         // 0=苏 1=鲁 ... 7=徽
+ *       rng  = LCG(seed)（Numerical Recipes 参数）
+ *       startL = cu*30 + 1 + floor(rng()*20)     // 本卷第 1..20 关
+ *       levels = [startL, startL+1, startL+2]    // 锁 3 关，不跨卷、不进 241+
+ *  3. 所有网络调用失败只 console.warn 并 resolve(null)，绝不 throw、
+ *     绝不 alert/弹窗打断游戏。
+ *  4. CFG.url / CFG.key 留空 => CatDaily.enabled === false，
+ *     主文件入口整块不渲染（主文件只需判断这一个布尔）。
+ *
+ * 主文件基线：猫咪合成/喵喵桃桃宴.html BUILD 2026-12-27.20
+ * （2026-12-27 收尾时磁盘版本 6976 行；该文件当晚被并行编辑过，行号会漂移，
+ *   请以函数名 / 特征代码搜索为准）
+ * 页面已有配置（收尾版本 5677-5680 行，已 grep 预填到下方 CFG）：
+ *   LB.url = https://iucckcgwdbtbsknhbued.supabase.co/rest/v1/scores
+ *   LB.key = sb_publishable_iihWLxOTHJsOhWUubh-ryQ_zulLba6u
+ */
+(function (root, factory) {
+  var api = factory();
+  root.CatDaily = api;
+  if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this), function () {
+  'use strict';
+
+  /* ==================================================================
+   * 0. 配置区：换项目 / 停用功能只改这里
+   *    url 填项目根地址（不带 /rest/v1、不带尾斜杠）；
+   *    key 填 anon / publishable key（可公开，本来就在前端）。
+   *    两个值任意一个清空为 ''，enabled 即为 false，入口整块隐藏。
+   * ================================================================== */
+  var CFG = {
+    url: 'https://iucckcgwdbtbsknhbued.supabase.co',
+    key: 'sb_publishable_iihWLxOTHJsOhWUubh-ryQ_zulLba6u'
+    // 停用示例：url: '', key: ''
+  };
+
+  var VERSION = '2026-12-27.1';
+  var SALT = 'cat-kitchen-daily-v1|';
+  var SKEW_LIMIT_MS = 5 * 60 * 1000;   // 与服务器时差上限 5 分钟
+  var SKEW_CACHE_MS = 60 * 1000;       // clockSkew 缓存 60 秒
+
+  /* 八大菜系（顺序与主文件 CUISINES 1524-1581 行一致，仅用于展示） */
+  var CU_NAME = ['苏帮菜', '鲁菜', '川菜', '粤菜', '闽菜', '浙菜', '湘菜', '徽菜'];
+
+  var enabled = !!(CFG.url && CFG.key);
+  var BASE = String(CFG.url || '').replace(/\/+$/, '');
+  var REST = BASE + '/rest/v1';
+
+  function warn() {
+    try {
+      var args = Array.prototype.slice.call(arguments);
+      args.unshift('[CatDaily]');
+      console.warn.apply(console, args);
+    } catch (e) { /* 连 console 都没有时静默 */ }
+  }
+
+  function headers(extra) {
+    var h = {
+      apikey: CFG.key,
+      Authorization: 'Bearer ' + CFG.key,
+      'Content-Type': 'application/json'
+    };
+    if (extra) {
+      Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+    }
+    return h;
+  }
+
+  /* 统一 fetch 封装：任何失败都 resolve(null)，绝不 reject 出函数外 */
+  function request(method, url, body) {
+    if (!enabled || typeof fetch !== 'function') { return Promise.resolve(null); }
+    var opt = { method: method, headers: headers() };
+    if (body !== undefined) { opt.body = JSON.stringify(body); }
+    return fetch(url, opt)
+      .then(function (r) {
+        if (!r.ok) { throw new Error('HTTP ' + r.status + ' ' + url); }
+        return r.text();
+      })
+      .then(function (txt) {
+        if (!txt) { return null; }
+        try { return JSON.parse(txt); } catch (e) { return txt; }
+      })
+      .catch(function (e) { warn('网络请求失败（已兜底为 null）：', e && e.message ? e.message : e); return null; });
+  }
+
+  function postRpc(name, payload) {
+    return request('POST', REST + '/rpc/' + name, payload || {});
+  }
+
+  /* 复用主文件玩家 id：lbPid() 是主脚本顶层函数声明（收尾版本 5687 行附近），
+     单独 <script> 也能按名访问；取不到时返回 null，不报错。 */
+  function getPid() {
+    try {
+      if (typeof lbPid === 'function') { return lbPid(); }
+    } catch (e) { /* ignore */ }
+    try {
+      if (typeof S !== 'undefined' && S && S.pid) { return S.pid; }
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
+  /* ==================================================================
+   * 1. 时间：北京日期（固定时区，不依赖设备时区）+ 时钟差
+   * ================================================================== */
+
+  /* 把任意 Date/ISO 转成 Asia/Shanghai 的 YYYY-MM-DD（en-CA 日期格式即该形态） */
+  function beijingDay(input) {
+    var d = input ? (input instanceof Date ? input : new Date(input)) : new Date();
+    if (isNaN(d.getTime())) { d = new Date(); }
+    try {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).format(d);
+    } catch (e) {
+      /* 极老环境兜底：按 UTC+8 手工拼 */
+      var t = d.getTime() + 8 * 3600 * 1000;
+      var x = new Date(t);
+      var p = function (n) { return String(n).padStart ? String(n).padStart(2, '0') : ('0' + n).slice(-2); };
+      return x.getUTCFullYear() + '-' + p(x.getUTCMonth() + 1) + '-' + p(x.getUTCDate());
+    }
+  }
+
+  var skewCache = { at: 0, data: null };
+
+  /* clockSkew(force?) -> Promise<{serverMs,localMs,skewMs,absSkewMs,within5Min}|null>
+     取 public.server_now()（Supabase now()），结果缓存 60 秒；失败返回 null。 */
+  function clockSkew(force) {
+    if (!enabled) { return Promise.resolve(null); }
+    var now = Date.now();
+    if (!force && skewCache.data && now - skewCache.at < SKEW_CACHE_MS) {
+      return Promise.resolve(skewCache.data);
+    }
+    return postRpc('server_now', {}).then(function (iso) {
+      var serverMs = Date.parse(iso);
+      if (isNaN(serverMs)) { throw new Error('server_now 返回无法解析：' + iso); }
+      var localMs = Date.now();
+      var skewMs = serverMs - localMs;
+      var data = {
+        serverMs: serverMs,
+        localMs: localMs,
+        skewMs: skewMs,                 // 正=本机比服务器慢
+        absSkewMs: Math.abs(skewMs),
+        within5Min: Math.abs(skewMs) <= SKEW_LIMIT_MS,
+        beijingDay: beijingDay(new Date(serverMs)),
+        cachedAt: now
+      };
+      skewCache = { at: now, data: data };
+      return data;
+    }).catch(function (e) {
+      warn('clockSkew 失败（已兜底为 null）：', e && e.message ? e.message : e);
+      return null;
+    });
+  }
+
+  /* ==================================================================
+   * 2. 种子算法（与 supabase.sql public.daily_plan 逐字节一致，勿改常量）
+   *
+   * 算法抄录：
+   *   1) FNV-1a 32bit（offset basis 0x811c9dc5，prime 0x01000193）：
+   *        h = 2166136261
+   *        对字符串每个字符 c：h = (h XOR c) * 16777619 mod 2^32
+   *        输入字符串 = 'cat-kitchen-daily-v1|' + day（day=YYYY-MM-DD）
+   *   2) cu = seed mod 8（0..7，对应苏鲁川粤闽浙湘徽）
+   *   3) LCG（Numerical Recipes 常数，状态为 uint32）：
+   *        s = (1664525 * s + 1013904223) mod 2^32
+   *        u = s / 2^32  （[0,1) 浮点）
+   *   4) 消耗第一次 LCG 输出：
+   *        startL = cu*30 + 1 + floor(u * 20)   // 本卷第 1..20 关
+   *   5) 锁定 3 关：levels = [startL, startL+1, startL+2]
+   *      cu=7 时最大 startL=230、末关 232，永远不跨卷、不碰 241+ 融汇段。
+   *
+   * 注意：不能复用主文件 const rnd = n => Math.floor(Math.random()*n)
+   *       （收尾版本 2672 行，const 箭头不可重赋值，且不可复现），必须用本套注入 RNG。
+   * ================================================================== */
+
+  function fnv1a(str) {
+    var h = 0x811c9dc5 >>> 0;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    return h >>> 0;
+  }
+
+  var LCG_A = 1664525;
+  var LCG_C = 1013904223;
+  var LCG_M = 4294967296; // 2^32
+
+  /* 注入式 RNG：
+   *   var rng = CatDaily.seedRng(seed);
+   *   rng()      -> [0,1) 浮点
+   *   rng(20)    -> [0,20) 整数（与主文件 rnd(n) 同签名）
+   * 同一 seed 任意设备/刷新序列完全一致。 */
+  function seedRng(seed) {
+    var s = (seed >>> 0) || 0;
+    function rng(n) {
+      s = (Math.imul(s, LCG_A) + LCG_C) >>> 0;
+      var u = s / LCG_M;
+      if (n === undefined || n === null) { return u; }
+      return Math.floor(u * n);
+    }
+    rng.state = function () { return s >>> 0; };
+    return rng;
+  }
+
+  /* plan(dayStr?) -> {day,seed,cu,cuName,startL,levels:[3]}，纯本地计算、不联网。
+     dayStr 缺省时用本机北京日期（仅用于展示；权威归属以服务器 now() 为准）。 */
+  function plan(dayStr) {
+    var day = dayStr || beijingDay();
+    var seed = fnv1a(SALT + day);
+    var cu = seed % 8;
+    var rng = seedRng(seed);
+    var offset = rng(20);                 // 第一次 LCG 输出
+    var startL = cu * 30 + 1 + offset;
+    var levels = [startL, startL + 1, startL + 2];
+    return {
+      day: day,
+      seed: seed,
+      cu: cu,
+      cuName: CU_NAME[cu] || ('第' + (cu + 1) + '卷'),
+      startL: startL,
+      levels: levels
+    };
+  }
+
+  /* ==================================================================
+   * 3. 网络 API（全部 resolve(null) 兜底）
+   * ================================================================== */
+
+  /* 提交成绩。payload 结构（与 submit_daily 参数一一对应，键名即 RPC 形参）：
+   * {
+   *   p_day: '2026-12-27',                 // 可空，服务端按 now() 定日
+   *   p_player_id: 'p...',                 // 缺省自动取 lbPid()
+   *   p_nickname: '橘团子·1234',
+   *   p_avatar: 'skinId',
+   *   p_total_ms: 123456,
+   *   p_per_level: [{idx:0,level:1,pieces:3,ms:40000,gold:100}, ... 共3个],
+   *   p_gold: 300,
+   *   p_client_ms: Date.now(),
+   *   p_started_at: '2026-12-27T15:00:00.000Z'  // 开局时服务器时间（跨天归属）
+   * }
+   * 成功返回 RPC 的 jsonb 对象（含 ok/suspect/rank/reward/streak）；失败 null。 */
+  function submit(payload) {
+    if (!enabled) { return Promise.resolve(null); }
+    if (!payload || typeof payload !== 'object') { return Promise.resolve(null); }
+    if (payload.p_player_id == null || payload.p_player_id === '') {
+      var pid = getPid();
+      if (pid) { payload.p_player_id = pid; }
+    }
+    return postRpc('submit_daily', payload);
+  }
+
+  /* 今日前 100 名（total_ms asc）。limit 会被服务端夹到 1..100。 */
+  function board(limit) {
+    if (!enabled) { return Promise.resolve(null); }
+    return postRpc('daily_board', { p_limit: limit || 100 });
+  }
+
+  /* 我的名次（含 suspect 状态）。pid 缺省取 lbPid()。 */
+  function myRank(pid) {
+    if (!enabled) { return Promise.resolve(null); }
+    var id = pid || getPid();
+    if (!id) { return Promise.resolve(null); }
+    return postRpc('daily_my_rank', { p_player_id: id });
+  }
+
+  /* 近 7 天历史（走 REST SELECT，RLS 自动过滤 suspect=true）。 */
+  function history(days) {
+    if (!enabled) { return Promise.resolve(null); }
+    var id = getPid();
+    if (!id) { return Promise.resolve(null); }
+    var n = days || 7;
+    var from = beijingDay(new Date(Date.now() - (n - 1) * 86400000));
+    var q = REST + '/daily_scores' +
+      '?player_id=eq.' + encodeURIComponent(id) +
+      '&day=gte.' + from +
+      '&select=day,total_ms,gold,suspect,per_level,created_at' +
+      '&order=day.desc&limit=' + n;
+    return request('GET', q);
+  }
+
+  /* ==================================================================
+   * 4. 离线自测：不联网，验证种子稳定性 / 卷边界 / RNG 固定序列
+   *    Node：node -e "console.log(require('./daily_client.js').selfTest())"
+   *    浏览器：CatDaily.selfTest()
+   * ================================================================== */
+  /* 校准向量：由 Node 实际运行 selfTest 产出（2026-12-27），SQL daily_plan 应一致 */
+  var EXPECTED = {
+    day: '2026-12-27',
+    seed: 3553630946,
+    cu: 2,
+    startL: 71,
+    rng10: [0.0204026857, 0.0165478482, 0.5431557945, 0.6349040561, 0.9100295138,
+            0.1124616691, 0.4958894053, 0.5483488443, 0.5961001171, 0.7834504161]
+  };
+
+  function approx(a, b, eps) { return Math.abs(a - b) <= (eps || 1e-12); }
+
+  function selfTest() {
+    var checks = [];
+    function add(name, pass, detail) { checks.push({ name: name, pass: !!pass, detail: detail == null ? '' : String(detail) }); }
+    try {
+      /* 4.1 FNV 已知向量 */
+      add('FNV-1a("") = 0x811c9dc5', fnv1a('') === 0x811c9dc5, fnv1a('') >>> 0);
+      add('FNV-1a("a") = 0xe40c292c', fnv1a('a') === 0xe40c292c, fnv1a('a') >>> 0);
+
+      /* 4.2 plan 稳定：同日期两次完全一致，且与内置校准值一致 */
+      var p1 = plan(EXPECTED.day);
+      var p2 = plan(EXPECTED.day);
+      add('plan 同日期两次输出完全一致', JSON.stringify(p1) === JSON.stringify(p2), JSON.stringify(p1));
+      if (EXPECTED.seed) {
+        add('plan seed 与校准值一致', p1.seed === EXPECTED.seed, p1.seed);
+        add('plan cu 与校准值一致', p1.cu === EXPECTED.cu, p1.cu);
+        add('plan startL 与校准值一致', p1.startL === EXPECTED.startL, p1.startL);
+      }
+
+      /* 4.3 3 关结构与卷边界：不跨卷、不进 241+ 融汇段 */
+      add('levels 恰好 3 关', Array.isArray(p1.levels) && p1.levels.length === 3, p1.levels.join(','));
+      var inVol = p1.levels.every(function (L, i) {
+        return L === p1.startL + i &&
+          L >= p1.cu * 30 + 1 && L <= p1.cu * 30 + 30 &&
+          L <= 240;
+      });
+      add('3 关连续且全部落在本卷 1-30 关、不进 241+', inVol, 'cu=' + p1.cu + ' levels=' + p1.levels.join(','));
+      add('startL 落在本卷第 1-20 关', p1.startL >= p1.cu * 30 + 1 && p1.startL <= p1.cu * 30 + 20, p1.startL);
+      add('末关 <= 232（cu=7 上限）', p1.levels[2] <= 232, p1.levels[2]);
+
+      /* 4.4 seedRng 固定序列：同一 seed 前 10 个数可复现 */
+      var r1 = seedRng(12345), r2 = seedRng(12345);
+      var seq1 = [], seq2 = [];
+      for (var i = 0; i < 10; i++) { seq1.push(r1()); seq2.push(r2()); }
+      add('seedRng 同 seed 序列一致', seq1.every(function (v, i) { return approx(v, seq2[i]); }), seq1.map(function (v) { return v.toFixed(10); }).join(','));
+      if (EXPECTED.rng10.length === 10) {
+        var match = seq1.every(function (v, i) { return approx(v, EXPECTED.rng10[i], 1e-9); });
+        add('seedRng(12345) 前 10 个数与校准值一致', match, seq1.map(function (v) { return v.toFixed(10); }).join(','));
+      }
+      /* 整数模式 [0,n) 边界 */
+      var ri = seedRng(999), intOk = true;
+      for (var j = 0; j < 200; j++) { var x = ri(20); if (x < 0 || x >= 20 || Math.floor(x) !== x) { intOk = false; break; } }
+      add('rng(20) 始终为 [0,20) 整数', intOk);
+
+      /* 4.5 空配置降级：不联网也不抛 */
+      add('enabled 为布尔值', typeof enabled === 'boolean', String(enabled));
+
+      var ok = checks.every(function (c) { return c.pass; });
+      var result = {
+        ok: ok,
+        version: VERSION,
+        day: EXPECTED.day,
+        plan: p1,
+        rng10: seq1.map(function (v) { return Number(v.toFixed(10)); }),
+        checks: checks
+      };
+      try {
+        console.log('[CatDaily.selfTest] ' + (ok ? 'ALL PASS' : 'HAS FAILURE') +
+          ' day=' + p1.day + ' seed=' + p1.seed + ' cu=' + p1.cu +
+          ' startL=' + p1.startL + ' levels=[' + p1.levels.join(',') + ']');
+        checks.forEach(function (c) { console.log('  ' + (c.pass ? '✓' : '✗') + ' ' + c.name + (c.pass ? '' : ' -> ' + c.detail)); });
+      } catch (e) { /* ignore */ }
+      return result;
+    } catch (e) {
+      return { ok: false, error: String(e && e.message ? e.message : e), checks: checks };
+    }
+  }
+
+  return {
+    version: VERSION,
+    enabled: enabled,
+    CFG: CFG,
+    SALT: SALT,
+    /* 时间 / 种子 */
+    clockSkew: clockSkew,
+    beijingDay: beijingDay,
+    fnv1a: fnv1a,
+    seedRng: seedRng,
+    plan: plan,
+    /* 网络 */
+    submit: submit,
+    board: board,
+    myRank: myRank,
+    history: history,
+    /* 自测 */
+    selfTest: selfTest
+  };
+});
+
 </script>
 </body>
 </html>
