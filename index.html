@@ -250,11 +250,13 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .crewcat.bump .crewcat.enter .catbody img{animation:bump .4s ease}
 @keyframes bump{0%,100%{transform:translateY(0)}40%{transform:translateY(-6px) scale(1.05)}}
 .catbody{position:relative;width:100%;display:flex;justify-content:center;flex:0 0 auto}
-.catbody img{height:var(--catH,134px);width:auto;max-width:none;object-fit:contain;
+.catbody img,.catbody .look{height:var(--catH,134px);width:auto;max-width:none;object-fit:contain;
   filter:drop-shadow(0 6px 6px rgba(120,80,40,.20))}
 .catbody .acc{position:absolute;left:50%;top:1%;transform:translateX(-50%);width:15%;height:auto;
   pointer-events:none;filter:drop-shadow(0 1px 1px rgba(120,80,40,.25))}
 .cname{font-size:9.5px;color:#8a6642;letter-spacing:.5px;margin-top:-3px;line-height:1.2}
+.catbody .look{width:var(--catH,134px);flex:0 0 auto}
+#bq .bq-cat .pic .look{height:84px;width:84px;flex:0 0 auto;margin:0 auto}
 
 /* ===== 宴会 ===== */
 .app.feast .seal{background:linear-gradient(160deg,#f2b64f,#cf7f1c)}
@@ -365,7 +367,7 @@ body.fuse .chip b{font-size:12px}
 body.fuse .giftbtn{width:26px;height:26px;font-size:13px}
 body.fuse .crewbar{padding:3px 6px 0;border-radius:16px}
 body.fuse .crew{gap:5px;align-items:end}
-body.fuse .catbody img{height:50px}
+body.fuse .catbody img,body.fuse .catbody .look{height:50px}
 body.fuse .cname{display:none}
 body.fuse .bubble{min-height:34px;padding:2px 5px;gap:4px;border-width:2px;border-radius:12px}
 /* 可上菜状态原本会把字号抬到 9.5px，气泡随之高 1.2px，猫栏与棋盘会跟着跳 1px；
@@ -408,7 +410,7 @@ body.fuse .stage{gap:6px}
   body.fuse .chip{padding:1px 6px;font-size:10px}
   body.fuse .chip b{font-size:11.5px}
   body.fuse .crewbar{padding:2px 5px 0;border-radius:14px}
-  body.fuse .catbody img{height:52px}
+  body.fuse .catbody img,body.fuse .catbody .look{height:52px}
   body.fuse .bubble{min-height:26px;padding:1px 4px;gap:3px;border-radius:11px}
   body.fuse .bubble.serve .binfo span.ok{font-size:8px}
   body.fuse .bubble::after{width:8px;height:8px;bottom:-5px}
@@ -825,7 +827,7 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
   cursor:pointer;font-family:inherit;text-align:center;overflow:hidden;-webkit-appearance:none;appearance:none}
 .meskin.on{border-color:#f0834f;background:#fff3e0;box-shadow:0 0 0 2px rgba(240,131,79,.16)}
 .meskin .pic{position:relative;height:66px;display:flex;align-items:center;justify-content:center}
-.meskin .pic img{width:64px;height:64px;max-width:none;max-height:none;object-fit:cover;object-position:center 8%;
+.meskin .pic img,.meskin .pic .look{width:64px;height:64px;max-width:none;max-height:none;object-fit:cover;object-position:center 8%;
   transform:scale(1.1);border-radius:13px;background:#fff6e6}
 .meskin .pic .acc{position:absolute;left:50%;top:0;transform:translateX(-50%);width:32px;height:auto;pointer-events:none}
 .meskin .pic .acc.acc2{top:auto;bottom:-7px;width:44px;opacity:.85}
@@ -1003,7 +1005,7 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
   .bubble .binfo span.ok{color:#4f8f3a;font-weight:700}
 .bubble .hearts{flex:0 0 100%;text-align:center;font-size:10px;letter-spacing:1px;margin-top:1px;color:#e0705c}
   .bubble.done .hearts{font-size:13px}
-  .catbody img{height:82px}
+  .catbody img,.catbody .look{height:82px}
   .catbody .acc{width:19%}
   .cname{font-size:9px}
   .boardwrap{max-width:none;padding:6px}
@@ -1122,7 +1124,7 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
 #bq .bq-card .fit{position:absolute;right:3px;top:3px;font-size:8px;background:#e9f6dc;color:#4b7d31;
   border:1px solid #b6d99c;border-radius:6px;padding:0 3px;line-height:13px}
 #bq .bq-card .pic{position:relative;height:62px;display:flex;align-items:flex-end;justify-content:center}
-#bq .bq-card .pic img{width:62px;height:62px;max-width:none;object-fit:cover;object-position:center 6%;
+#bq .bq-card .pic img,#bq .bq-card .pic .look{width:62px;height:62px;max-width:none;object-fit:cover;object-position:center 6%;
   border-radius:12px}
 #bq .bq-card .pic .acc{position:absolute;left:50%;top:0;transform:translateX(-50%);width:26px;height:auto;pointer-events:none;opacity:.9}
 #bq .bq-card .pic .acc.acc2{top:auto;bottom:-2px;width:36px}
@@ -1291,7 +1293,21 @@ button,.btn,.navbtn,.meskin,.rtab,.lbref,.mebtn{touch-action:manipulation}
   0%,100%{filter:drop-shadow(0 0 1px rgba(255,196,84,.35)) drop-shadow(0 0 3px rgba(255,176,48,.18)) drop-shadow(0 4px 6px rgba(120,80,40,.20)) brightness(.99)}
   50%    {filter:drop-shadow(0 0 5px rgba(255,220,130,1)) drop-shadow(0 0 17px rgba(255,176,48,.78)) drop-shadow(0 4px 9px rgba(120,80,40,.22)) brightness(1.07)}
 }
-img.skf.sk-sssr{animation:sfxGlow 4.2s ease-in-out infinite}
+.skf.sk-sssr{animation:sfxGlow 4.2s ease-in-out infinite}
+
+/* ===== 整身立绘图集取格（3 列 × 3 行，每格正方形） =====
+   一张图集按 序号 ci 取格：--x = (ci%3)*50%，--y = floor(ci/3)*50%。
+   background-size:300% 300% 是九格的铁证口径（与参考案例同构）。 */
+.look{
+  display:block;
+  height:100%;width:100%;
+  max-width:100%;
+  background-repeat:no-repeat;
+  background-size:300% 300%;
+  background-position:var(--x,0%) var(--y,0%);
+}
+/* 非正方形容器（订单气泡、皮肤格、队伍栏）里由容器给确切宽高，
+   保 1:1；正方形容器（图鉴/抽卡卡面）继续吃父级 100% */
 
 /* HID：色随系列的呼吸光 + 极轻浮动、缩放与侧摆，像活着在轻轻喘 */
 @keyframes sfxHidGlow{
@@ -1304,7 +1320,7 @@ img.skf.sk-sssr{animation:sfxGlow 4.2s ease-in-out infinite}
   50%    {transform:translateY(-2.4px) scale(1.021) rotate(0deg)}
   75%    {transform:translateY(-1.2px) scale(1.014) rotate(.55deg)}
 }
-img.skf.sk-hid{animation:sfxHidGlow 3.2s ease-in-out infinite,sfxHidBody 5.8s ease-in-out infinite}
+.skf.sk-hid{animation:sfxHidGlow 3.2s ease-in-out infinite,sfxHidBody 5.8s ease-in-out infinite}
 
 /* 特效层：铺在有 position:relative 的立绘容器里 */
 .fx{position:absolute;inset:0;pointer-events:none;z-index:1;border-radius:inherit;overflow:hidden}
@@ -1344,7 +1360,7 @@ img.skf.sk-hid{animation:sfxHidGlow 3.2s ease-in-out infinite,sfxHidBody 5.8s ea
 @media (min-width:901px){ body.fuse .stage{max-width:780px} }
 .topbar{padding:2px 9px}
 .crewbar{flex:1 1 auto;min-height:0;padding:6px 8px 5px}
-body.fuse .catbody img{height:var(--catH,112px)}   /* 猫高由 layoutAll 按屏高给档，桌面 100 */
+body.fuse .catbody img,body.fuse .catbody .look{height:var(--catH,112px)}   /* 猫高由 layoutAll 按屏高给档，桌面 100 */
 /* 气泡：不写菜名、不写「上菜」，只显示这道菜的食物图（32px）+ 右下角小心心；高度 42 */
 /* 气泡：不画框、不画尖角，直接就是食物图；占位高度不变（42/320 档 40），拖拽命中区仍是整块矩形 */
 body.fuse .bubble{min-height:58px;padding:0;justify-content:center;align-items:center;gap:0;flex-wrap:nowrap;width:100%;
@@ -1448,7 +1464,7 @@ body.fuse .stage{gap:6px}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-25.19';
+const BUILD = '2026-12-27.1';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -1665,11 +1681,6 @@ function streakTopTier(n){                           /* 已拿到的最高门槛
   let hit = 0; COIN_RULE.streakTiers.forEach(function(t){ if(n >= t.n) hit = Math.max(hit, t.n); });
   return hit;
 }
-function streakNeed(n){                              /* 还差几关到下一档（弹窗里显示「连胜 n/3」用） */
-  const t = COIN_RULE.streakTiers.slice().sort(function(a, b){ return a.n - b.n; });
-  for(let i = 0; i < t.length; i++) if(n < t[i].n) return t[i].n;
-  return t[t.length - 1].n;
-}
 function streakNextTier(n){                          /* 下一档门槛对象，封顶了返回 null */
   const t = COIN_RULE.streakTiers;
   for(let i = 0; i < t.length; i++) if(n < t[i].n) return t[i];
@@ -1785,39 +1796,6 @@ function vwMin(){
   [a, b, c].forEach(function(v){ if(v > 0 && (!m || v < m)) m = v; });
   return m || 375;
 }
-/* ================= 版式核心（.13）：固定 4×6 + 全屏插画背景 ================= */
-/* 高度基准 --vhpx 只在确定性时机更新：首屏、window resize、orientationchange，以及
-   visualViewport 高度连续 300ms 稳定后。visualViewport 的 scroll 一律忽略——真机上正是它
-   每帧改高度，把整块框架"海绵压缩"。高度按本次会话观察到的峰值走，不接受滚动中的瞬时值。 */
-var VH_PEAK = 0, VH_APPLIED = 0, VH_TIMER = 0;
-function readVH(){
-  var vv = window.visualViewport;
-  var h = Math.round((vv && vv.height) || window.innerHeight || 0);
-  return h > 0 ? h : 0;
-}
-function applyVH(h){
-  if(!h || h === VH_APPLIED) return false;
-  VH_APPLIED = h;
-  document.documentElement.style.setProperty('--vhpx', h + 'px');
-  return true;
-}
-function syncVH(force){
-  var h = readVH();
-  if(!h) return;
-  if(force || !VH_PEAK){ VH_PEAK = h; applyVH(h); return; }
-  if(h > VH_PEAK){ VH_PEAK = h; applyVH(h); return; }              /* 变大（地址栏收起）：立刻跟上 */
-  if(h === VH_APPLIED) return;
-  /* 变小：只接受连续 300ms 稳定后的值，滚动过程中的瞬时收缩一律不认 */
-  clearTimeout(VH_TIMER);
-  VH_TIMER = setTimeout(function(){ if(readVH() === h) applyVH(h); }, 300);
-}
-var LAY_PENDING = false;
-function requestLayout(){
-  if(LAY_PENDING) return;
-  LAY_PENDING = true;
-  requestAnimationFrame(function(){ LAY_PENDING = false; layoutAll(); });
-}
-/* 旧调用点（newLevel / 抽卡 / 换卷…）一致走 layoutAll：同步算一次，保证调用后立刻可量 */
 /* ================= 版式核心（.14）：合成盘结构重写 ================= */
 /* 高度基准 --vhpx 只在确定性时机更新：首屏、window resize、orientationchange，以及
    visualViewport 高度连续 300ms 稳定后。visualViewport 的 scroll 一律忽略——真机上正是它
@@ -1850,9 +1828,6 @@ function requestLayout(){
   requestAnimationFrame(function(){ LAY_PENDING = false; layoutAll(); });
 }
 function fitBoard(){ layoutAll(); }
-function layFit(){ layoutAll(); }
-function pinCells(){ layoutAll(); }
-function decoFit(){ /* 场景条已撤，改为整块背景 */ }
 
 /* 竖排：页头 → 猫栏（flex:1 吃掉所有余量）→ 棋盘（固定，贴控制条 10px）→ 控制条 → 底栏。
    棋盘宽度只受"屏宽 / 高度预算"约束，**高度一律由 grid 内容撑出**（不写 px 高度、不写 1fr 行），
@@ -2023,7 +1998,7 @@ const CLOTHES = [
   { id:'cl_summer',  name:'立夏',    series:'四季', r:'R',    img:'cloth/summer.webp?v=7' },
   { id:'cl_melon',   name:'小满',    series:'四季', r:'SR',   img:'cloth/melon.webp?v=7' },
   { id:'cl_dashu',   name:'大暑',    series:'四季', r:'SSR',  img:'cloth/dashu.webp?v=7' },
-  { id:'cl_xiazhi',  name:'夏至',    series:'四季', r:'SSSR', img:'cloth/xiazhi.webp?v=7' },
+  { id:'cl_xiazhi',  name:'夏至',    series:'四季', r:'SSR',  img:'', atlas:'summer_夏至' },
   { id:'cl_willow',  name:'夏·柳',   series:'四季', r:'HID',  img:'cloth/willow.webp?v=7' },
   /* 秋 */
   { id:'cl_autumn',  name:'立秋',    series:'四季', r:'R',    img:'cloth/autumn.webp?v=7' },
@@ -2111,7 +2086,7 @@ const _compCache = {};
    黑猫不会长出橘爪。mask 是 384×384 的软边蒙版。 */
 function _pawLayer(base){
   const S0 = 384;
-  const mask = preImg['img/paw_mask.png'];
+  const mask = preImg['img/paw_mask.png?v=3'];
   if(!mask) return null;
   const cv = document.createElement('canvas');
   cv.width = S0; cv.height = S0;
@@ -2157,22 +2132,35 @@ const HID_GLOW = {
 /* 统一的猫立绘标签：有衣服就是“本体＋衣服”的合成图，没衣服就是原猫
    SSSR 挂金边呼吸光 + 斜扫光，HID 挂系列色呼吸光 + 光点飘落，其余档不加动效 */
 function skinImgTag(cat, sk, gray){
-  const ci = CATS.indexOf(cat);
+  const ci = Math.max(0, CATS.indexOf(cat));
   let cls = '', fx = '', sty = '';
   if(sk){
     if(sk.r === 'HID'){
-      cls = ' class="skf sk-hid"';
-      const g = HID_GLOW[sk.img ? sk.img.replace(/^cloth\//,'').replace(/\.webp.*$/,'') : ''] || HID_GLOW.cherry;
-      sty = ' style="--hidc:' + g[0] + ';--hidc2:' + g[1] + '"';
+      cls = 'skf sk-hid';
+      const key = sk.atlas || (sk.img ? sk.img.replace(/^cloth\//,'').replace(/\.webp.*$/,'') : '');
+      const g = HID_GLOW[key] || HID_GLOW.cherry;
+      sty = '--hidc:' + g[0] + ';--hidc2:' + g[1] + ';';
       fx = '<i class="fx fx-hid"></i>';
     } else if(sk.r === 'SSSR'){
-      cls = ' class="skf sk-sssr"';
+      cls = 'skf sk-sssr';
       fx = '<i class="fx fx-sssr"></i>';
     }
   }
+  /* 新路线：整身立绘图集（一张图集 3×3 九只猫各占一格） */
+  if(sk && sk.atlas){
+    const gf = gray ? 'grayscale(.85) brightness(1.02)' : '';
+    const st = sty +
+      '--x:' + ((ci % 3) * 50) + '%;--y:' + (((ci / 3) | 0) * 50) + '%;' +
+      'background-image:url(looks/' + sk.atlas + '.webp?v=1)' +
+      (gf ? ';filter:' + gf : '');
+    return '<i class="look ' + cls + '" style="' + st + '"></i>' + fx;
+  }
+  /* 旧路线：单件衣服图层 + canvas 合成（保留给还没重画的款） */
   if(sk && sk.img){
-    return '<img' + cls + sty + ' src="' + clothURL(ci, sk) + '" alt="" draggable="false"' +
-           (gray ? ' style="filter:grayscale(.85) brightness(1.02)"' : '') + '>' + fx;
+    const gf = gray ? 'grayscale(.85) brightness(1.02)' : '';
+    const st = sty + (gf ? 'filter:' + gf : '');
+    return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="' + clothURL(ci, sk) +
+           '" alt="" draggable="false"' + (st ? ' style="' + st + '"' : '') + '>' + fx;
   }
   return '<img src="' + IMG[cat.img] + '" alt="" draggable="false"' +
          (gray ? ' style="filter:grayscale(.55) brightness(1.05)"' : '') + '>';
@@ -2185,14 +2173,22 @@ const SERIES_INFO = [
   { n:'四季', all:20 }, { n:'日月', all:12 }, { n:'生肖', all:12 },
   { n:'星座', all:12 }, { n:'食光', all:12 }
 ];
+/* 真正能拿到手的款数：还没画图的款不算进任何收集度分母 */
+function skinTotal(){ return SKINS.filter(function(k){ return !!(k.img || k.atlas); }).length; }
 function seriesStat(){
   const out = {};
   SERIES_INFO.forEach(x => { out[x.n] = { got:0, all:x.all, live:0 }; });
   SKINS.forEach(k => {
     const o = out[k.series];
     if(!o) return;
-    if(k.img) o.live++;
+    if(k.img || k.atlas) o.live++;
     if(S.owned[k.id]) o.got++;
+  });
+  // 分母只算已经上线的款：还没画完的系列不该让玩家永远卡在低档；
+  // 一件图都没有的系列（live=0）整组剔除，否则它会以 0/12 的形式漏进结算页和加成行
+  Object.keys(out).forEach(k => {
+    if(out[k].live > 0) out[k].all = out[k].live;
+    else delete out[k];
   });
   return out;
 }
@@ -2922,21 +2918,75 @@ function volPay(L){
   return p;
 }
 
+/* 订单等级权重表：抽等级（tierPick）和估工作量（opsPerDish）都读这一份，
+   以后调段位只改这里，不会出现"抽的等级"和"算的时间"对不上 */
+function tierWeights(L){
+  const seg = ((Math.max(1, L) - 1) % SEC_LV) + 1;
+  let w;
+  if(L <= 5)        w = [[1,6],[2,4]];          // 1-5 关：1-2 级
+  else if(L <= 10)  w = [[2,6],[3,4]];          // 6-10 关：2-3 级
+  else if(L <= 20)  w = [[2,4],[3,4],[4,2]];    // 11-20 关：2-4 级，2/3 为主、4 为辅
+  else if(L <= 30)  w = [[2,2],[3,6],[4,2]];    // 21-30 关：3 级为主，2、4 为辅
+  else if(seg <= 5) w = [[2,4],[3,4],[4,2]];    // 每卷开卷前 5 关：先熟悉配方
+  else              w = [[2,2],[3,4],[4,4]];    // 其余：3、4 级为主
+  if(volOf(L) === 4) w = w.map(function(x){ return x[0] === 4 ? null : x; }).filter(Boolean);  // 粤卷双拼：不出 4 级
+  if(volOf(L) === 2) w = w.map(function(x){ return x[0] === 2 ? [3, x[1]] : x; });            // 鲁卷大件席：2 级并到 3 级
+  const map = {};
+  w.forEach(function(x){ map[x[0]] = (map[x[0]] || 0) + x[1]; });
+  return Object.keys(map).map(function(k){ return [+k, map[k]]; }).sort(function(a,b){ return a[0] - b[0]; });
+}
+/* 一件订单菜平均要几下操作：上货一次补 3 件，2 的 t-1 次方件坯子要合 t-1 层，再交 1 次单。
+   粤卷双拼一单要凑两道不同的菜，凑单本身比单菜费力，乘一个系数补回来 */
+const DUAL_OPS = 1.3;
+function opsPerDish(L){
+  const arr = tierWeights(L);
+  const sum = arr.reduce(function(a,x){ return a + x[1]; }, 0);
+  const per = arr.reduce(function(a,x){
+    const g = Math.pow(2, x[0] - 1);
+    return a + x[1] * (g / 3 + (g - 1) + 1);
+  }, 0) / sum;
+  return volOf(L) === 4 ? per * DUAL_OPS : per;
+}
+/* 难度曲线：给多久不按关卡数线性加秒，而按"这一关到底有多少活"来算。
+   活越多给的时间越多，但换算倍数越来越紧 —— 前松后紧、逐关连着涨、不跳档。
+   50 件封顶后总活量不再增长，时间就停在 TIME_TOP，不会出现越往后越松。
+   算下来节奏：第 1 关约 0.19 次操作/秒 → 第 60 关 0.83 → 第 236 关起 1.10 封顶。 */
+const TIME_BASE = 30;      // 第 1 关：3 件 1-2 级，够从容，但不再是 15 秒一件的空转
+const TIME_TOP  = 315;     // 50 件 3-4 级满负荷：约 1.1 次操作/秒，一关 5 分钟出头
+const TIME_REF_LV = 236;   // 第 236 关起件数封顶 50，时间同步封顶
+const TIME_POW = 0.9;      // <1：中段涨得稍快、末段收平，避免最后一口气顶死
+/* 到第 L 关为止、任何一关出现过的最高单件工作量。
+   用它当强度基准，倒计时就只增不减：每卷开卷前几关配置宽松，也不会比上一关短。 */
+const OPS_CEIL_CACHE = [];
+function opsCeil(L){
+  const cap = Math.min(Math.max(1, L), TIME_REF_LV);
+  if(OPS_CEIL_CACHE[cap] != null) return OPS_CEIL_CACHE[cap];
+  let m = 0;
+  for(let l = 1; l <= cap; l++) m = Math.max(m, opsPerDish(l));
+  return (OPS_CEIL_CACHE[cap] = m);
+}
+function timeForWork(L, total){
+  const capL = Math.min(Math.max(1, L), TIME_REF_LV);
+  const w = total * opsCeil(capL);
+  const wRef = 50 * opsPerDish(TIME_REF_LV);
+  const k = Math.min(1, w / wRef);
+  return Math.round(TIME_BASE + (TIME_TOP - TIME_BASE) * Math.pow(k, TIME_POW));
+}
 function levelSpec(L, cats){
-  const n = Math.max(1, Math.min(3, cats || 3));
-  const seg = ((Math.max(1, L) - 1) % SEC_LV) + 1;   // 卷内第几关，只给"卷规则"用
+  // 无尽席面：席次往上叠，件数慢慢加、可用时间相对收，越坐越赶，撑不住就退席
+  if(L > LAST_LV){
+    const n = Math.max(1, L - LAST_LV);
+    const total = Math.min(60, 50 + Math.floor((n - 1) / 4));      // 每 4 席多 1 件，60 件封顶
+    const rate = 1.10 + (n - 1) * 0.012;                           // 目标操作密度：每席 +1.2%
+    const ops = total * opsPerDish(TIME_REF_LV);
+    const time = Math.max(150, Math.round(ops / rate));
+    return { total, time, timeLimit: time };
+  }
   // 订单件数：全局累计，第 1 关 3 件，每过 5 关 +1 件，50 件封顶；开新卷不回退
   let total = Math.min(50, 3 + Math.floor((Math.max(1, L) - 1) / 5));
-  // 菜品等级区间只作展示/兜底，实际抽等级走 tierPick() 的权重表
-  let tMin = 1, tMax = 2;
-  if(total >= 5){ tMin = 2; tMax = 3; }
-  if(total >= 7){ tMin = 2; tMax = 4; }
-  // 第 2 卷（鲁）：大件席 —— 订单往 3 级大件上压（tierPick 里 2 级并到 3 级），件数少一件
-  if(volOf(L) === 2){ tMin = 3; tMax = 4; total = Math.max(3, total - 1); }
-  if(volOf(L) === 4){ tMax = Math.min(3, tMax); }   // 第 4 卷（粤）双拼，等级压在 3 级以内
-  // 时长：45 秒起，每过 5 关 +5 秒（与“每 5 关 +1 件”同频）；无尽席面固定在 300 秒
-  const time = L > LAST_LV ? 300 : (45 + Math.floor((Math.max(1, L) - 1) / 5) * 5);
-  return { total, time, tMin, tMax, timeLimit: time };
+  if(volOf(L) === 2) total = Math.max(3, total - 1);   // 第 2 卷（鲁）：大件席，件数少一件
+  const time = timeForWork(L, total);
+  return { total, time, timeLimit: time };
 }
 // 把 total 件平均分给几只猫，余数从第一只开始补
 function distribute(total, n){
@@ -2956,30 +3006,16 @@ function unlockOneCell(){
 /* 订单等级曲线（定稿）：
    1-5 关 1-2 级 / 6-10 关 2-3 级 / 11-20 关 2-4 级（2、3 主，4 辅）
    21-30 关 3 主，2、4 辅 / 每卷前 5 关 2-4 级（2、3 主，4 辅）/ 其余 3、4 主，2 辅 */
-function orderTime(t){ return t >= 4 ? 9 : (t === 3 ? 6 : (t === 2 ? 4 : 3)); }
 
 function tierPick(L){
-  const seg = ((Math.max(1, L) - 1) % SEC_LV) + 1;
-  let w;
-  if(L <= 5)       w = [[1,6],[2,4]];          // 1-5 关：1-2 级
-  else if(L <= 10) w = [[2,6],[3,4]];          // 6-10 关：2-3 级
-  else if(L <= 20) w = [[2,4],[3,4],[4,2]];    // 11-20 关：2-4 级，2/3 为主、4 为辅
-  else if(L <= 30) w = [[2,2],[3,6],[4,2]];    // 21-30 关：3 级为主，2、4 为辅
-  else if(seg <= 5) w = [[2,4],[3,4],[4,2]];   // 每卷开卷前 5 关：先熟悉配方
-  else             w = [[2,2],[3,4],[4,4]];    // 其余：2-4 级，3、4 为主、2 为辅
-  if(volOf(L) === 4) w = w.map(x => x[0] === 4 ? null : x).filter(Boolean);   // 粤卷双拼：不出 4 级
-  if(volOf(L) === 2) w = w.map(x => x[0] === 2 ? [3, x[1]] : x);              // 鲁卷大件席：2 级并到 3 级
-  const map = {};
-  w.forEach(x => { map[x[0]] = (map[x[0]] || 0) + x[1]; });
-  const arr = Object.keys(map).map(k => [+k, map[k]]).sort((a,b)=>a[0]-b[0]);
-  const sum = arr.reduce((a,x)=>a + x[1], 0);
+  const arr = tierWeights(L);
+  const sum = arr.reduce(function(a,x){ return a + x[1]; }, 0);
   let r = Math.random() * sum;
   for(let i=0;i<arr.length;i++){ r -= arr[i][1]; if(r <= 0) return arr[i][0]; }
   return arr[arr.length-1][0];
 }
 function fireTtl(t){ return 20 + (Math.max(1, t) - 1) * 10; }   /* 川卷急火：1级20s 4级50s */
-function makeOrder(L, spec){
-  const sp = spec || levelSpec(L, 3);
+function makeOrder(L){
   let t = tierPick(L);
   let c = rnd(CHAINS.length);
   if(volOf(L) === 5 && Math.random() < 0.5) c = SOUP_CHAIN;   // 第 5 卷：一半订单喝汤
@@ -3074,10 +3110,9 @@ function newLevel(L){
     const left = 3 - k;
     const need = S.owed > 0 ? Math.min(3, Math.ceil(S.owed / left)) : 0;
     S.owed -= need;
-    return { ci, order: need > 0 ? makeOrder(L, spec) : null, got: 0, gotA: false, gotB: false, need, fresh: true };
+    return { ci, order: need > 0 ? makeOrder(L) : null, got: 0, gotA: false, gotB: false, need, fresh: true };
   });
   S.needed = dualVol ? Math.ceil(spec.total / 2) * 2 : spec.total;   // 双拼按整单凑偶数道
-  S.orderSpec = { tMin: spec.tMin, tMax: spec.tMax };
   S.done = 0;
   // 一单要交 need 件同样的菜（双拼一单两道），时间按件算
   S.timeTotal = spec.time;      // 倒计时与总时长同源，界面显示的就是真实可用时间
@@ -3212,7 +3247,7 @@ function renderHud(){
     els.hudTime.classList.toggle('warn', S.feast.left / S.feast.total <= 0.2);
     return;
   }
-  els.hudLevel.textContent = S.level;
+  els.hudLevel.textContent = S.endless ? ('席' + (S.level - LAST_LV)) : S.level;
   els.hudCoin.textContent = S.coins;
   els.hudPerfect.textContent = S.perfect;
   els.hudOrder.textContent = S.done + '/' + S.needed;
@@ -3228,11 +3263,17 @@ function renderHud(){
   const sb = document.getElementById('stockBtn');
   if(sb){
     if(S.pending){
-      sb.textContent = S.pending !== 'win' ? ('重开第 ' + S.level + ' 关')
-        : (feastGate() ? '赴宴' : (S.level >= LAST_LV ? '请师傅验收' : ('进入第 ' + (S.level + 1) + ' 关')));
+      const lose = S.pending !== 'win';
+      sb.textContent = lose ? ('重开第 ' + S.level + ' 关')
+        : (S.endless ? ('下一席 · 第 ' + (S.level + 1 - LAST_LV) + ' 席')
+                     : (feastGate() ? '赴宴' : (S.level >= LAST_LV ? '请师傅验收' : ('进入第 ' + (S.level + 1) + ' 关'))));
+      /* 文案变了动作也得跟着变，否则点「进入下一关」实际还在上货 */
+      sb.dataset.act = lose ? 'retry'
+        : (S.endless ? 'next' : (feastGate() ? 'feast' : (S.level >= LAST_LV ? 'finale' : 'next')));
       sb.classList.add('stocknext');
-    } else if(sb.textContent !== '上货'){
+    } else if(sb.textContent !== '上货' || sb.dataset.act !== 'stock'){
       sb.textContent = '上货';
+      sb.dataset.act = 'stock';
       sb.classList.remove('stocknext');
     }
   }
@@ -3718,12 +3759,11 @@ function seatNewCat(slotIdx){
 }
 function nextOrder(L){
   const cur = curOrders();
-  const spec = S.orderSpec || levelSpec(L, 3);
   for(let k=0;k<14;k++){
-    const o = makeOrder(L, spec);
+    const o = makeOrder(L);
     if(!cur.some(x => x.c === o.c && x.t === o.t)) return o;
   }
-  return makeOrder(L, spec);
+  return makeOrder(L);
 }
 
 let lastStockAt = 0;
@@ -3769,13 +3809,6 @@ function stockTier(){
   const L = S.level;
   const p1 = L >= 20 ? 42 : (L >= 10 ? 54 : 64);
   return Math.random() * 100 < p1 ? 1 : 2;
-}
-function spawnItem(forceTier){
-  const free = freeCells();
-  if(!free.length) return -1;
-  const i = pick(free);
-  S.board[i] = { c: pickChain(), t: forceTier || rollTier() };
-  return i;
 }
 
 /* ===================== 计时 / 老鼠 ===================== */
@@ -4325,14 +4358,21 @@ function endlessStart(){
   closeSheet();
   const L = LAST_LV + 1;
   newLevel(L);
-  toast('无尽席面 · 第 1 席｜金币加倍，撑不住就退席');
+  toast('无尽席面 · 第 1 席｜金币加倍 · 每 4 席多 1 件，越来越赶，随时可退席');
 }
 function endlessLeave(){
   if(!S.endless) return;
   S.endless = false;
+  S.pending = false;
+  S.started = false;
+  S.level = LAST_LV;                       /* 正篇进度停回已通关的最后一桌，不把无尽席次写进去 */
+  S.board = new Array(BCELLS).fill(null);
+  S.slots = []; S.done = 0; S.owed = 0; S.needed = 0;
+  save();
   closeSheet();
+  renderBoard(); renderHud(); renderDog();
   toast('退出无尽席面 · 最高撑到第 ' + (S.st.endless || 0) + ' 席');
-  render();
+  openPage('help');                        /* 回「怎么玩」，想再战那儿就有入口 */
 }
 function finaleOpen(){
   let el = document.getElementById('pro');
@@ -4544,32 +4584,6 @@ function bqDressHTML(){
     '<button class="btn" data-act="bqenter">着装赴宴</button></div>';
   return h;
 }
-function bqCalc(){
-  const list = BQ.pick.map(function(id){ return id ? (SKINS.find(function(k){ return k.id === id; }) || null) : null; });
-  const items = list.map(function(sk){ return { sk:sk, v:bqGarm(sk) }; });
-  items.sort(function(a, b){ return b.v - a.v; });
-  const cloth = Math.round(items[0].v * 0.5 + items[1].v + items[2].v);   /* 最亮的一件占一半 */
-  const cnt = {};
-  list.forEach(function(sk){ if(sk) cnt[sk.series] = (cnt[sk.series] || 0) + 1; });
-  const sameN = Math.max.apply(null, [0].concat(Object.keys(cnt).map(function(k){ return cnt[k]; })));
-  const seriesB = bqSeriesB(sameN);
-  const fitN = list.filter(function(sk){ return sk && BQ.bq.fit.indexOf(sk.series) >= 0; }).length;
-  const themeB = fitN * 3;
-  const mood = rnd(7) - 3;
-  const raw = cloth + seriesB + themeB + mood;
-  const tsk = items[0].sk;
-  const tfr = tsk ? frameOf(S.owned[tsk.id] || 0, tsk.r).cls : 'b0';
-  let dz = 0;
-  if(tsk && tsk.r === 'HID') dz = 36;
-  else if(tsk && tsk.r === 'SSSR') dz = 21;
-  else if(tsk && tsk.r === 'SSR' && (tfr === 'b3' || tfr === 'b4')) dz = 12;
-  if(dz){ dz += fitN * 4; if(sameN >= 3) dz += 10; if(dz > 95) dz = 95; }
-  const hit = dz > 0 && Math.random() * 100 < dz;
-  let total = Math.min(89, raw);
-  if(hit) total = 90 + rnd(8);
-  return { list:list, items:items, cloth:cloth, seriesB:seriesB, themeB:themeB, mood:mood,
-           sameN:sameN, fitN:fitN, raw:raw, dz:dz, hit:hit, total:total };
-}
 function bqEnter(auto){
   if(!BQ || BQ.phase !== 'dress') return;
   bqStop();
@@ -4591,7 +4605,6 @@ function bqEnter(auto){
   startFeast(trial, bonus);
   toast('着装分 ' + (ws.cloth + ws.seriesB + ws.themeB) + ' → 服装加成 +' + bonus + '%' + (auto ? '（时间到，自动入席）' : ''));
 }
-function bqBand(v){ return v >= 90 ? 'hot' : (v >= 60 ? 'good' : (v >= 35 ? 'meh' : 'poor')); }
 function bqComment(v){
   if(v >= 90) return '惊艳全场';
   if(v >= 75) return '满堂喝彩';
@@ -4771,14 +4784,14 @@ function levelClear(){
   html += '<div class="res2title">' + (perfect ? '完美通关' : '通关') + '</div>';
   html += '<div class="res2stars">' + (perfect ? '★★★' : '★★☆') + '</div>';
   html += '<div class="res2art"><div class="res2glow"></div><img class="res2cat" src="' + IMG[(CATS[ci] || CATS[0]).img] + '" alt="" draggable="false"></div>';
-  html += '<div class="res2meta">第 ' + S.level + ' 关 · 用时 ' + Math.max(0, S.timeTotal - S.timeLeft).toFixed(1) + ' 秒' + (S.ruined ? ' · 被偷吃过' : '') + '</div>';
+  html += '<div class="res2meta">' + (S.endless ? ('无尽第 ' + (S.level - LAST_LV) + ' 席') : ('第 ' + S.level + ' 关')) + ' · 用时 ' + Math.max(0, S.timeTotal - S.timeLeft).toFixed(1) + ' 秒' + (S.ruined ? ' · 被偷吃过' : '') + '</div>';
   html += '<div class="res2pile"><span class="coin"></span>本关进账<b>+' + gain + '</b></div>';
   html += '<div class="res2rows">';
   html += '<div class="rrow"><span>基础</span><b>+' + cBase + '</b></div>';
   html += '<div class="rrow"><span>交货</span><b>' + S.done + ' 道 × ' + COIN_RULE.perDish + ' = +' + cDish + '</b></div>';
   html += '<div class="rrow' + (cPerfect ? '' : ' dimrow') + '"><span>完美通关</span><b>' + (cPerfect ? '+' + cPerfect : (perfect ? '+0' : '未达成')) + '</b></div>';
   html += '<div class="rrow' + (cTime ? '' : ' dimrow') + '"><span>剩余时长 ' + Math.round(pct * 100) + '%</span><b>' + (cTime ? '+' + cTime : '不足 ' + Math.round(COIN_RULE.timePct * 100) + '%') + '</b></div>';
-  html += '<div class="rrow' + (cCollect ? '' : ' dimrow') + '"><span>收藏 ' + ds.got + '/' + ds.all + '</span><b>' + (cCollect ? '+' + cCollect : '+0') + '</b></div>';
+  html += '<div class="rrow' + (cCollect ? '' : ' dimrow') + '"><span>菜谱 ' + ds.got + '/' + ds.all + '</span><b>' + (cCollect ? '+' + cCollect : '+0') + '</b></div>';
   {
     /* 连胜行：三档常显。亮=已达到（门槛/门槛 + 该档金额），灰=未达成（当前数/门槛）。
        走完美价时用彩色火焰，走普通价时用橙色；当前已达成的最高档后面标「已得 +x」。 */
@@ -4818,7 +4831,10 @@ function levelClear(){
   html += '<div class="btnrow res2btn">';
   html += '<button class="btn ghostbtn" data-act="gacha">去抽卡</button>';
   if(!perfect) html += '<button class="btn ghostbtn" data-act="retry">再来一次</button>';
-  if(feastGate()){
+  if(S.endless){
+    html += '<button class="btn" data-act="next">下一席</button>';
+    html += '<button class="btn ghostbtn" data-act="endlessleave">退席</button>';
+  } else if(feastGate()){
     html += '<button class="btn" data-act="feast">赴宴 · 开下一卷</button>';
   } else if(S.level >= LAST_LV){
     html += '<button class="btn" data-act="finale">请师傅验收</button>';
@@ -4853,6 +4869,7 @@ function levelFail(){
   html += '<div class="btnrow res2btn">';
   html += '<button class="btn ghostbtn" data-act="roster">换个猫上工</button>';
   html += '<button class="btn ghostbtn" data-act="retry">再试一次</button>';
+  if(S.endless) html += '<button class="btn" data-act="endlessleave">退席</button>';
   html += '</div>';
   html += '<div class="res2foot"><span data-act="savepg">本地存档 · 备份与找回</span></div>';
   html += '</div>';
@@ -5075,7 +5092,7 @@ function rollRarity(isFurn){
 function pullOne(kind){
   const isFurn = kind === 'furn';
   const rar = rollRarity(isFurn);
-  const src = isFurn ? FURN.concat(BG_POOL) : SKINS.filter(function(x){ return !!x.img; });
+  const src = isFurn ? FURN.concat(BG_POOL) : SKINS.filter(function(x){ return !!(x.img || x.atlas); });
   let pool = src.filter(x => x.r === rar);
   if(!pool.length) pool = src.filter(x => x.r === 'R');
   const card = pick(pool);
@@ -5124,14 +5141,18 @@ function playPull(res, n){
   res.forEach((r, i)=>{
     const c = r.card;
     const isFurn = r.kind === 'furn';
-    const img = isFurn ? IMG[c.img] : clothURL(0, c);   /* 抽到衣服，直接让橘团子穿上看效果 */
-    const fx = (isFurn || c.img) ? 'none' : (c.fx || 'none');
-    const acc = (isFurn || c.img) ? '' : accSVG(c.acc, c.color || RARITY[c.r].c);
+    const hasArt = !!(c.img || c.atlas);
+    /* 抽到衣服直接让橘团子穿上看效果；图集款走 skinImgTag（含稀有度光效） */
+    const pic = isFurn ? '<img src="' + IMG[c.img] + '" alt="" style="filter:none">'
+      : (c.atlas ? skinImgTag(CATS[0], c)
+                 : '<img src="' + clothURL(0, c) + '" alt="" style="filter:none">');
+    const fx = (isFurn || hasArt) ? 'none' : (c.fx || 'none');
+    const acc = (isFurn || hasArt) ? '' : accSVG(c.acc, c.color || RARITY[c.r].c);
     const gem = (c.r === 'SSSR' || c.r === 'HID') && !isFurn;
     const fcls = isFurn ? '' : (r.dup ? 'b0' : r.f1.cls);
     cards += '<div class="pcard ' + fcls + (gem ? ' gem' : '') +
       '" style="animation-delay:' + (i * 105) + 'ms">' +
-      '<div class="pic"><img src="' + img + '" alt="" style="filter:' + fx + '">' + acc + '</div>' +
+      '<div class="pic">' + pic + acc + '</div>' +
       '<span class="rb" style="background:' + RARITY[c.r].c + '">' + RARITY[c.r].nm + '</span>' +
       '<div class="nm">' + c.name + '</div>' +
       '<div class="fm">' + (isFurn ? '家具 ×' + r.after
@@ -5182,8 +5203,8 @@ function closePull(){
 function pageGacha(){
   const isFurn = pullTab === 'furn';
   const furnPool = FURN.concat(BG_POOL);
-  const own = isFurn ? furnPool.filter(f => S.furn[f.id]).length : Object.keys(S.owned).length;
-  const all = isFurn ? furnPool.length : SKINS.length;
+  const own = isFurn ? furnPool.filter(f => S.furn[f.id]).length : SKINS.filter(function(k){ return !!(k.img || k.atlas) && S.owned[k.id]; }).length;
+  const all = isFurn ? furnPool.length : skinTotal();
   let h = '<div class="gachatabs">' +
     '<button class="gtab ' + (isFurn ? '' : 'on') + '" data-act="ptab" data-tab="skin">猫咪皮肤</button>' +
     '<button class="gtab ' + (isFurn ? 'on' : '') + '" data-act="ptab" data-tab="furn">猫屋家具·风格</button>' +
@@ -5201,12 +5222,13 @@ function pageGacha(){
     const st0 = seriesStat();
     Object.keys(st0).forEach(k=>{
       const x = st0[k];
+      if(!x.live) return;                 // 一件都没上线的系列先不占位
       const t = collectTier(x.got, x.all);
       h += '<span class="serichip' + (x.all && x.got >= x.all ? ' full' : '') + '">' + k + ' ' + x.got + '/' + x.all +
            (t > 0 ? ' <b style="color:#c0872c">+' + t + '%</b>' : '') + '</span>';
     });
   }
-  h += '<span class="serichip bonus">金币 +' + coinBonus().total + '%</span>';
+  h += '<span class="serichip bonus">赴宴 +' + coinBonus().total + '%</span>';
   h += '</div>';
   h += '<div class="gachawrap">';
   h += '<div class="gacharate">单抽 <b>100</b> ｜ 十连 <b>1000</b> 金币<br>' +
@@ -5229,7 +5251,8 @@ function pageGacha(){
 function skinGrid(){
   let h = '';
   SERIES_INFO.map(x => x.n).forEach(sn=>{
-    const list = SKINS.filter(k => k.series === sn);
+    // 只上图鉴里已经画出来的款：空图的格子既抽不到也集不满，摆出来只会让人白等
+    const list = SKINS.filter(k => k.series === sn && !!(k.img || k.atlas));
     if(!list.length) return;
     const got = list.filter(k => S.owned[k.id]).length;
     h += '<div class="sergrp"><div class="serhead">' + sn + '系列<span>' + got + ' / ' + list.length + '</span></div>';
@@ -5291,7 +5314,7 @@ function collectRate(){
   const skins = SKINS.filter(k => S.owned[k.id]).length;
   const furns = FURN.filter(f => S.furn[f.id]).length;
   const bgs = ROOMBG.filter(b => b.free || S.furn[b.id]).length;
-  return (skins + furns + bgs) / (SKINS.length + FURN.length + ROOMBG.length);
+  return (skins + furns + bgs) / (skinTotal() + FURN.length + ROOMBG.length);
 }
 /* ===================== 全服排行榜（Supabase） ===================== */
 const LB = {
@@ -5388,10 +5411,6 @@ function meAvatarHTML(skinId, fallbackCat, pid){
   }
   const c = fallbackCat || lbCatOf(pid || '');
   return '<img src="' + IMG[c.img] + '" alt="" draggable="false">';
-}
-function lbValueText(r){
-  if(rankSort === 'best') return '第 ' + r.best + ' 关';
-  return ((r.collect || 0) / 100).toFixed(1) + '%';
 }
 function lbLoadList(){
   const box = document.getElementById('lbList');
@@ -5566,15 +5585,16 @@ function pageRank(){
   h += '</div>';
 
   h += '<div class="rankbox"><div class="rankhead">收集<span>' + Math.round(collectRate() * 100) + '%</span></div>';
-  h += rankLine('猫咪皮肤', skins + ' / ' + SKINS.length, true);
+  h += rankLine('猫咪皮肤', skins + ' / ' + skinTotal(), true);
   h += rankLine('猫屋家具', furns + ' / ' + FURN.length);
   h += rankLine('房间风格', bgs + ' / ' + ROOMBG.length);
-  h += rankLine('金币加成', '+' + cb.total + '%');
+  h += rankLine('赴宴加成', '+' + cb.total + '%');
   h += '</div></div>';
 
-  h += '<div class="rankbox" style="margin-top:10px"><div class="rankhead">皮肤系列<span>按单系列收集度永久加金币</span></div>';
+  h += '<div class="rankbox" style="margin-top:10px"><div class="rankhead">皮肤系列<span>按单系列收集度加赴宴收益</span></div>';
   Object.keys(st).forEach(k=>{
     const x = st[k];
+    if(!x.live) return;                   // 还没上线任何一件的系列，不列出来吊人
     const t = collectTier(x.got, x.all);
     const full = x.all && x.got >= x.all;
     h += '<div class="rankrow' + (full ? ' me' : '') + '"><span class="rn">' + k + '系列</span>' +
@@ -5857,7 +5877,7 @@ function importSaveText(txt){
   let h = '<div class="rules" style="line-height:2">';
   h += '<div class="rrow"><span>存档关卡</span><b>第 ' + level + ' 关</b></div>';
   h += '<div class="rrow"><span>金币</span><b>' + coins + '</b></div>';
-  h += '<div class="rrow"><span>卡面</span><b>' + skins + ' / ' + SKINS.length + '</b></div>';
+  h += '<div class="rrow"><span>卡面</span><b>' + skins + ' / ' + skinTotal() + '</b></div>';
   if(at && !isNaN(at.getTime())){
     h += '<div class="rrow"><span>导出时间</span><b>' + at.getFullYear() + '-' +
       String(at.getMonth() + 1).padStart(2, '0') + '-' + String(at.getDate()).padStart(2, '0') + ' ' +
@@ -5925,7 +5945,7 @@ function pageSave(){
   h += '<div class="rrow"><span>累计合成</span><b>' + S.st.merges + ' 次</b></div>';
   h += '<div class="rrow"><span>累计订单</span><b>' + S.st.orders + ' 份</b></div>';
   h += '<div class="rrow"><span>已解锁猫</span><b>' + S.cats.filter(Boolean).length + ' / 6</b></div>';
-  h += '<div class="rrow"><span>收集卡面</span><b>' + Object.keys(S.owned).length + ' / ' + SKINS.length + '</b></div>';
+  h += '<div class="rrow"><span>收集卡面</span><b>' + SKINS.filter(function(k){ return !!(k.img || k.atlas) && S.owned[k.id]; }).length + ' / ' + skinTotal() + '</b></div>';
   h += '<div class="rrow"><span>存档格式</span><b>v' + (S.saveVer || SAVE_VER) +
        (hasSaveBak() ? ' · 有旧档备份' : '') + '</b></div>';
   h += '</div>';
@@ -6063,9 +6083,10 @@ function pageHelp(){
   h += '<li><b>每一卷有自己的规矩</b>：第 2 卷鲁菜是大件席（四成订单点 3 级大件，件数少 1 件、单价 +15%）；第 3 卷川菜是急火单（每张单自带火光窗口，1 级 20 秒、4 级 50 秒，窗口内交货结算每单 +5；过火不换单，但这关拿不到完美，而且每超 1 秒扣 1 金币）；第 4 卷粤菜是双拼（一单要两道不同的菜各一件，两道上齐才算交单，等级压在 3 级以内）；第 5 卷闽菜是汤水（汤料出得更多，一半订单是汤）；第 6 卷浙菜是精细（完美门槛抬到 55%，完美奖励 +12）；第 7 卷湘菜是辣手（鼠客出现概率 ×1.5，这一卷金币 +10%）；第 8 卷徽菜是重器（开场上 3 件大器压住随机 3 格，每交齐一单挪开一件，最多解到全开）。</li>';
   h += '<li><b>没有步数限制</b>，也没有洗牌；手慢了只会超时，不会卡死。</li>';
   h += '<li><b>老鼠</b>：监工鼠限时内凑够 3 次合成会补 10 秒；馋嘴鼠会吃掉相邻货品，被吃过的这关不算完美，它连着两趟没吃到会自己走。</li>';
-  h += '<li><b>金币</b>：一关的进账 = 基础 40 + 交货件数×10 + 完美 +5 + 剩余时长够三成 +5 + 收藏 +x（图鉴收集度×10 向下取整，最多 +10）+ 连胜 +y（3/5/10 档）；结算弹窗会把每一行拆开给你看。右上角「时」按当日累计在线时长发奖，5 / 10 / 30 / 60 分钟四档，分别 200 / 400 / 600 / 800 金币，每天最多 2000。成就也有奖励；100 金币抽一次卡面。</li>';
+  h += '<li><b>金币</b>：一关的进账 = 基础 40 + 交货件数×10 + 完美 +5 + 剩余时长够三成 +5 + 菜谱收藏（已解锁菜谱占全部菜谱的比例×10，向下取整，一关最多 +10）+ 连胜（3/5/10 档）。后期卷次另有补偿、最多 +40%，无尽席面整场翻倍，赴宴还会按服装收藏另算一笔；结算弹窗会把每一行拆开给你看。右上角「时」按当日累计在线时长发奖，5 / 10 / 30 / 60 分钟四档，分别 200 / 400 / 600 / 800 金币，每天最多 2000。成就也有奖励；100 金币抽一次卡面。</li>';
+  h += '<li><b>无尽席面</b>：把 300 桌做完就解锁。进席后席次一直往上叠：第 1 席 50 件 315 秒，每 4 席多 1 件（最多 60 件），可用时间相对收紧，越往后越赶。金币整场翻倍，结算时单列一行「无尽加倍」；撑不住就点弹窗里的「退席」，正篇进度会停回第 300 桌，想再战从这一页随时进去。</li>';
   h += '<li><b>名册</b>：九只猫开局就能上阵，随时换人；它们各自的来历要等你做出成绩才肯讲。</li>';
-  h += '<li><b>服装</b>：衣服和猫是两层，抽到一件衣服，九只猫都能穿（同一件同一时间只在一只猫身上，换给别的猫前一只会自动脱下来）。六季（春 / 夏 / 秋 / 冬 / 日 / 月）各 1 件，加生肖 3 件、星座 3 件，共 12 件；同一件抽到 2 / 4 / 6 / 10 次依次是铜、银、金、钻框，钻框再 +2%（最多 +10%）。</li>';
+  h += '<li><b>服装</b>：衣服和猫是两层，抽到一件衣服，九只猫都能穿（同一件同一时间只在一只猫身上，换给别的猫前一只会自动脱下来）。现在能抽到的一共 ' + skinTotal() + ' 件（四季 20 件已全上，日月、生肖在陆续补，星座和食光还没画完，画好一批上一批）；同一件抽到 2 / 4 / 6 / 10 次依次是铜、银、金、钻框，钻框再 +2%（最多 +10%）。</li>';
   h += '<li><b>宴会</b>：每卷末（第 30 桌）送来一张赴宴帖。点开先看帖，再花 60 秒给三只猫选装（可以点系列筛着挑），选完按衣装分、同系列、应景算出服装加成（最高 +60%）；旗手鼠把门，穿得体面才进得去。</li>';
   h += '<li><b>开席</b>：入席后 80 秒，棋盘上摆的全是四级的满级菜，三只猫各点一条链，交一道算 20 枚；散席时再乘上服装加成和收藏加成。</li>';
   h += '</ul>';
@@ -6177,7 +6198,9 @@ function handleAct(el){
   if(act === 'chapreplay'){ chapReplaySheet(); return; }
   if(act === 'endless'){ endlessStart(); return; }
   if(act === 'chapplay'){ chapPlay(+el.dataset.i); return; }
-  if(act === 'next'){ closeSheet(); newLevel(S.level + 1); toast('第 ' + S.level + ' 关开始'); return; }
+  if(act === 'next'){ closeSheet(); newLevel(S.level + 1);
+    toast(S.endless ? ('无尽席面 · 第 ' + (S.level - LAST_LV) + ' 席') : ('第 ' + S.level + ' 关开始')); return; }
+  if(act === 'endlessleave'){ endlessLeave(); return; }
   if(act === 'retry'){ closeSheet(); newLevel(S.level); toast('重开第 ' + S.level + ' 关'); return; }
   if(act === 'roster'){ openPage('roster'); return; }
   if(act === 'gacha'){ openPage('gacha'); return; }
@@ -6347,9 +6370,9 @@ function initIntro(){
   const keys = [];
   const addKey = function(u){ if(u && !keySet[u]){ keySet[u] = 1; keys.push(u); } };
   Object.keys(IMG).filter(k => !!IMG[k] && LATE_KEYS.indexOf(k) < 0).forEach(k => addKey(IMG[k]));
-  CLOTHES.forEach(c => addKey(c.img));            /* 12 件衣服的图层也要就位，才能合成穿装图 */
+  CLOTHES.forEach(function(c){ addKey(c.img); if(c.atlas) addKey('looks/' + c.atlas + '.webp?v=1'); });  /* 衣服图层与整身图集都要就位 */
   curCuisineArt().forEach(addKey);                /* 当前菜系的菜图一起预载 */
-  addKey('img/paw_mask.png');                     /* 爪层顶置用的软边蒙版（9KB） */
+  addKey('img/paw_mask.png?v=3');                     /* 爪层顶置用的软边蒙版（9KB） */
   const bar = document.getElementById('iBar');
   const tip = document.getElementById('iTip');
   const go = document.getElementById('iGo');
@@ -6372,10 +6395,10 @@ function initIntro(){
   })();
   Object.keys(S.wear || {}).forEach(function(ci){
     const cl = CLOTHES.filter(function(x){ return x.id === S.wear[ci]; })[0];
-    if(cl) addEss(cl.img);
+    if(cl){ addEss(cl.img); if(cl.atlas) addEss('looks/' + cl.atlas + '.webp?v=1'); }
   });
   addEss(IMG.dog1);
-  addEss('img/paw_mask.png');
+  addEss('img/paw_mask.png?v=3');
 
   const total = ESS.length || 1;
   let done = 0, ready = false, fails = 0;
@@ -6442,7 +6465,7 @@ function initIntro(){
     late.forEach(push);
     (S.team && S.team.length ? S.team : [0,1,2]).forEach(function(){});
     CATS.forEach(function(c){ push(IMG[c.img]); });
-    CLOTHES.forEach(function(c){ push(c.img); });
+    CLOTHES.forEach(function(c){ push(c.img); if(c.atlas) push('looks/' + c.atlas + '.webp?v=1'); });
     (function(){
       const cu = curCuisine();
       for(let c = 0; c < 8; c++){
