@@ -676,6 +676,13 @@ body.fuse .stage{gap:6px}
 .rbadge{display:inline-block;font-size:9px;font-weight:900;color:#fff;border-radius:6px;padding:1px 6px;letter-spacing:1px;vertical-align:middle}
 .dupmsg{margin-top:6px;font-size:11px;color:#c9622c}
 .gridcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:10px}
+.skcatbar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch}
+.skcat{flex:0 0 auto;width:46px;text-align:center;border-radius:12px;padding:3px 2px;border:2px solid transparent;background:#fffdf8;cursor:pointer}
+.skcat img{width:34px;height:34px;object-fit:contain;display:block;margin:0 auto}
+.skcat span{font-size:8.5px;color:#8c7358;display:block;line-height:1.15;margin-top:1px;white-space:nowrap;overflow:hidden}
+.skcat.on{border-color:#e0a33e;background:#fff4dd}
+.minicard.stale{opacity:.5}
+.staletag{display:inline-block;font-style:normal;font-size:8px;color:#a8977d;background:#efe6d4;border-radius:4px;padding:0 3px;margin-left:3px;vertical-align:1px}
 .minicard{border-radius:14px;padding:4px;background:#fffdf8;border:3px solid #d9c6a8;text-align:center;position:relative}
 .minicard .pic{width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff7e6,#f6dfba)}
 .minicard .pic img{width:100%;height:100%;object-fit:contain;transform:translateY(4%)}
@@ -1464,7 +1471,7 @@ body.fuse .stage{gap:6px}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-27.2';
+const BUILD = '2026-12-27.3';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -1993,7 +2000,7 @@ const CLOTHES = [
   { id:'cl_flower',  name:'清明',    series:'四季', r:'SR',   img:'cloth/flower.webp?v=7' },
   { id:'cl_grain',   name:'谷雨',    series:'四季', r:'SSR',  img:'cloth/grain.webp?v=7' },
   { id:'cl_chunfen', name:'春分',    series:'四季', r:'SSSR', img:'', atlas:'spring_春分' },
-  { id:'cl_cherry',  name:'春·樱',   series:'四季', r:'HID',  img:'cloth/cherry.webp?v=7' },
+  { id:'cl_cherry',  name:'春·樱',   series:'四季', r:'HID',  img:'', atlas:'spring_春樱' },
   /* 夏 */
   { id:'cl_summer',  name:'立夏',    series:'四季', r:'R',    img:'cloth/summer.webp?v=7' },
   { id:'cl_melon',   name:'小满',    series:'四季', r:'SR',   img:'cloth/melon.webp?v=7' },
@@ -5248,8 +5255,18 @@ function pageGacha(){
     isFurn ? '家具和房间风格抽到后去「猫屋」页摆起来' : '点一张已抽到的卡就直接给猫穿上；同一张重复抽到会升级边框，凑满 10 张升钻框', h);
 }
 
+let skinCat = 0;                 /* 皮肤图鉴里当前预览的猫（0-8），只影响展示不影响穿戴归属 */
+function skinCatBar(){
+  let h = '<div class="skcatbar">';
+  CATS.forEach(function(c, i){
+    h += '<div class="skcat' + (i === skinCat ? ' on' : '') + '" data-act="skincat" data-i="' + i + '">' +
+      '<img src="' + IMG[c.img] + '" alt="">' +
+      '<span>' + c.name + '</span></div>';
+  });
+  return h + '</div>';
+}
 function skinGrid(){
-  let h = '';
+  let h = skinCatBar();
   SERIES_INFO.map(x => x.n).forEach(sn=>{
     // 只上图鉴里已经画出来的款：空图的格子既抽不到也集不满，摆出来只会让人白等
     const list = SKINS.filter(k => k.series === sn && !!(k.img || k.atlas));
@@ -5260,16 +5277,18 @@ function skinGrid(){
     list.forEach(sk=>{
       const n = S.owned[sk.id] || 0;
       const f = frameOf(n, sk.r);
-      const cat = CATS[0];
+      const cat = CATS[skinCat] || CATS[0];
       const gem = sk.r === 'SSSR' || sk.r === 'HID';
+      /* 老工艺图层自带橘猫底色，换不了底猫；切到其它猫时明确标出还没重制 */
+      const stale = skinCat > 0 && !sk.atlas;
       const worn = !!(S.wear && Object.keys(S.wear).some(function(o){ return S.wear[o] === sk.id; }));
-      h += '<div class="minicard ' + f.cls + (n ? '' : ' empty') + (gem ? ' gemskin' : '') + (worn ? ' worn' : '') + '"' +
+      h += '<div class="minicard ' + f.cls + (n ? '' : ' empty') + (gem ? ' gemskin' : '') + (worn ? ' worn' : '') + (stale ? ' stale' : '') + '"' +
         (n ? ' data-act="wearcard" data-skin="' + sk.id + '"' : '') + '>';
       if(worn) h += '<span class="own wornb">穿着中</span>';
       else if(n) h += '<span class="own">×' + n + '</span>';
       h += '<div class="pic">' + (n ? skinImgTag(cat, sk)
         : '<img src="' + IMG[cat.img] + '" alt="" style="filter:grayscale(1) opacity(.5)">') + '</div>';
-      h += '<div class="cn">' + sk.name + '</div>';
+      h += '<div class="cn">' + sk.name + (stale ? '<i class="staletag">待重制</i>' : '') + '</div>';
       h += '<div class="cr" style="color:' + RARITY[sk.r].c + '">' + RARITY[sk.r].nm + '</div>';
       h += '</div>';
     });
@@ -6211,9 +6230,10 @@ function handleAct(el){
   if(act === 'tab'){ rosterTab = el.dataset.tab; pageRoster(); return; }
   if(act === 'team'){ toggleTeam(+el.dataset.cat); return; }
   if(act === 'wear'){ applyWear(+el.dataset.cat, el.dataset.skin); return; }
+  if(act === 'skincat'){ skinCat = +el.dataset.i || 0; pageGacha(); return; }
   if(act === 'wearcard'){
     const sk = CLOTH_BY_ID[el.dataset.skin];
-    if(sk) applyWear(S.cat || 0, sk.id);
+    if(sk) applyWear(skinCat, sk.id);
     if(els.modalLayer.classList.contains('on')) pageGacha();
     return;
   }
