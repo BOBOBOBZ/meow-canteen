@@ -696,6 +696,8 @@ body.fuse .stage{gap:6px}
    必须 animation:none —— SSSR/HID 的呼吸光写在 keyframes 的 filter 里，会盖掉这里的灰化 */
 .minicard.locked .pic img,.minicard.locked .pic .look,.minicard.locked .pic .skf{animation:none!important;filter:grayscale(1) contrast(.42) brightness(1.3) opacity(.55)!important}
 .minicard.locked .pic .fx{display:none}
+/* 未解锁线稿图本身已是灰剪影＋描边，不再叠加灰度滤镜 */
+.minicard.locked .pic .lk{animation:none!important;filter:none!important;opacity:1!important}
 .minicard.hidlock{opacity:1}
 .minicard.hidlock .pic{background:radial-gradient(circle at 50% 38%,#454655,#1d1d26 70%)}
 .minicard .pic .secret{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:30px;font-weight:900;color:#c9a94f;font-family:Georgia,serif;text-shadow:0 0 8px rgba(201,169,79,.55);letter-spacing:2px}
@@ -1479,7 +1481,7 @@ body.fuse .stage{gap:6px}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-27.18';
+const BUILD = '2026-12-27.19';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -2146,7 +2148,7 @@ const HID_GLOW = {
 };
 /* 统一的猫立绘标签：有衣服就是“本体＋衣服”的合成图，没衣服就是原猫
    SSSR 挂金边呼吸光 + 斜扫光，HID 挂系列色呼吸光 + 光点飘落，其余档不加动效 */
-function skinImgTag(cat, sk, gray){
+function skinImgTag(cat, sk, gray, locked){
   const ci = Math.max(0, CATS.indexOf(cat));
   let cls = '', fx = '', sty = '';
   if(sk){
@@ -2164,11 +2166,13 @@ function skinImgTag(cat, sk, gray){
   /* 新路线：整身立绘图集（一张图集 3×3 九只猫各占一格） */
   if(sk && sk.atlas){
     const gf = gray ? 'grayscale(.85) brightness(1.02)' : '';
-    const st = sty +
+    /* locked：换成同格位的线稿灰图（内里纯灰、只留描边），完全不露配色 */
+    const src = locked ? ('looks/lock_' + sk.id + '.webp?v=1') : ('looks/' + sk.atlas + '.webp?v=1');
+    const st = sty + (locked ? '--hidc:transparent;' : '') +
       '--x:' + ((ci % 3) * 50) + '%;--y:' + (((ci / 3) | 0) * 50) + '%;' +
-      'background-image:url(looks/' + sk.atlas + '.webp?v=1)' +
+      'background-image:url(' + src + ')' +
       (gf ? ';filter:' + gf : '');
-    return '<i class="look ' + cls + '" style="' + st + '"></i>' + fx;
+    return '<i class="look ' + cls + (locked ? ' lk' : '') + '" style="' + st + '"></i>' + (locked ? '' : fx);
   }
   /* 旧路线：单件衣服图层 + canvas 合成（保留给还没重画的款） */
   if(sk && sk.img){
@@ -5299,8 +5303,10 @@ function skinGrid(){
          隐藏款未拥有连轮廓都不给，只放一个问号底，抽到才算见到 */
       const hasArt = !!(sk.atlas || sk.img);
       h += '<div class="pic">' + (hidLocked ? '<div class="secret">?</div>'
-        : (n || hasArt ? skinImgTag(cat, sk)
-        : '<img src="' + IMG[cat.img] + '" alt="" style="filter:grayscale(1) opacity(.5)">')) + '</div>';
+        : (n ? skinImgTag(cat, sk)
+        : (sk.atlas ? skinImgTag(cat, sk, false, true)
+        : (hasArt ? skinImgTag(cat, sk)
+        : '<img src="' + IMG[cat.img] + '" alt="" style="filter:grayscale(1) opacity(.5)">')))) + '</div>';
       h += '<div class="cn">' + (hidLocked ? '???' : sk.name) + (stale && !hidLocked ? '<i class="staletag">待重制</i>' : '') + '</div>';
       h += '<div class="cr" style="color:' + RARITY[sk.r].c + '">' + RARITY[sk.r].nm + '</div>';
       h += '</div>';
