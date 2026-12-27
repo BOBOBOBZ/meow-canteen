@@ -692,6 +692,13 @@ body.fuse .stage{gap:6px}
 .minicard .own{position:absolute;right:2px;top:2px;font-size:8.5px;background:rgba(122,66,31,.82);color:#fff;border-radius:6px;padding:0 3px}
 .minicard.empty{opacity:.62;border-style:dashed;border-color:#d8c3a4}
 .minicard.empty .pic img,.minicard.empty .pic .look{filter:grayscale(.65)}
+/* 未解锁：普通款只留一团浅灰轮廓（看不到颜色与纹样细节），隐藏款连轮廓都不给。
+   必须 animation:none —— SSSR/HID 的呼吸光写在 keyframes 的 filter 里，会盖掉这里的灰化 */
+.minicard.locked .pic img,.minicard.locked .pic .look,.minicard.locked .pic .skf{animation:none!important;filter:grayscale(1) contrast(.42) brightness(1.3) opacity(.55)!important}
+.minicard.locked .pic .fx{display:none}
+.minicard.hidlock{opacity:1}
+.minicard.hidlock .pic{background:radial-gradient(circle at 50% 38%,#454655,#1d1d26 70%)}
+.minicard .pic .secret{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:30px;font-weight:900;color:#c9a94f;font-family:Georgia,serif;text-shadow:0 0 8px rgba(201,169,79,.55);letter-spacing:2px}
 
 /* 边框等级 */
 .b0{border-color:#d9c6a8}
@@ -1472,7 +1479,7 @@ body.fuse .stage{gap:6px}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-27.16';
+const BUILD = '2026-12-27.17';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -5283,15 +5290,18 @@ function skinGrid(){
       /* 老工艺图层自带橘猫底色，换不了底猫；切到其它猫时明确标出还没重制 */
       const stale = skinCat > 0 && !sk.atlas;
       const worn = !!(S.wear && Object.keys(S.wear).some(function(o){ return S.wear[o] === sk.id; }));
-      h += '<div class="minicard ' + f.cls + (n ? '' : ' empty') + (gem ? ' gemskin' : '') + (worn ? ' worn' : '') + (stale ? ' stale' : '') + '"' +
+      const hidLocked = !n && sk.r === 'HID';
+      h += '<div class="minicard ' + f.cls + (n ? '' : ' empty') + (n ? '' : ' locked') + (hidLocked ? ' hidlock' : '') + (gem ? ' gemskin' : '') + (worn ? ' worn' : '') + (stale ? ' stale' : '') + '"' +
         (n ? ' data-act="wearcard" data-skin="' + sk.id + '"' : '') + '>';
       if(worn) h += '<span class="own wornb">穿着中</span>';
       else if(n) h += '<span class="own">×' + n + '</span>';
-      /* 没拥有的款也要能预览「这只猫穿上什么样」，只是灰化压低，不能拿一张灰白底模糊弄 */
+      /* 卡册的解锁规则：拥有＝正常彩色立绘；普通款未拥有只给一团浅灰轮廓；
+         隐藏款未拥有连轮廓都不给，只放一个问号底，抽到才算见到 */
       const hasArt = !!(sk.atlas || sk.img);
-      h += '<div class="pic">' + (n || hasArt ? skinImgTag(cat, sk)
-        : '<img src="' + IMG[cat.img] + '" alt="" style="filter:grayscale(1) opacity(.5)">') + '</div>';
-      h += '<div class="cn">' + sk.name + (stale ? '<i class="staletag">待重制</i>' : '') + '</div>';
+      h += '<div class="pic">' + (hidLocked ? '<div class="secret">?</div>'
+        : (n || hasArt ? skinImgTag(cat, sk)
+        : '<img src="' + IMG[cat.img] + '" alt="" style="filter:grayscale(1) opacity(.5)">')) + '</div>';
+      h += '<div class="cn">' + (hidLocked ? '???' : sk.name) + (stale && !hidLocked ? '<i class="staletag">待重制</i>' : '') + '</div>';
       h += '<div class="cr" style="color:' + RARITY[sk.r].c + '">' + RARITY[sk.r].nm + '</div>';
       h += '</div>';
     });
