@@ -1568,7 +1568,7 @@ body.fuse .stage{gap:6px}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-30.22';
+const BUILD = '2026-12-30.23';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -3662,7 +3662,11 @@ function renderCrew(){
     if(leave){
       cls += ' leave';
       if(_leftGone[pos]) cls += ' gone';
-      else if(!d.dataset.leftT){ d.dataset.leftT = '1'; setTimeout(function(){ _leftGone[pos] = 1; }, 760); }
+      else if(!d.dataset.leftT){ d.dataset.leftT = '1'; setTimeout(function(){
+        /* 720ms 可能已补新猫（sl.order 重新有值），此时不能再写 gone，否则新猫首次离场会跳过动画 */
+        const slLeft = slotsOf()[pos];
+        if(slLeft && !slLeft.order) _leftGone[pos] = 1;
+      }, 760); }
     } else {
       delete _leftGone[pos];
       d.dataset.leftT = '';
@@ -3740,7 +3744,11 @@ function mousePoke(sp){
 }
 function onDown(e){
   if(els.modalLayer.classList.contains('on')) return;
-  if(S.pending) return;   /* 本关已结算，先点「进入下一关 / 重开」 */
+  if(S.pending){
+    /* 结算窗被 × 关掉后 pending 仍在、棋盘会锁：点棋盘直接召回结算窗，避免“单交完了却拖不动” */
+    resumePendingSheet();
+    return;
+  }
   const cell = e.target.closest && e.target.closest('.cell');
   if(!cell) return;
   const i = +cell.dataset.i;
@@ -7328,9 +7336,11 @@ function boot(){
   const gb = document.getElementById('giftBtn');
   if(gb) gb.addEventListener('click', ()=>openPage('reward'));
   els.modalLayer.addEventListener('click', e=>{
-    if(e.target === els.modalLayer){ closeSheet(); return; }
+    /* 弹窗内点击只由这里处理一次：stopPropagation 防止冒泡到 document 委托，
+       否则动作同步 closeSheet 移除 .on 后，document 的去重条件失效，同一按钮会执行两遍（如“下一关”跳两关） */
+    if(e.target === els.modalLayer){ closeSheet(); e.stopPropagation(); return; }
     const t = e.target.closest('[data-act]');
-    if(t && t.isConnected) handleAct(t);
+    if(t && t.isConnected){ handleAct(t); e.stopPropagation(); }
   });
   /* 主界面上的按钮（上货等）也要能点，弹窗内的交给上面那段；
      抽卡结果层自己的按钮已单独绑事件，这里跳过，避免一次点击执行两遍 */
