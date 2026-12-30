@@ -489,6 +489,28 @@ body.fuse .stage{gap:6px}
 .chaprow:hover{border-color:#d8b57c;transform:translateY(-1px)}
 .chaprow.off{opacity:.55;cursor:not-allowed;background:linear-gradient(180deg,#f7f1e4,#eee4d2)}
 .chaprow.off span{color:#9d9282}
+/* 选关面板 */
+.lvsel{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.lvsel .lvback{width:100%;margin:0 0 2px}
+.lvgrp{border:2px solid #e6cb9b;border-radius:14px;background:linear-gradient(180deg,#fffaf0,#fbeaca);overflow:hidden}
+.lvgrp summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;cursor:pointer;
+  list-style:none;font-family:"Noto Serif SC",serif;font-size:13.5px;letter-spacing:1px;color:#6d4326;font-weight:700}
+.lvgrp summary::-webkit-details-marker{display:none}
+.lvgrp summary i{font-style:normal;font-size:10.5px;font-weight:400;color:#a28156;font-family:inherit;letter-spacing:0;white-space:nowrap}
+.lvgrp[open] summary{border-bottom:1.5px dashed #e6cb9b}
+.lvgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:10px 12px}
+.lvcell{aspect-ratio:1/1;border:1.5px solid #e0c188;border-radius:10px;background:#fffdf6;color:#7a5230;
+  font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .12s,border-color .12s}
+.lvcell:active{transform:scale(.94)}
+.lvcell.cur{background:linear-gradient(180deg,#f0a05f,#dd7a3c);color:#fff;border-color:#c9622c;box-shadow:0 2px 8px rgba(201,98,44,.35)}
+.lvcell.lock{background:#f1ece1;color:#bdb3a0;border-color:#e2dac8;cursor:not-allowed}
+.lvcell:not(.lock):not(.cur):hover{border-color:#d89a55;background:#fff4e0}
+#intro .igolevel{margin-top:12px;border:0;background:none;color:#a28156;font-size:12px;letter-spacing:2px;
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-family:inherit;padding:4px 12px}
+#intro .igolevel:active{color:#8a5a30}
+.pzlevel{margin-top:10px;min-width:132px;padding:9px 18px;border-radius:14px;border:2px solid #e0c188;
+  background:#fffaf0;color:#8a5a30;font-family:inherit;font-size:13.5px;font-weight:700;letter-spacing:2px;cursor:pointer}
+.pzlevel:active{transform:translateY(1px)}
 
 /* ===== 素材预载 ===== */
 #bootArt{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;
@@ -546,6 +568,8 @@ body.fuse .stage{gap:6px}
 .res2title{position:relative;z-index:3;font-family:"Noto Serif SC",serif;font-weight:900;font-size:31px;letter-spacing:9px;color:#d9501c;
   text-shadow:0 2px 4px rgba(160,90,40,.30),0 1px 1px rgba(120,62,24,.34)}
 .res2title.lose{color:#9a6a45;text-shadow:0 2px 4px rgba(150,100,50,.26)}
+.res2title.resume-title{font-size:23px;letter-spacing:3px;white-space:nowrap}
+@media (max-width:360px){ .res2title.resume-title{font-size:19px;letter-spacing:2px} }
 .res2stars{position:relative;z-index:3;font-size:25px;letter-spacing:7px;color:#f2a52a;margin:2px 0 0;text-shadow:0 2px 3px rgba(160,90,40,.32)}
 .res2art{position:relative;height:206px;display:flex;align-items:flex-end;justify-content:center;margin-top:-2px}
 .res2art.small{height:168px}
@@ -1523,6 +1547,7 @@ body.fuse .stage{gap:6px}
         <div class="pt">已暂停</div>
         <div class="ps" id="pauseStat">倒计时已冻结</div>
         <button class="pzresume" data-act="resume">继续</button>
+        <button class="pzlevel" data-act="levelselect">选关重玩</button>
       </div>
     </div>
 
@@ -1543,7 +1568,7 @@ body.fuse .stage{gap:6px}
 
 <script>
 /* 构建版本：每次改动都要同步改这里、version.txt 和 gh/version.txt */
-const BUILD = '2026-12-27.21';
+const BUILD = '2026-12-30.22';
 /* ===================== 素材 ===================== */
 /* 素材已全部本地化到 img/（WebP），离线也能跑，不再依赖外网图床。 */
 const IMG = {
@@ -1805,6 +1830,32 @@ function curCuisineArt(){
     row.forEach(function(tok){ if(tok) out.push(CU_CDN + tok); });
   }
   return out;
+}
+/* 按关卡所属卷预载全部菜图（换卷/过场时提前拉，避免进关后气泡与棋盘图空白） */
+const _artPreloaded = {};
+function preloadCuisineArt(L){
+  const lv = Math.max(1, L || (typeof S !== 'undefined' && S ? S.level : 1));
+  const key = lv > FUSE_LV ? 'fuse' : ('v' + cuisineIdx(lv));
+  if(_artPreloaded[key]) return;
+  _artPreloaded[key] = true;
+  const n = lv > FUSE_LV ? 8 : 6;
+  for(let c = 0; c < n; c++){
+    const cu = cuOfChain(c, lv);
+    const row = (CU_ART[cu.k] || [])[chainOf(c, lv)] || [];
+    row.forEach(function(tok){
+      if(tok){ try{ const im = new Image(); im.src = CU_CDN + tok; }catch(e){} }
+    });
+  }
+}
+/* 启动闲时把八卷全部菜图都预载（含融汇段引用的各卷链） */
+function preloadAllCuisineArt(){
+  CUISINES.forEach(function(cu){
+    (CU_ART[cu.k] || []).forEach(function(row){
+      (row || []).forEach(function(tok){
+        if(tok){ try{ const im = new Image(); im.src = CU_CDN + tok; }catch(e){} }
+      });
+    });
+  });
 }
 function cuisineIdx(L){
   const lv = Math.max(1, L || (typeof S !== 'undefined' && S ? S.level : 1));
@@ -3235,6 +3286,7 @@ function newLevelRaw(L){
   S.feast = null;
   const prevCu = cuisineIdx(S.level), nextCu = cuisineIdx(L);
   S.level = L;
+  preloadCuisineArt(L);                 /* 换卷瞬间先把新菜系菜图拉起来，避免气泡/棋盘空白 */
   /* 粤卷双拼占比（40%-50%，每关重掷一次）；鲁卷火候归零；火候条只在鲁卷亮 */
   S.dualRate = volOf(L) === 4 ? (0.40 + Math.random() * 0.10) : 0;
   S.heat = 0; S.heatAt = -99;
@@ -3266,15 +3318,16 @@ function newLevelRaw(L){
   const spec = levelSpec(L, S.team.length);
   const quotas = distribute(spec.total, S.team.length);
   // 每只猫最多吃 3 单，先把本关的总件数按 3 只猫均分（不超过 3），剩下的挂在 S.owed 上，猫交满就走、新猫顶上来
-  const dualVol = volOf(L) === 4;              // 粤卷双拼：一单两道，按"单"分配
-  S.owed = dualVol ? Math.ceil(spec.total / 2) : spec.total;
+  /* 订单统一按「道」分配：粤卷双拼只是一单要交两道菜，两道都计入进度；
+     每只猫最多吃 3 道，吃满离场后用 S.owed 补新猫（双拼卷也走同一套，避免猫提前走光卡死）。 */
+  S.owed = spec.total;
   S.slots = S.team.map((ci, k) => {
     const left = 3 - k;
     const need = S.owed > 0 ? Math.min(3, Math.ceil(S.owed / left)) : 0;
     S.owed -= need;
     return { ci, order: need > 0 ? makeOrder(L) : null, got: 0, gotA: false, gotB: false, need, fresh: true };
   });
-  S.needed = dualVol ? Math.ceil(spec.total / 2) * 2 : spec.total;   // 双拼按整单凑偶数道
+  S.needed = spec.total;
   S.done = 0;
   // 一单要交 need 件同样的菜（双拼一单两道），时间按件算
   S.timeTotal = spec.time;      // 倒计时与总时长同源，界面显示的就是真实可用时间
@@ -3291,6 +3344,21 @@ function newLevelRaw(L){
   if(L > S.best) S.best = L;
   render();
   save();
+  /* 换卷过场兜底：无论从宴会链还是其他入口进入新卷，没播过该卷过场就补播一次。
+     宴会链会先在 chapOpen 里写 chapSeen，这里自动去重；每日挑战不打断。 */
+  if(!DC_ON && L > 1){
+    let chapIdx = -1;
+    if(nextCu >= 0) chapIdx = nextCu - 1;
+    else if(L > FUSE_LV) chapIdx = CHAPS.length - 1;   /* 241 关起融汇段 */
+    if(chapIdx >= 0){
+      S.chapSeen = S.chapSeen || [];
+      if(!S.chapSeen[chapIdx]){
+        S.chapSeen[chapIdx] = 1;
+        save();
+        setTimeout(function(){ try{ chapOpen(chapIdx); }catch(e){} }, 450);
+      }
+    }
+  }
 }
 
 /* ===================== 渲染 ===================== */
@@ -3928,17 +3996,25 @@ function submit(slotIdx, cellIdx){
   }
 
   S.done++; S.st.orders++;
-  if(dual){                                   /* 粤卷双拼：两道上齐才算单 */
+  if(dual){                                   /* 粤卷双拼：两道上齐才算完这一单，道数累计进猫的总进度 */
     if(hitA) sl.gotA = true; else sl.gotB = true;
-    sl.got = (sl.gotA ? 1 : 0) + (sl.gotB ? 1 : 0);
-    if(sl.got >= 2){
-      sl.order = null;
-      sl.ttl = null;
-      unlockOneCell();
-      const cc3 = els.crew.children[slotIdx];
-      if(cc3){ cc3.classList.add('bump'); cc3.classList.add('leave'); }
-      toast((CATS[sl.ci] ? CATS[sl.ci].name : '猫猫') + ' 的双拼上齐了');
-      if(S.owed > 0) setTimeout(()=>seatNewCat(slotIdx), 720);
+    sl.got = (sl.got || 0) + 1;               /* 每上一道 +1，跨单累计（不再用单内 0/1/2 覆盖） */
+    if(sl.gotA && sl.gotB){
+      if(sl.got >= need){
+        sl.order = null;
+        sl.ttl = null;
+        unlockOneCell();
+        const cc3 = els.crew.children[slotIdx];
+        if(cc3){ cc3.classList.add('bump'); cc3.classList.add('leave'); }
+        toast((CATS[sl.ci] ? CATS[sl.ci].name : '猫猫') + ' 吃满了 ' + need + ' 道，' + (S.owed > 0 ? '拍拍屁股让位给下一位' : '打个饱嗝'));
+        if(S.owed > 0) setTimeout(()=>seatNewCat(slotIdx), 720);
+      }else{
+        /* 这一单双拼齐了，但猫还没吃满 need：自动发下一单，重置双拼两道标记 */
+        sl.order = nextOrder(S.level);
+        sl.gotA = false; sl.gotB = false;
+        sl.ttl = volOf(S.level) === 3 ? fireTtl(sl.order.t) : null;
+        toast((CATS[sl.ci] ? CATS[sl.ci].name : '猫猫') + ' 的双拼上齐了，再来一单');
+      }
     }
     render(); save(); checkAchv();
     if(S.done >= S.needed){ setTimeout(levelClear, 480); }
@@ -4011,7 +4087,7 @@ function stock(){
   if(S.feast){
     const n = Math.min(3, free.length);
     shuffle(free).slice(0, n).forEach(function(i){ S.board[i] = { c:rnd(CHAINS.length), t:4 }; });
-    renderBoard(); save();
+    renderBoard(); renderCrew(); save();
     toast('补货 ' + n + ' 道满级菜');
     return;
   }
@@ -4028,7 +4104,7 @@ function stock(){
       if(it.aim && need.length) c = need[S.dcQi % need.length];
       S.board[i] = { c:c, t:it.t };
     });
-    renderBoard(); renderDog(); save();
+    renderBoard(); renderCrew(); renderDog(); save();
     toast('补货 ' + n + ' 件');
     return;
   }
@@ -4055,7 +4131,7 @@ function stock(){
   cells.forEach((i, k)=>{ S.board[i] = batch[k]; });
   // 这一轮没出订单类目，就挂上保底，下一轮必补
   S.stockMiss = need.length ? !cells.some(i => need.indexOf(S.board[i].c) >= 0) : false;
-  renderBoard(); renderDog(); save();
+  renderBoard(); renderCrew(); renderDog(); save();   /* 补到订单菜时立刻亮气泡绿环，不用拖一下才刷新 */
   toast('补货 ' + n + ' 件' + (guard >= 0 || aimed >= 0 ? '，其中有 1 件是订单要的' : ''));
 }
 /* 定向概率：本轮唯一规则改动点（0.5 → 0.55），测试脚本会大样本统计命中率 */
@@ -4771,14 +4847,80 @@ function chapScenes(ch){
   ];
 }
 function chapOpen(i, after){
+  const ch = CHAPS[i] || CHAPS[0];
+  /* 标记该卷过场已播，供 newLevelRaw 跨卷兜底去重 */
+  S.chapSeen = S.chapSeen || [];
+  S.chapSeen[i] = 1;
+  try{ save(); }catch(e){}
+  /* 过场播放期间就把背景图和目标卷菜图拉好，播完进关不空白 */
+  try{ const bg = new Image(); bg.src = IMG[ch.bg]; }catch(e){}
+  try{ preloadCuisineArt(30 * (i + 1) + 1); }catch(e){}
   let el = document.getElementById('pro');
   if(!el){ el = document.createElement('div'); el.id = 'pro'; document.body.appendChild(el); }
-  proIdx = 0; proSeq = chapScenes(CHAPS[i] || CHAPS[0]); proAfter = after || null;
+  proIdx = 0; proSeq = chapScenes(ch); proAfter = after || null;
   el.classList.add('on');
   proPaint();
 }
 
 /* 过场回放：只放已经解锁过的；没到的章节仍锁着 */
+/* ===================== 选关重玩 ===================== */
+const LV_GROUPS = [
+  { name:'第一卷 · 苏菜', from:1, to:30 },
+  { name:'第二卷 · 鲁菜', from:31, to:60 },
+  { name:'第三卷 · 川菜', from:61, to:90 },
+  { name:'第四卷 · 粤菜', from:91, to:120 },
+  { name:'第五卷 · 闽菜', from:121, to:150 },
+  { name:'第六卷 · 浙菜', from:151, to:180 },
+  { name:'第七卷 · 湘菜', from:181, to:210 },
+  { name:'第八卷 · 徽菜', from:211, to:240 },
+  { name:'第九卷 · 融汇贯通', from:241, to:LAST_LV }
+];
+function levelSelectSheet(){
+  if(DC_ON){ toast('每日挑战进行中，先退出每日挑战再选关'); return; }
+  if(S.feast){ toast('宴席进行中，先结束宴席再选关'); return; }
+  const best = S.best || 1;
+  let body = '<div class="lvsel">';
+  body += '<button class="btn lvback" data-act="picklevel" data-l="' + best + '">回到当前进度 · 第 ' + best + ' 关</button>';
+  LV_GROUPS.forEach(function(g){
+    const reached = best >= g.from;
+    const mark = reached ? ('已到第 ' + Math.min(best, g.to) + ' 关') : ('通关第 ' + (g.from - 1) + ' 关解锁');
+    const open = (S.level >= g.from && S.level <= g.to) ? ' open' : '';
+    body += '<details class="lvgrp"' + open + '><summary>' + g.name + '<i>' + mark + '</i></summary><div class="lvgrid">';
+    for(let L = g.from; L <= g.to; L++){
+      const lock = L > best;
+      const cur = L === S.level;
+      body += '<button class="lvcell' + (lock ? ' lock' : '') + (cur ? ' cur' : '') + '"' +
+        (lock ? ' disabled' : ' data-act="picklevel" data-l="' + L + '"') + '>' + L + '</button>';
+    }
+    body += '</div></details>';
+  });
+  body += '</div>';
+  const show = function(){ openSheet('选关重玩', '打到过的关卡都能重玩，最高进度不会回退', body); };
+  /* 开门页 #intro 的 z-index(120) 高于弹窗层(60)，从首页进来先淡出开门页再开面板 */
+  const intro = document.getElementById('intro');
+  if(intro){
+    intro.classList.add('out');
+    setTimeout(function(){ if(intro.parentNode) intro.parentNode.removeChild(intro); }, 300);
+    setTimeout(show, 320);
+  }else{
+    show();
+  }
+}
+function pickLevel(L){
+  L = Math.max(1, Math.min(LAST_LV, parseInt(L, 10) || 1));
+  if(L > (S.best || 1)){ toast('第 ' + L + ' 关还没解锁，先打到前面的关卡'); return; }
+  if(DC_ON){ toast('每日挑战进行中，先退出每日挑战'); return; }
+  if(S.feast){ toast('宴席进行中，先结束宴席'); return; }
+  try{ pzEnd(); }catch(e){}
+  closeSheet();
+  const intro = document.getElementById('intro');
+  if(intro){
+    intro.classList.add('out');
+    setTimeout(function(){ if(intro.parentNode) intro.parentNode.removeChild(intro); }, 320);
+  }
+  newLevel(L);
+  if(L < (S.best || 1)) toast('重玩第 ' + L + ' 关 · 最高进度第 ' + S.best + ' 关');
+}
 function chapReplaySheet(){
   const best = S.best || 0;
   let rows = '';
@@ -5315,7 +5457,8 @@ function levelClear(){
   html += '<div class="res2detail2">余额 ' + S.coins + ' 枚 · 可抽 ' + Math.floor(S.coins / PULL_COST) + ' 次' + (newCats.length ? ' · 新伙伴 ' + newCats.join('、') : '') + '</div>';
   html += '<div class="btnrow res2btn">';
   html += '<button class="btn ghostbtn" data-act="gacha">去抽卡</button>';
-  if(!perfect) html += '<button class="btn ghostbtn" data-act="retry">再来一次</button>';
+  html += '<button class="btn ghostbtn" data-act="levelselect">选关</button>';
+  html += '<button class="btn ghostbtn" data-act="retry">再来一次</button>';
   if(S.endless){
     html += '<button class="btn" data-act="next">下一席</button>';
     html += '<button class="btn ghostbtn" data-act="endlessleave">退席</button>';
@@ -5372,7 +5515,7 @@ function openSheet(title, sub, body, parent, noClose){
   sheetParent = parent || null;
   sheetLock = !!noClose;
   els.sheet.innerHTML = (noClose ? '' : '<button class="close" data-act="close">×</button>') +
-    '<h2>' + title + '</h2>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + body;
+    (title ? '<h2>' + title + '</h2>' : '') + (sub ? '<p class="sub">' + sub + '</p>' : '') + body;
   els.modalLayer.classList.add('on');
   els.sheet.scrollTop = 0;
 }
@@ -6794,12 +6937,15 @@ function handleAct(el){
   }
   if(act === 'lbrefresh'){ lbLoadList(); toast('正在刷新'); return; }
   if(act === 'chapreplay'){ chapReplaySheet(); return; }
+  if(act === 'levelselect'){ levelSelectSheet(); return; }
+  if(act === 'picklevel'){ pickLevel(+el.dataset.l); return; }
   if(act === 'endless'){ endlessStart(); return; }
   if(act === 'pause'){ pzStart(false); return; }
   if(act === 'resume'){ pzEnd(); return; }
   if(act === 'chapplay'){ chapPlay(+el.dataset.i); return; }
   if(act === 'next'){ closeSheet();
     if(DC_ON){ dcNext(); return; }
+    if(feastGate()){ openBanquet(false); return; }   /* 30/60/…/240 关必须先赴宴播卷章过场，不能直接跳关 */
     newLevel(S.level + 1);
     toast(S.endless ? ('无尽席面 · 第 ' + (S.level - LAST_LV) + ' 席') : ('第 ' + S.level + ' 关开始')); return; }
   if(act === 'endlessleave'){ endlessLeave(); return; }
@@ -6946,6 +7092,7 @@ function initIntro(){
       '<div class="ibar"><i id="iBar"></i></div>' +
       '<div class="itip" id="iTip">正在备货 0%</div>' +
       '<button class="igo" id="iGo" type="button" disabled aria-disabled="true">备货中…</button>' +
+      '<button class="igolevel" type="button" data-act="levelselect">选关重玩</button>' +
     '</div>';
   document.body.appendChild(wrap);
 
@@ -6979,7 +7126,12 @@ function initIntro(){
   const addKey = function(u){ if(u && !keySet[u]){ keySet[u] = 1; keys.push(u); } };
   Object.keys(IMG).filter(k => !!IMG[k] && LATE_KEYS.indexOf(k) < 0).forEach(k => addKey(IMG[k]));
   CLOTHES.forEach(function(c){ addKey(c.img); if(c.atlas) addKey('looks/' + c.atlas + '.webp?v=1'); });  /* 衣服图层与整身图集都要就位 */
-  curCuisineArt().forEach(addKey);                /* 当前菜系的菜图一起预载 */
+  /* 八卷菜图全部进闲时队列：切卷章时不再现场等图（旧逻辑只预载当前卷，换卷后气泡/棋盘空白） */
+  CUISINES.forEach(function(cu){
+    (CU_ART[cu.k] || []).forEach(function(row){
+      (row || []).forEach(function(tok){ if(tok) addKey(CU_CDN + tok); });
+    });
+  });
   addKey('img/paw_mask.png?v=3');                     /* 爪层顶置用的软边蒙版（9KB） */
   const bar = document.getElementById('iBar');
   const tip = document.getElementById('iTip');
@@ -7074,12 +7226,12 @@ function initIntro(){
     (S.team && S.team.length ? S.team : [0,1,2]).forEach(function(){});
     CATS.forEach(function(c){ push(IMG[c.img]); });
     CLOTHES.forEach(function(c){ push(c.img); if(c.atlas) push('looks/' + c.atlas + '.webp?v=1'); });
-    (function(){
-      const cu = curCuisine();
-      for(let c = 0; c < 8; c++){
-        ((CU_ART[cu.k] || [])[c] || []).forEach(function(tok){ if(tok) push(CU_CDN + tok); });
-      }
-    })();
+    /* 八卷菜图全部闲时预载（旧逻辑只下当前卷，切卷后新菜图要现场等） */
+    CUISINES.forEach(function(cu){
+      (CU_ART[cu.k] || []).forEach(function(row){
+        (row || []).forEach(function(tok){ if(tok) push(CU_CDN + tok); });
+      });
+    });
     Object.keys(IMG).forEach(function(k){ if(LATE_KEYS.indexOf(k) < 0) push(IMG[k]); });
     push(IMG.dog2);
     let at = 0;
@@ -7105,7 +7257,49 @@ function goIntro(){
     wrap.classList.add('out');
     setTimeout(()=>{ if(wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 640);
   }
-  if(!S.seen) setTimeout(proOpen, 380);
+  /* 刷新/重进前若结算弹窗没点，恢复一个只给出口、不重复发币的结算窗 */
+  if(S.pending) setTimeout(resumePendingSheet, 420);
+  else if(!S.seen) setTimeout(proOpen, 380);
+}
+/* 刷新后恢复 pending 结算：金币在 levelClear/levelFail 时已结算，这里绝不再发一次 */
+function resumePendingSheet(){
+  if(!S.pending) return;
+  const L = S.level;
+  let html = '<div class="res2">';
+  if(S.pending === 'lose'){
+    html += '<div class="res2title lose resume-title">第 ' + L + ' 关 · 未通关</div>';
+    html += '<div class="res2meta">上次的挑战还没处理，可重玩本关或选别的关</div>';
+    html += '<div class="btnrow res2btn">';
+    html += '<button class="btn ghostbtn" data-act="levelselect">选关</button>';
+    html += '<button class="btn" data-act="retry">再试一次</button>';
+    html += '</div></div>';
+  }else{
+    html += '<div class="res2title resume-title">第 ' + L + ' 关 · 已通关</div>';
+    html += '<div class="res2meta">本关金币已结算到账，可重玩本关、选关或进入下一关</div>';
+    html += '<div class="btnrow res2btn">';
+    html += '<button class="btn ghostbtn" data-act="levelselect">选关</button>';
+    html += '<button class="btn ghostbtn" data-act="retry">再来一次</button>';
+    if(S.endless){
+      html += '<button class="btn" data-act="next">下一席</button>';
+    }else if(feastGate()){
+      html += '<button class="btn" data-act="feast">赴宴 · 开下一卷</button>';
+    }else if(L >= LAST_LV){
+      html += '<button class="btn" data-act="finale">请师傅验收</button>';
+    }else{
+      html += '<button class="btn" data-act="next">进入第 ' + (L + 1) + ' 关</button>';
+    }
+    html += '</div></div>';
+  }
+  const show = function(){ openSheet('', '', html); };
+  /* 防呆：若开门页还在（z-index 高于弹窗层），先淡出再开窗；goIntro 已淡出时立即开 */
+  const intro = document.getElementById('intro');
+  if(intro && !intro.classList.contains('out')){
+    intro.classList.add('out');
+    setTimeout(function(){ if(intro.parentNode) intro.parentNode.removeChild(intro); }, 300);
+    setTimeout(show, 320);
+  }else{
+    show();
+  }
 }
 
 
